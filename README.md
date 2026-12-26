@@ -42,7 +42,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 ## Projektstruktur
 
 ```
-selection-panel/
+selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
@@ -100,8 +100,8 @@ FW selection-panel v2.5.1
 ### 2. Server auf dem Raspberry Pi einrichten
 
 ```bash
-git clone https://github.com/unger-robotics/selection_panel.git selection-panel
-cd selection-panel
+git clone https://github.com/unger-robotics/selection_panel.git
+cd selection_panel
 python3 -m venv venv
 source venv/bin/activate
 pip install -r server/requirements.txt

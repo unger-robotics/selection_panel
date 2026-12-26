@@ -21,7 +21,7 @@ Server + Dashboard in 5 Minuten.
 
 ```bash
 ssh raspberrypi
-cd ~/selection-panel
+cd ~/selection_panel
 
 python3 -m venv venv
 venv/bin/pip install -r server/requirements.txt
@@ -34,7 +34,7 @@ venv/bin/pip install -r server/requirements.txt
 ## Server starten
 
 ```bash
-cd ~/selection-panel/server
+cd ~/selection_panel/server
 source ../venv/bin/activate
 python server.py
 ```

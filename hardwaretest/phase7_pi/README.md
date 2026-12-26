@@ -108,7 +108,7 @@ while True:
 ## Projektstruktur
 
 ```
-selection-panel/
+selection_panel/
 ├── firmware/                   # ESP32-S3 Firmware (Hauptverzeichnis)
 │   ├── src/
 │   │   ├── main.cpp            # Entry Point

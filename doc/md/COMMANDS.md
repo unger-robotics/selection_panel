@@ -33,7 +33,7 @@
 ```bash
 # Auf dem Pi
 ssh raspberrypi
-cd ~/selection-panel/server
+cd ~/selection_panel/server
 source ../venv/bin/activate
 python server.py
 ```
@@ -173,7 +173,7 @@ curl http://raspberrypi.local:8080/test/stop
 ### 5.1 Mit rsync
 
 ```bash
-cd ~/selection-panel
+cd ~/selection_panel
 
 rsync -avz --delete \
     --exclude='firmware' \
@@ -181,7 +181,7 @@ rsync -avz --delete \
     --exclude='venv' \
     --exclude='.git' \
     --exclude='__pycache__' \
-    . pi@raspberrypi.local:~/selection-panel/
+    . pi@raspberrypi.local:~/selection_panel/
 ```
 
 | Flag | Bedeutung |
@@ -198,7 +198,7 @@ rsync -avz --delete \
 git add -A && git commit -m "..." && git push
 
 # Auf dem Pi
-ssh raspberrypi "cd ~/selection-panel && git pull && sudo systemctl restart selection-panel"
+ssh raspberrypi "cd ~/selection_panel && git pull && sudo systemctl restart selection-panel"
 ```
 
 ---
@@ -246,7 +246,7 @@ journalctl -u selection-panel --since today
 ## 7 Firmware flashen (Mac)
 
 ```bash
-cd ~/selection-panel/firmware
+cd ~/selection_panel/firmware
 
 # Kompilieren
 pio run
@@ -272,7 +272,7 @@ pio run -t clean
 
 ```bash
 # Auf dem Pi
-cd ~/selection-panel
+cd ~/selection_panel
 
 # Medien auflisten
 ls -la server/media/
@@ -340,10 +340,10 @@ hostname
 python3 --version
 
 # Pakete im venv
-~/selection-panel/venv/bin/pip list
+~/selection_panel/venv/bin/pip list
 
 # Detailliert
-~/selection-panel/venv/bin/pip freeze
+~/selection_panel/venv/bin/pip freeze
 ```
 
 ### 9.4 System-Info
@@ -376,7 +376,7 @@ echo -e "\n=== OS ===" && cat /etc/rpi-issue
 ```bash
 # 1. Server starten (Terminal 1)
 ssh raspberrypi
-cd ~/selection-panel/server && source ../venv/bin/activate && python server.py
+cd ~/selection_panel/server && source ../venv/bin/activate && python server.py
 
 # 2. Dashboard öffnen (Mac)
 open http://raspberrypi.local:8080/

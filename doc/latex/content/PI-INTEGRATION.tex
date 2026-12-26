@@ -241,7 +241,7 @@ Das Dashboard (\filep{index.html} + \filep{app.js}) bietet folgende Features:
 
 \begin{lstlisting}[style=shell]
 # Server starten
-cd /home/pi/selection-panel
+cd /home/pi/selection_panel
 python3 server.py
 
 # Browser oeffnen
@@ -327,12 +327,12 @@ After=network.target
 [Service]
 Type=simple
 User=pi
-WorkingDirectory=/home/pi/selection-panel/server
+WorkingDirectory=/home/pi/selection_panel/server
 Environment=PYTHONUNBUFFERED=1
 # Geraetespezifisch: eigenen by-id Pfad eintragen (ls /dev/serial/by-id/)
 Environment=SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 # flock -n: Startet nur wenn Lock frei
-ExecStart=/usr/bin/flock -n /var/lock/esp32-serial.lock /home/pi/selection-panel/venv/bin/python /home/pi/selection-panel/server/server.py
+ExecStart=/usr/bin/flock -n /var/lock/esp32-serial.lock /home/pi/selection_panel/venv/bin/python /home/pi/selection_panel/server/server.py
 Restart=on-failure
 RestartSec=5
 
@@ -390,7 +390,7 @@ Der Server prüft beim Start, ob alle erwarteten Medien vorhanden sind:
 \subsubsection{Test-Medien generieren}
 
 \begin{lstlisting}[style=shell]
-cd /home/pi/selection-panel
+cd /home/pi/selection_panel
 ./scripts/generate_test_media.sh
 \end{lstlisting}
 

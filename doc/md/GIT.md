@@ -7,8 +7,8 @@ Repository: `github.com:unger-robotics/selection_panel`
 ## Repository klonen
 
 ```bash
-git clone git@github.com:unger-robotics/selection_panel.git selection-panel
-cd selection-panel
+git clone git@github.com:unger-robotics/selection_panel.git
+cd selection_panel
 ```
 
 > **Voraussetzung:** SSH-Key für GitHub eingerichtet → [SSH.md](SSH.md#4-github-optional)
@@ -18,7 +18,7 @@ cd selection-panel
 ## Erstmaliges Setup (neues Repo)
 
 ```bash
-cd ~/selection-panel
+cd ~/selection_panel
 git init
 git add .
 git commit -m "feat: Initial commit"
@@ -100,12 +100,12 @@ rsync -avz --delete \
   --exclude='venv' \
   --exclude='.git' \
   --exclude='__pycache__' \
-  . pi@raspberrypi.local:~/selection-panel/
+  . pi@raspberrypi.local:~/selection_panel/
 
 ssh raspberrypi 'sudo systemctl restart selection-panel'
 
 # Option 2: Git (empfohlen)
-ssh raspberrypi 'cd ~/selection-panel && git pull && sudo systemctl restart selection-panel'
+ssh raspberrypi 'cd ~/selection_panel && git pull && sudo systemctl restart selection-panel'
 ```
 
 ---

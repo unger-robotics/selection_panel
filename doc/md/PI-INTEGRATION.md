@@ -242,7 +242,7 @@ Das Dashboard (`index.html` + `app.js`) bietet:
 
 ```bash
 # Server starten
-cd /home/pi/selection-panel/server
+cd /home/pi/selection_panel/server
 python3 server.py
 
 # Browser öffnen
@@ -324,12 +324,12 @@ After=network.target
 [Service]
 Type=simple
 User=pi
-WorkingDirectory=/home/pi/selection-panel/server
+WorkingDirectory=/home/pi/selection_panel/server
 Environment=PYTHONUNBUFFERED=1
 # Gerätespezifisch: eigenen by-id Pfad eintragen (ls /dev/serial/by-id/)
 Environment=SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 # flock -n: Startet nur wenn Lock frei
-ExecStart=/usr/bin/flock -n /var/lock/esp32-serial.lock /home/pi/selection-panel/venv/bin/python /home/pi/selection-panel/server/server.py
+ExecStart=/usr/bin/flock -n /var/lock/esp32-serial.lock /home/pi/selection_panel/venv/bin/python /home/pi/selection_panel/server/server.py
 Restart=on-failure
 RestartSec=5
 
@@ -386,7 +386,7 @@ Der Server prüft beim Start ob alle erwarteten Medien vorhanden sind:
 
 ```bash
 # Dummy-Medien für Tests erstellen (benötigt: sudo apt install imagemagick bc)
-cd /home/pi/selection-panel
+cd /home/pi/selection_panel
 ./scripts/generate_test_media.sh 100 server/media --ersetzen
 sudo systemctl restart selection-panel   # Medien werden beim Start geprüft
 ```

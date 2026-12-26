@@ -30,7 +30,7 @@ Das Repository ist öffentlich auf GitHub (`unger-robotics/selection_panel`). F�
 ## Projektstruktur
 
 ```
-selection-panel/
+selection_panel/
 ├── firmware/           # ESP32-S3 Firmware (PlatformIO) → siehe firmware/CLAUDE.md
 ├── server/             # Python Backend
 │   ├── server.py
@@ -80,16 +80,16 @@ pio run -t clean              # Clean Build
 ### Python-Server (Raspberry Pi)
 
 ```bash
-cd ~/selection-panel/server
+cd ~/selection_panel/server
 source ../venv/bin/activate
 python server.py           # Server starten auf Port 8080
 SERIAL_PORT=/dev/serial/by-id/usb-Espressif_... python server.py  # mit festem Port
 # Dashboard: http://$PI_HOST:8080/
 
 # Erstmaliges Setup (auf Pi)
-python3 -m venv ~/selection-panel/venv
-source ~/selection-panel/venv/bin/activate
-pip install -r ~/selection-panel/server/requirements.txt
+python3 -m venv ~/selection_panel/venv
+source ~/selection_panel/venv/bin/activate
+pip install -r ~/selection_panel/server/requirements.txt
 sudo usermod -aG dialout $USER   # Serial-Zugriff, danach neu einloggen
 ```
 
@@ -148,13 +148,13 @@ Läuft der systemd-Service, belegt er den Port. Vor manuellen Serial-Tests stopp
 ```bash
 # Mit Git (empfohlen)
 git add -A && git commit -m "..." && git push
-ssh $PI_HOST "cd ~/selection-panel && git pull && sudo systemctl restart selection-panel"
+ssh $PI_HOST "cd ~/selection_panel && git pull && sudo systemctl restart selection-panel"
 
 # Alternativ mit rsync (ohne Commit)
 rsync -avz --delete \
     --exclude='firmware' --exclude='hardwaretest' --exclude='venv' \
     --exclude='.git' --exclude='__pycache__' \
-    . $PI_HOST:~/selection-panel/
+    . $PI_HOST:~/selection_panel/
 ```
 
 ### systemd-Service

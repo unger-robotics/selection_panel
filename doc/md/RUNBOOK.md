@@ -161,7 +161,7 @@ journalctl -u selection-panel --since "10 min ago"
 sudo systemctl status selection-panel
 
 # Server manuell starten (für Debugging)
-cd ~/selection-panel
+cd ~/selection_panel
 source venv/bin/activate
 python server.py
 ```
@@ -282,8 +282,8 @@ done
 
 ```bash
 # Medien zählen
-ls ~/selection-panel/media/*.jpg 2>/dev/null | wc -l
-ls ~/selection-panel/media/*.mp3 2>/dev/null | wc -l
+ls ~/selection_panel/media/*.jpg 2>/dev/null | wc -l
+ls ~/selection_panel/media/*.mp3 2>/dev/null | wc -l
 
 # Service-Status
 systemctl is-active selection-panel
@@ -304,7 +304,7 @@ ls /dev/serial/by-id/usb-Espressif*
 sudo ufw allow 8080/tcp
 
 # Server-Version
-grep -m1 "VERSION" ~/selection-panel/server.py
+grep -m1 "VERSION" ~/selection_panel/server.py
 
 # Firmware-Version (über Serial)
 SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* | head -1)
