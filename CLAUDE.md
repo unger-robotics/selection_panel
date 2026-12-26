@@ -18,7 +18,7 @@ Browser Dashboard                           CD4021B (Taster)
 
 ## Öffentliches Repository
 
-Das Repository ist öffentlich auf GitHub (`unger-robotics/selection-panel`). Für alle committeten Dateien gilt:
+Das Repository ist öffentlich auf GitHub (`unger-robotics/selection_panel`). Für alle committeten Dateien gilt:
 
 - **Keine privaten Infrastruktur-Daten**: keine echten Hostnamen, IP-Adressen, SSH-Konfigurationen oder Gerätekennungen (z. B. MAC-Adressen im by-id-Pfad).
 - **Beispielwerte verwenden** (Raspberry-Pi-OS-Standards): Hostname `raspberrypi` / `raspberrypi.local`, Benutzer `pi`, IP `192.168.x.x`, Gerät `/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00`. In Befehlen für Claude: `$PI_HOST`.

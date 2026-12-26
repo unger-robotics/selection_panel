@@ -1,6 +1,6 @@
 # Lokale Software für Zehnermodule
 
-Die Kopie basiert auf [unger-robotics/selection-panel, be37d53](https://github.com/unger-robotics/selection-panel/tree/be37d53b55629c7ec3100f650eae47278435562c). Die Änderungen sind lokal. Das GitHub-Repository bleibt unverändert. In diesem Paket sind Firmware und Pi-Server auf zwei Module (F04, 20 Paare) eingestellt. Die Testversionen im Ausgangsarchiv D01 waren auf ein Modul eingestellt.
+Die Kopie basiert auf [unger-robotics/selection_panel, be37d53](https://github.com/unger-robotics/selection_panel/tree/be37d53b55629c7ec3100f650eae47278435562c). Die Änderungen sind lokal. Das GitHub-Repository bleibt unverändert. In diesem Paket sind Firmware und Pi-Server auf zwei Module (F04, 20 Paare) eingestellt. Die Testversionen im Ausgangsarchiv D01 waren auf ein Modul eingestellt.
 
 ## Anzahl festlegen
 

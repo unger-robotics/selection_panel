@@ -1,13 +1,13 @@
 # Git-Workflow
 
-Repository: `github.com:unger-robotics/selection-panel`
+Repository: `github.com:unger-robotics/selection_panel`
 
 ---
 
 ## Repository klonen
 
 ```bash
-git clone git@github.com:unger-robotics/selection-panel.git
+git clone git@github.com:unger-robotics/selection_panel.git selection-panel
 cd selection-panel
 ```
 
@@ -23,7 +23,7 @@ git init
 git add .
 git commit -m "feat: Initial commit"
 git branch -M main
-git remote add origin git@github.com:unger-robotics/selection-panel.git
+git remote add origin git@github.com:unger-robotics/selection_panel.git
 git push -u origin main
 ```
 

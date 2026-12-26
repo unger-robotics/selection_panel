@@ -9,14 +9,14 @@
 
 Wie verwalten wir den Quellcode des Selection Panels? Dieses Kapitel beschreibt den Git-Workflow für die Zusammenarbeit zwischen Entwicklungsrechner, Raspberry Pi und GitHub.
 
-\textbf{Repository:} \texttt{github.com:unger-robotics/selection-panel}
+\textbf{Repository:} \texttt{github.com:unger-robotics/selection\_panel}
 
 % -----------------------------------------------------------------------------
 \subsection{Repository klonen}
 \label{subsec:git-klonen}
 
 \begin{lstlisting}[style=shell]
-git clone git@github.com:unger-robotics/selection-panel.git
+git clone git@github.com:unger-robotics/selection_panel.git selection-panel
 cd selection-panel
 \end{lstlisting}
 
@@ -36,7 +36,7 @@ git init
 git add .
 git commit -m "feat: Initial commit"
 git branch -M main
-git remote add origin git@github.com:unger-robotics/selection-panel.git
+git remote add origin git@github.com:unger-robotics/selection_panel.git
 git push -u origin main
 \end{lstlisting}
 

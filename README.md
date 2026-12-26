@@ -100,7 +100,7 @@ FW selection-panel v2.5.1
 ### 2. Server auf dem Raspberry Pi einrichten
 
 ```bash
-git clone https://github.com/unger-robotics/selection-panel.git
+git clone https://github.com/unger-robotics/selection_panel.git selection-panel
 cd selection-panel
 python3 -m venv venv
 source venv/bin/activate
