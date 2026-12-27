@@ -13,7 +13,7 @@ Server + Dashboard in 5 Minuten.
 
 - [ ] SSH eingerichtet → [SSH.md](SSH.md)
 - [ ] Repository geklont → [GIT.md](GIT.md)
-- [ ] ESP32 geflasht → [FIRMWARE.md](FIRMWARE.md)
+- [ ] ESP32 geflasht → [Firmware bauen und hochladen](FIRMWARE-CODE-GUIDE.md#build-und-upload)
 
 ---
 

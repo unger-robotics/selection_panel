@@ -56,7 +56,7 @@ Auf M1 die Positionen J3 und R23 frei lassen. Auf M2 bleiben der XIAO, J1, J2, J
 
 Die blaue LED L-7104MBDK wird über 330 Ω angesteuert. Für eine Strommessung die mittlere Spannung direkt über dem betreffenden Vorwiderstand bestimmen. Bei 330 mV ergibt sich rechnerisch ein mittlerer Strom von 1,00 mA. Dies ist ein Rechenbeispiel. Die Helligkeit bei 3,3 V und 50 % Pulsweitenmodulation sowie das Zeitverhalten der Kette sind noch am Muster zu prüfen. Es liegt keine Fertigungsfreigabe vor.
 
-Die [Steckerprüfung](02-Modul-Steckerpruefung-F04.pdf) und das [Prüfblatt am Tisch](Pruefblatt-20-Kanaele-F04.pdf) berücksichtigen 330 Ω. Die [Datenblätter](Listen/Datenblaetter.md) verlinken auf die Bezugsquellen. Das [Modell des Steckereinbauraums](Zeichnungen/02-Modul-Stecker-Einbauraum-F02.step) aus F02 gilt bei identischer Steckerposition weiterhin. Die [Software](Software/README.md) behält die bisherigen Einstellungen. Die Unterlagen in [Referenz-Lochraster-1.4](Referenz-Lochraster-1.4/) zeigen einen älteren Prototyp.
+Die [Steckerprüfung](02-Modul-Steckerpruefung-F04.pdf) und das [Prüfblatt am Tisch](Pruefblatt-20-Kanaele-F04.pdf) berücksichtigen 330 Ω. Die [Datenblätter](Listen/Datenblaetter.md) verlinken auf die Bezugsquellen. Das [Modell des Steckereinbauraums](Zeichnungen/02-Modul-Stecker-Einbauraum-F02.step) aus F02 gilt bei identischer Steckerposition weiterhin. Die [Software](Software/README.md) behält die bisherigen Einstellungen. Die Unterlagen zum älteren Prototyp `Referenz-Lochraster-1.4` gehören nicht zu dieser Veröffentlichung.
 
 ## Bestellung für 20 Kanäle
 
