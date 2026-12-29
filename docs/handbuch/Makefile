@@ -1,6 +1,6 @@
 # Baut aus jeder Markdown-Datei in docs/handbuch/ ein PDF daneben (pandoc + XeLaTeX).
 #
-#   make                    beide Handbücher
+#   make                    alle Handbücher
 #   make anwenderdoku.pdf   nur eines
 #   make clean              erzeugte PDFs löschen
 #
@@ -19,15 +19,21 @@ FILTER := callouts tabellenkopf linkfussnoten codeblock tabellenumbruch \
 	mdcode loesungen querformat feinsatz
 WERKZEUGE := $(wildcard latex/*.lua latex/*.py latex/*.tex latex/*.theme latex/*.pdf)
 
-PANDOC_OPTS := -f markdown+tex_math_single_backslash \
-	--pdf-engine=xelatex --toc --toc-depth=2 \
+TOC := --toc --toc-depth=2
+RAND := margin=3cm
+PANDOC_OPTS = -f markdown+tex_math_single_backslash \
+	--pdf-engine=xelatex $(TOC) \
 	-H latex/amr-notes-style.tex \
 	$(patsubst %,--lua-filter=latex/%.lua,$(FILTER)) \
 	--syntax-highlighting=latex/amr-code.theme \
-	-V lang=de-DE -V papersize=a4 -V geometry:margin=3cm \
+	-V lang=de-DE -V papersize=a4 -V geometry:$(RAND) \
 	-V fontsize=11pt -V colorlinks=true
 
 all: $(PDF)
+
+# Eine DIN-A4-Seite: ohne Inhaltsverzeichnis, oben und unten schmalerer Rand
+kurzuebersicht.pdf: TOC :=
+kurzuebersicht.pdf: RAND := margin=3cm,top=2.2cm,bottom=1.8cm
 
 # Nur die Schriften aus latex/fonts/ verwenden, unter macOS auch nicht CoreText.
 images/%.pdf: images/%.svg latex/fonts.conf

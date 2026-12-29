@@ -270,6 +270,7 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 ohne Warn
 
 | Handbuch | Für wen |
 |----------|---------|
+| [Kurzübersicht](docs/handbuch/kurzuebersicht.md) | Was macht das Projekt, wie starte ich es: eine Seite mit Grafiken |
 | [Anwenderdoku](docs/handbuch/anwenderdoku.md) | Panel anschließen, bedienen, Bilder und Töne austauschen, Störungen beheben |
 | [Entwicklerdoku](docs/handbuch/entwicklerdoku.md) | Firmware, Protokoll, Server und Dashboard ändern, testen und ausliefern |
 
@@ -302,7 +303,7 @@ Nachschlagen:
 
 Die KiCad-Projekte sind mit KiCad 10 erstellt. Einstieg und Prüfstatus stehen jeweils in der README des Ordners.
 
-PDFs baut `make`, die Schriften liegen bei: die beiden Handbücher in [`docs/handbuch/`](docs/handbuch/README.md) (pandoc, XeLaTeX, `rsvg-convert`), die ausführliche Projektdokumentation und die Präsentation in [`docs/latex/`](docs/latex/) (XeLaTeX, latexmk).
+PDFs baut `make`, die Schriften liegen bei: die Handbücher in [`docs/handbuch/`](docs/handbuch/README.md) (pandoc, XeLaTeX, `rsvg-convert`), die ausführliche Projektdokumentation und die Präsentation in [`docs/latex/`](docs/latex/) (XeLaTeX, latexmk).
 
 ## Entwicklungsphasen
 

@@ -34,7 +34,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Hinzugefügt
 
-- **Handbücher** in `docs/handbuch/`: Anwenderdoku (anschließen, bedienen, Medien austauschen, Störungen beheben) und Entwicklerdoku (Aufbau, Protokoll, Server, Dashboard, Tests, Betrieb). `make` baut daraus PDFs mit den Werkzeugen aus `schreiben_md_pdf`.
+- **Handbücher** in `docs/handbuch/`: Kurzübersicht auf einer DIN-A4-Seite (was das Projekt macht, wie es startet), Anwenderdoku (anschließen, bedienen, Medien austauschen, Störungen beheben) und Entwicklerdoku (Aufbau, Protokoll, Server, Dashboard, Tests, Betrieb). `make` baut daraus PDFs mit den Werkzeugen aus `schreiben_md_pdf`.
 
 - **Server unter macOS**: `server.py` findet das Panel unter `/dev/cu.usbmodem*` und stellt den Port selbst ein. Taster, LEDs und Dashboard lassen sich damit ohne Raspberry Pi nutzen.
 
