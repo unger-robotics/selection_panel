@@ -1,7 +1,7 @@
 % =============================================================================
 % SELECTION-PANEL-ARCHITEKTUR.tex – Architektur-Übersicht
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Architektur-Übersicht}
@@ -17,9 +17,9 @@ Das Selection Panel verbindet 10 Taster und 10 LEDs über einen ESP32-S3 mit ein
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Version & 2.5.2 \\
+    Version & 2.5.3 \\
     Phase & 7 (Raspberry Pi Integration) \\
-    Stand & 2026-01-08 \\
+    Stand & 2026-12-29 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -128,7 +128,7 @@ Die zeitlichen Zusammenhänge verdeutlichen, warum wir mit einem \SI{5}{\milli\s
     \toprule
     \textbf{Operation} & \textbf{Dauer} & \textbf{Beschreibung} \\
     \midrule
-    CD4021B Read & $\sim$\SI{20}{\micro\second} & SPI @ \SI{500}{\kilo\hertz} \\
+    CD4021B Read & $\sim$\SI{32}{\micro\second} & SPI @ \SI{500}{\kilo\hertz} \\
     74HC595 Write & $\sim$\SI{16}{\micro\second} & SPI @ \SI{1}{\mega\hertz} \\
     Debounce-Zeit & \SI{30}{\milli\second} & Pro Taster, zeitbasiert \\
     IO-Periode & \SI{5}{\milli\second} & Abtastrate 200 Hz \\
@@ -174,7 +174,7 @@ CD4021B und 74HC595 teilen sich einen SPI-Bus, verwenden aber unterschiedliche M
 Die Hardware-Verdrahtung bestimmt das Bit-Mapping. Dank korrekter Verkabelung ist die Formel für beide Chips identisch:
 
 \begin{equation}
-  \text{byte}(id) = \lfloor (id - 1) / 8 \rfloor, \quad \text{bit}(id) = (id - 1) \mod 8
+  \text{byte}(id) = \lfloor (id - 1) / 8 \rfloor, \quad \text{bit}_\text{LED}(id) = (id - 1) \bmod 8, \quad \text{bit}_\text{Taster}(id) = 7 - \bigl((id - 1) \bmod 8\bigr)
 \end{equation}
 
 \subsubsection{CD4021B (Taster)}
@@ -189,11 +189,11 @@ BTN 1 liegt an PI-8 (Pin 1), BTN 8 an PI-1 (Pin 7):
     \toprule
     \textbf{Taster-ID} & \textbf{CD4021B PI} & \textbf{Byte} & \textbf{Bit} & \textbf{Formel} \\
     \midrule
-    1 & PI-8 & 0 & 0 & $(1-1) \mod 8 = 0$ \\
-    2 & PI-7 & 0 & 1 & \\
-    8 & PI-1 & 0 & 7 & \\
-    9 & PI-8 & 1 & 0 & \\
-    10 & PI-7 & 1 & 1 & \\
+    1 & PI-8 & 0 & 7 & $7 - (0 \bmod 8) = 7$ \\
+    2 & PI-7 & 0 & 6 & \\
+    8 & PI-1 & 0 & 0 & \\
+    9 & PI-8 & 1 & 7 & \\
+    10 & PI-7 & 1 & 6 & \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -220,9 +220,9 @@ LED 1 liegt an QA, LED 8 an QH:
 \end{table}
 
 \begin{lstlisting}[style=arduino,caption={Bit-Operationen in bitops.h}]
-// Identische Formel fuer beide Chips dank korrekter Verdrahtung
+// Taster zaehlen vom hoechsten Bit abwaerts, LEDs vom niedrigsten aufwaerts
 static inline uint8_t btn_byte(uint8_t id) { return (id - 1) / 8; }
-static inline uint8_t btn_bit(uint8_t id)  { return (id - 1) % 8; }
+static inline uint8_t btn_bit(uint8_t id)  { return 7 - ((id - 1) % 8); }
 
 static inline uint8_t led_byte(uint8_t id) { return (id - 1) / 8; }
 static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
@@ -232,7 +232,7 @@ static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
 \subsection{First-Bit-Problem (CD4021B)}
 \label{subsec:architektur-firstbit}
 
-Nach dem Parallel-Load liegt PI-1 (das MSB, also BTN 8) sofort am Q8-Ausgang – bevor der erste Clock kommt. SPI samplet aber erst nach der ersten Flanke. Das erste Bit geht verloren!
+Nach dem Parallel-Load liegt PI-8 (das MSB, also BTN 1) sofort am Q8-Ausgang – bevor der erste Clock kommt. SPI samplet aber erst nach der ersten Flanke. Das erste Bit geht verloren!
 
 Die Lösung: Wir lesen das erste Bit vor dem SPI-Transfer per \texttt{digitalRead()} und setzen es anschließend ein:
 
@@ -240,24 +240,30 @@ Die Lösung: Wir lesen das erste Bit vor dem SPI-Transfer per \texttt{digitalRea
 void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
-    delayMicroseconds(2);
+    delayMicroseconds(5);
     digitalWrite(PIN_BTN_PS, LOW);
-    delayMicroseconds(2);
+    delayMicroseconds(1);
 
-    // 2. First Bit Rescue: PI-1 liegt bereits an Q8!
-    uint8_t firstBit = digitalRead(PIN_BTN_MISO);
+    // 2. First Bit Rescue: PI-8 (Taster 1) liegt bereits an Q8!
+    const uint8_t first_bit = digitalRead(PIN_BTN_MISO) ? 1u : 0u;
 
-    // 3. SPI Transfer (restliche Bits)
-    SpiGuard g(bus, spi_);
-    SPI.transfer(out, BTN_BYTES);
+    // 3. SPI-Transfer: liefert alles um ein Bit verschoben
+    uint8_t rx[BTN_BYTES] = {0};
+    {
+        SpiGuard guard(bus, spi_settings_);
+        for (size_t i = 0; i < BTN_BYTES; ++i) rx[i] = SPI.transfer(0x00);
+    }
 
-    // 4. First Bit einsetzen (MSB von Byte 0)
-    out[0] = (out[0] >> 1) | (firstBit << 7);
+    // 4. Um ein Bit zurueckschieben, first_bit wird MSB von Byte 0
+    out[0] = (first_bit << 7) | (rx[0] >> 1);
+    for (size_t i = 1; i < BTN_BYTES; ++i) {
+        out[i] = ((rx[i - 1] & 0x01) << 7) | (rx[i] >> 1);
+    }
 }
 \end{lstlisting}
 
 \begin{warnbox}[Timing beachten]
-  Der Load-Puls muss mindestens \SI{2}{\micro\second} dauern (CMOS-Anforderung). Zwischen Load und Read darf keine zu lange Pause liegen, sonst driftet der Zustand.
+  Die Firmware hält den Load-Puls \SI{5}{\micro\second} und wartet danach \SI{1}{\micro\second}. Zwischen Load und Read darf keine zu lange Pause liegen, sonst driftet der Zustand.
 \end{warnbox}
 
 % -----------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 % =============================================================================
 % QUICKSTART.tex – Server + Dashboard in 5 Minuten
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Quickstart}
@@ -17,8 +17,8 @@ In diesem Kapitel bringen wir das Selection Panel zum Laufen – Server und Dash
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Stand & 2026-01-08 \\
-    Version & 2.5.2 \\
+    Stand & 2026-12-29 \\
+    Version & 2.5.3 \\
     Status & ✓ Prototyp funktionsfähig \\
     \bottomrule
   \end{tabularx}
@@ -62,29 +62,27 @@ Jetzt starten wir den Server:
 
 \begin{lstlisting}[style=shell]
 cd ~/selection_panel
-source venv/bin/activate
-python server.py
+venv/bin/python server/server.py
 \end{lstlisting}
 
 Bei erfolgreichem Start sehen wir folgende Ausgabe:
 
 \begin{lstlisting}[style=shell,numbers=none]
 ==================================================
-Auswahlpanel Server v2.5.2 (PROTOTYPE)
+Auswahlpanel Server v2.5.3 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
 Taster: 1-10 (1-basiert)
-Serial: /dev/serial/by-id/usb-Espressif...
+Serial: automatisch (/dev/serial/by-id/usb-Espressif*, ...)
 HTTP:   http://0.0.0.0:8080/
-ESP32 lokale LED: aktiviert
+ESP32 lokale LED: JA
 ==================================================
 Medien-Validierung: 10/10 vollstaendig
 ==================================================
-Serial verbinde: /dev/serial/by-id/usb-Espressif...
-Serial verbunden
+Serial verbunden: /dev/serial/by-id/usb-Espressif...
 \end{lstlisting}
 
-Das Dashboard erreichen wir unter \texttt{http://raspberrypi.local:8080/}.
+Hängen mehrere ESP32 am Pi, legen wir den Port vorher mit \code{SERIAL\_PORT} fest, sonst nimmt der Server den ersten Treffer. Das Dashboard erreichen wir unter \texttt{http://raspberrypi.local:8080/}.
 
 % -----------------------------------------------------------------------------
 \subsection{Dashboard nutzen}
@@ -100,7 +98,7 @@ Das Dashboard führt uns durch den Startvorgang:
 \end{enumerate}
 
 \begin{infobox}[Latenz-Verhalten]
-  Die LED leuchtet sofort (< \SI{1}{\milli\second}), die Wiedergabe erfolgt aus dem Cache (< \SI{50}{\milli\second}). Das System fühlt sich instantan an.
+  Die LED leuchtet nach der Entprellung (\SI{30}{\milli\second}), die Wiedergabe startet aus dem Cache (< \SI{50}{\milli\second}).
 \end{infobox}
 
 % -----------------------------------------------------------------------------
@@ -132,9 +130,12 @@ curl http://raspberrypi.local:8080/test/stop
 Für die Fehlersuche ist es hilfreich, die Serial-Kommunikation direkt zu beobachten:
 
 \begin{lstlisting}[style=shell]
-# Stabilen Port ermitteln
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
-echo "Port: $SERIAL_PORT"
+# Server beenden, der Port vertraegt nur ein Programm
+sudo systemctl stop selection-panel
+
+# Eigenen Pfad ablesen und einsetzen (bei mehreren ESP32 nicht den ersten nehmen)
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00
 
 # Port konfigurieren
 stty -F $SERIAL_PORT 115200 raw -echo
@@ -156,10 +157,9 @@ echo "LEDCLR" > $SERIAL_PORT
 \subsection{Autostart einrichten}
 \label{subsec:quickstart-autostart}
 
-Damit der Server nach einem Reboot automatisch startet, installieren wir den systemd-Service:
+Damit der Server nach einem Reboot automatisch startet, legen wir die systemd-Unit aus \Cref{subsec:pi-systemd} an und tragen dort den eigenen \code{SERIAL\_PORT} ein. Danach aktivieren wir sie:
 
 \begin{lstlisting}[style=shell]
-sudo cp selection-panel.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now selection-panel.service
 \end{lstlisting}
@@ -254,8 +254,8 @@ Für Tests generieren wir Platzhalter-Medien mit:
     Pi OS & Debian 13 (trixie) \\
     Python & 3.13+ \\
     aiohttp & 3.9+ \\
-    ESP32 Firmware & 2.5.2 \\
-    Server & 2.5.2 \\
+    ESP32 Firmware & 2.5.1 \\
+    Server & 2.5.3 \\
     Dashboard & 2.5.1 \\
     \bottomrule
   \end{tabularx}
@@ -275,7 +275,7 @@ Für Tests generieren wir Platzhalter-Medien mit:
     \toprule
     \textbf{Aktion} & \textbf{Befehl} \\
     \midrule
-    Server starten & \texttt{python server.py} \\
+    Server starten & \texttt{venv/bin/python server/server.py} \\
     Dashboard & \texttt{http://raspberrypi.local:8080/} \\
     Status & \texttt{curl http://raspberrypi.local:8080/status} \\
     Health & \texttt{curl http://raspberrypi.local:8080/health} \\

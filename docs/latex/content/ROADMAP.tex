@@ -1,7 +1,7 @@
 % =============================================================================
 % ROADMAP.tex – Implementierungsplan
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Roadmap – Implementierungsplan}
@@ -17,8 +17,8 @@ Phasen und Status. Details: siehe \Cref{sec:spec}, Tests: siehe \Cref{sec:runboo
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Stand & 2026-01-08 \\
-    Version & 2.5.2 \\
+    Stand & 2026-12-29 \\
+    Version & 2.5.3 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -93,8 +93,8 @@ Phase 9: Produktivbetrieb     [ ]
     \toprule
     \textbf{Aufgabe} & \textbf{Status} \\
     \midrule
-    Firmware v2.5.2 (FreeRTOS, Hardware-SPI) & ✓ \\
-    Server v2.5.2 (asyncio, by-id Pfad) & ✓ \\
+    Firmware v2.5.1 (FreeRTOS, Hardware-SPI) & ✓ \\
+    Server v2.5.3 (asyncio, by-id Pfad) & ✓ \\
     Dashboard v2.5.1 (Preloading) & ✓ \\
     1-basierte Nummerierung & ✓ \\
     \bottomrule
@@ -116,7 +116,7 @@ Phase 9: Produktivbetrieb     [ ]
     Preempt (curl) & ✓ \\
     Ende → LEDCLR & ✓ \\
     WebSocket Broadcast & ✓ \\
-    LED-Latenz < \SI{1}{\milli\second} & ✓ \\
+    LED-Latenz < \SI{1}{\milli\second} nach Entprellung & ✓ \\
     Dashboard-Latenz < \SI{50}{\milli\second} & ✓ \\
     \bottomrule
   \end{tabularx}
@@ -269,14 +269,14 @@ Phase 9: Produktivbetrieb     [ ]
     \toprule
     \textbf{Problem} & \textbf{Lösung} & \textbf{Version} \\
     \midrule
-    LED-Latenz durch Roundtrip & ESP32 setzt LED lokal (< \SI{1}{\milli\second}) & FW 2.5.2 \\
+    LED-Latenz durch Roundtrip & ESP32 setzt LED lokal & FW 2.5.2 \\
     Dashboard-Latenz & Medien-Preloading + Cache & Dashboard 2.5.1 \\
     Sequentielle Server-Aktionen & \texttt{asyncio.gather()} für Parallelität & Server 2.5.2 \\
     iOS Audio-Unlock fehlgeschlagen & AudioContext API + Fallback & Dashboard 2.5.1 \\
     ESP32-S3 USB-CDC fragmentiert & \texttt{Serial.flush()} nach jedem Event & FW 2.5.2 \\
     pyserial funktioniert nicht & \texttt{os.open} + \texttt{stty} statt pyserial & Server 2.5.2 \\
     CD4021B First-Bit-Problem & \texttt{digitalRead()} vor SPI & FW 2.5.2 \\
-    CD4021B Timing-Probleme & Längere Load-Pulse (\SI{2}{\micro\second}) & FW 2.5.2 \\
+    CD4021B Timing-Probleme & Längere Load-Pulse (heute \SI{5}{\micro\second}) & FW 2.5.2 \\
     Serial-Pfad instabil & by-id Pfad verwenden & Server 2.5.2 \\
     \bottomrule
   \end{tabularx}
@@ -327,10 +327,10 @@ Phase 9: Produktivbetrieb     [ ]
     \toprule
     \textbf{Komponente} & \textbf{Prototyp (aktuell)} & \textbf{Produktion (geplant)} \\
     \midrule
-    Firmware & 2.5.2 & 3.0.0 \\
-    Server & 2.5.2 & 3.0.0 \\
+    Firmware & 2.5.1 & 3.0.0 \\
+    Server & 2.5.3 & 3.0.0 \\
     Dashboard & 2.5.1 & 3.0.0 \\
-    Hardware & 2× ICs & 26× ICs \\
+    Hardware & 4× ICs & 26× ICs \\
     Taster & 10 & 100 \\
     Medien & 001–010 & 001–100 \\
     \bottomrule

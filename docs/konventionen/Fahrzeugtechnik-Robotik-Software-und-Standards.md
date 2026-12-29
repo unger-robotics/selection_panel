@@ -124,7 +124,7 @@ has_sample AND is_sample_valid AND distance_mm > 200 AND 0 <= sample_age_ms < 50
 | Abstand bei 10 ms | 200 mm → 0 % | 201 mm → 50 % |
 | Alter bei 500 mm | 49 ms → 50 % | 50 ms → 0 % |
 
-In beiden Zeilen liegt eine gültige Nachricht vor. Vergleiche T03 mit **Z01** und **Z02** mit T06. In jedem Paar ändert sich genau eine Eingabe. **Z03** prüft, dass ohne Empfang selbst bei scheinbar gültigen Restdaten keine Freigabe erfolgt. Alle zehn Fälle stehen in der [gemeinsamen Testtabelle für C und C++](../../tests/faelle.h).
+In beiden Zeilen liegt eine gültige Nachricht vor. Vergleiche T03 mit **Z01** und **Z02** mit T06. In jedem Paar ändert sich genau eine Eingabe. **Z03** prüft, dass ohne Empfang selbst bei scheinbar gültigen Restdaten keine Freigabe erfolgt. Alle zehn Fälle stehen in der gemeinsamen Testtabelle für C und C++ (`tests/faelle.h` im Kursverzeichnis).
 
 **Abgleich mit dem Namensblatt.** Dort gilt für die eigenständige Übung `sample_age_ms <= max_age_ms` mit einem eingeschlossenen Höchstalter von 30 ms. CAN-01 verwendet eine Ausschaltgrenze von 50 ms. Ein direkter Aufruf von `wheel_is_sample_fresh(age, 50)` würde T06 falsch bewerten. Für CAN-01 eignet sich der Name `timeout_ms` zusammen mit `sample_age_ms < timeout_ms`.
 
@@ -150,7 +150,7 @@ Bei 100 Hz beträgt die nominelle Zyklusdauer 10 ms. Die Zeitgrenze von 50 ms en
 
 Git dokumentiert den Entwicklungsstand lokal in jedem Kursordner und im Hauptprojekt. CMake organisiert den Bau von C- und C++-Programmen. Für Tests eignen sich pytest für Python und GoogleTest für C++ oder eingebundene C-Module. PlatformIO und ESP-IDF unterstützen die Mikrocontrollerentwicklung. Linux und Docker helfen, ROS-Umgebungen voneinander zu trennen. KiCad und FreeCAD ergänzen die Arbeit an Elektronik und Mechanik.
 
-Für die Grundlagen im Kurs Deep-Learning reicht die CPU. Die [Grafik zum Zeitvergleich von CPU und GPU](../Wann-lohnt-GPU.png) zeigt Richtwerte für vier Trainingsbeispiele auf dem Kursrechner. Wann der Kurs die GPU nutzt, erklärt der Abschnitt [GPU des Mac](../../Deep-Learning/README.md#gpu-des-mac).
+Für die Grundlagen im Kurs Deep-Learning reicht die CPU. Die Grafik zum Zeitvergleich von CPU und GPU (`Wann-lohnt-GPU.png` im Kursverzeichnis) zeigt Richtwerte für vier Trainingsbeispiele auf dem Kursrechner. Wann der Kurs die GPU nutzt, erklärt der Abschnitt GPU des Mac (`Deep-Learning/README.md` im Kursverzeichnis).
 
 Die erste CAN-Übung lässt sich allein mit C17 und Python bearbeiten. Für den Modellvergleich zuerst mit `ver` in MATLAB prüfen, ob Simulink und Stateflow installiert sind, und die Lizenzverfügbarkeit beim Start prüfen. Für spätere Aufgaben kommen folgende Home-Erweiterungen infrage.
 

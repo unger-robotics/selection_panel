@@ -1,6 +1,6 @@
-# Python-Code-Guide (am Beispiel `server.py` v2.5.2)
+# Python-Code-Guide (am Beispiel `server.py` v2.5.3)
 
-Version 2.5.2 | Stand: 2026-01-08
+Version 2.5.3 | Stand: 2026-12-29
 
 ## 1) Architektur in einem Satz
 
@@ -32,7 +32,7 @@ Neue Funktionalität immer dort hinzufügen, wo die Verantwortung liegt:
 
 **Im Code:**
 
-- Serial-IO ist bewusst im Thread (poll + nonblocking FD).
+- Serial-IO ist bewusst im Thread (poll + nonblocking FD). Ein gezogenes Kabel meldet `poll()` als `POLLHUP`; `read()` liefert dann nur leere Daten und keinen Fehler. Danach schließt der Thread den Port und verbindet sich nach 5 s neu.
 - Event-Loop übernimmt nur: Parsing-Resultate verarbeiten, broadcasten, (optional) Serial-TX.
 
 **Praxis-Pattern:**
@@ -96,8 +96,9 @@ Ergänze optional eine **laufende Sequenznummer** (z. B. `event_seq += 1`) und s
 | ESP32 → Pi | `READY` | ESP32 bereit |
 | ESP32 → Pi | `FW selection-panel v2.5.1` | Firmware-Version |
 | ESP32 → Pi | `PRESS 001` | Taster 1 gedrückt |
-| ESP32 → Pi | `RELEASE 001` | Taster 1 losgelassen |
+| ESP32 → Pi | `RELEASE 001` | nur mit `LATCH_SELECTION = false`, vom Server ignoriert |
 | ESP32 → Pi | `PONG` | Antwort auf PING |
+| ESP32 → Pi | `ERROR INVALID_ID`, `ERROR UNKNOWN_CMD` | Fehler, vom Server geloggt |
 | Pi → ESP32 | `LEDSET 001` | LED 1 an (One-Hot) |
 | Pi → ESP32 | `LEDCLR` | Alle LEDs aus |
 | Pi → ESP32 | `PING` | Verbindungstest |
@@ -151,4 +152,4 @@ Ergänze optional eine **laufende Sequenznummer** (z. B. `event_seq += 1`) und s
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

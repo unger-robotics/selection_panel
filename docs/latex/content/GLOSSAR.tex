@@ -1,7 +1,7 @@
 % =============================================================================
 % GLOSSAR.tex – Begriffsdefinitionen und Referenzen
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Glossar}
@@ -227,19 +227,19 @@ ESP32-S3 ist ein \textbf{Mikrocontroller}: sehr schnell für I/O, deterministisc
     \toprule
     \textbf{Taster} & \textbf{Pin} & \textbf{PI-Eingang} & \textbf{Bit} \\
     \midrule
-    BTN 1 & Pin 1 & PI-8 & Bit 0 \\
-    BTN 2 & Pin 15 & PI-7 & Bit 1 \\
-    BTN 3 & Pin 14 & PI-6 & Bit 2 \\
-    BTN 4 & Pin 13 & PI-5 & Bit 3 \\
-    BTN 5 & Pin 4 & PI-4 & Bit 4 \\
-    BTN 6 & Pin 5 & PI-3 & Bit 5 \\
-    BTN 7 & Pin 6 & PI-2 & Bit 6 \\
-    BTN 8 & Pin 7 & PI-1 & Bit 7 \\
+    BTN 1 & Pin 1 & PI-8 & Bit 7 \\
+    BTN 2 & Pin 15 & PI-7 & Bit 6 \\
+    BTN 3 & Pin 14 & PI-6 & Bit 5 \\
+    BTN 4 & Pin 13 & PI-5 & Bit 4 \\
+    BTN 5 & Pin 4 & PI-4 & Bit 3 \\
+    BTN 6 & Pin 5 & PI-3 & Bit 2 \\
+    BTN 7 & Pin 6 & PI-2 & Bit 1 \\
+    BTN 8 & Pin 7 & PI-1 & Bit 0 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\textbf{Formel:} $\text{btn\_bit}(id) = (id - 1) \mod 8$
+\textbf{Formel:} $\text{btn\_bit}(id) = 7 - \bigl((id - 1) \bmod 8\bigr)$
 
 \subsubsection{LED-Verdrahtung (74HC595)}
 
@@ -275,16 +275,16 @@ ESP32-S3 ist ein \textbf{Mikrocontroller}: sehr schnell für I/O, deterministisc
 
 \begin{lstlisting}[style=shell,numbers=none]
 Bit:    7    6    5    4    3    2    1    0
-BTN:    8    7    6    5    4    3    2    1
-Wert:   1    1    1    0    1    1    1    1
-                      ^
-                BTN 5 gedrueckt (Bit 4 = 0)
+BTN:    1    2    3    4    5    6    7    8
+Wert:   1    1    1    1    0    1    1    1
+                            ^
+                      BTN 5 gedrueckt (Bit 3 = 0)
 \end{lstlisting}
 
-\textbf{Hex:} \texttt{0xEF} (1110 1111)
+\textbf{Hex:} \texttt{0xF7} (1111 0111)
 
 \begin{lstlisting}[style=arduino,caption={Taster-Abfrage im Code}]
-bool isPressed = !((stream >> btn_bit(5)) & 1);  // btn_bit(5) = 4
+bool isPressed = !((stream >> btn_bit(5)) & 1);  // btn_bit(5) = 3
 \end{lstlisting}
 
 % -----------------------------------------------------------------------------

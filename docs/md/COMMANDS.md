@@ -4,7 +4,7 @@
 
 | Version | 2.5.3 |
 |---------|-------|
-| Stand | 2026-01-31 |
+| Stand | 2026-12-29 |
 
 ---
 
@@ -12,12 +12,12 @@
 
 | Aktion | Befehl |
 |--------|--------|
-| Server starten | `cd server && python server.py` |
+| Server starten | `venv/bin/python server/server.py` |
 | Dashboard | `http://raspberrypi.local:8080/` |
 | Status | `curl http://raspberrypi.local:8080/status \| jq` |
 | Health | `curl http://raspberrypi.local:8080/health` |
 | Test-Play | `curl http://raspberrypi.local:8080/test/play/5` |
-| Serial-Monitor | `cat /dev/serial/by-id/usb-Espressif*` |
+| Serial-Monitor | `cat $SERIAL_PORT` (Server vorher stoppen) |
 | Firmware flashen | `pio run -t upload` |
 | Service Status | `sudo systemctl status selection-panel` |
 | Service Logs | `journalctl -u selection-panel -f` |
@@ -45,22 +45,27 @@ python server.py
 Auswahlpanel Server v2.5.3 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
-Serial: /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_...
+Taster: 1-10 (1-basiert)
+Serial: automatisch (/dev/serial/by-id/usb-Espressif*, Fallback /dev/ttyACM0)
 HTTP:   http://0.0.0.0:8080/
-ESP32 lokale LED: aktiviert
+ESP32 lokale LED: JA
 ==================================================
-Serial verbunden
+Medien-Validierung: 10/10 vollstaendig
+==================================================
+Serial verbunden: /dev/serial/by-id/usb-Espressif...
 ```
 
 ---
 
 ## 3 Serial direkt testen
 
+Vorher den Server beenden (`sudo systemctl stop selection-panel`), der Port verträgt nur ein Programm.
+
 ### 3.1 Serial-Port finden (by-id empfohlen)
 
 ```bash
 # Stabiler Pfad (empfohlen)
-ls -la /dev/serial/by-id/usb-Espressif*
+ls -la /dev/serial/by-id/
 
 # Fallback
 ls -la /dev/ttyACM*
@@ -70,7 +75,10 @@ ls -la /dev/ttyACM*
 
 ```bash
 # Port konfigurieren (by-id Pfad verwenden)
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
+# Eigenen Pfad ablesen und einsetzen. Kein Platzhalter mit *: sonst trifft er
+# bei mehreren ESP32 auch fremde Geräte.
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 stty -F $SERIAL_PORT 115200 raw -echo
 
 # Serial-Monitor (Ctrl+C zum Beenden)
@@ -189,7 +197,9 @@ rsync -avz --delete \
 | `-a` | Archiv-Modus (Rechte, Zeiten erhalten) |
 | `-v` | Verbose (zeigt Dateien) |
 | `-z` | Komprimiert Übertragung |
-| `--delete` | Löscht Dateien auf Ziel, die lokal nicht existieren |
+| `--delete` | Löscht Dateien auf Ziel, die lokal nicht existieren, auch eigene Medien in `server/media/` |
+
+Vorher mit `rsync -avzn …` prüfen, was sich ändert.
 
 ### 5.2 Mit Git (empfohlen)
 
@@ -198,7 +208,7 @@ rsync -avz --delete \
 git add -A && git commit -m "..." && git push
 
 # Auf dem Pi
-ssh raspberrypi "cd ~/selection_panel && git pull && sudo systemctl restart selection-panel"
+ssh raspberrypi "cd ~/selection_panel && git pull --ff-only && sudo systemctl restart selection-panel"
 ```
 
 ---
@@ -311,11 +321,11 @@ Der Generator erzeugt und prüft alles in einem Zwischenordner; bei einem Fehler
 
 ```bash
 # USB-Geräte
-ls -la /dev/serial/by-id/usb-Espressif*
+ls -la /dev/serial/by-id/
 lsusb | grep -i espressif
 
 # Wer nutzt den Serial-Port?
-sudo fuser /dev/serial/by-id/usb-Espressif*
+sudo fuser -v $SERIAL_PORT
 
 # Port freigeben (falls blockiert)
 sudo systemctl stop selection-panel
@@ -386,7 +396,7 @@ open http://raspberrypi.local:8080/
 
 # 4. Alle 10 Taster durchdrücken
 #    → Jeder Taster sollte Bild + Ton abspielen
-#    → LED leuchtet sofort (< 1ms)
+#    → LED leuchtet nach der Entprellung (30 ms)
 #    → Wiedergabe startet aus Cache (< 50ms)
 
 # 5. Status prüfen
@@ -400,8 +410,7 @@ curl http://raspberrypi.local:8080/status | jq
 ### Server-Log (erfolgreich)
 
 ```
-Button 1 gedrückt
-GET /media/001.mp3 HTTP/1.1 206
+Button 1 gedrueckt
 Wiedergabe 1 beendet -> LEDs aus
 ```
 
@@ -421,7 +430,6 @@ TX: {"type":"ended","id":1}
 
 ```
 PRESS 001
-RELEASE 001
 ```
 
 ### Status-Endpoint

@@ -1,4 +1,6 @@
-# USB-Port- & Port-Management: 3 Projekte auf Pi 5 (finaler Stand)
+# USB-Port und HTTP-Port mit anderen Projekten teilen
+
+Beispiel: drei Projekte auf einem Raspberry Pi 5, die denselben ESP32-Port nutzen können.
 
 ## Ziel
 
@@ -19,7 +21,9 @@
 /var/lock/esp32-serial.lock
 ```
 
-Hinweis: Bei dir ist `/var/lock` ein Symlink auf `/run/lock` (normal).
+`/var/lock` ist auf Raspberry Pi OS ein Symlink auf `/run/lock`.
+
+Hängen mehrere ESP32 am Pi, hat jeder einen eigenen by-id-Pfad. Den des Panels in `selection-panel.service` als `Environment=SERIAL_PORT=…` eintragen. Ohne diese Angabe nimmt der Server den ersten Treffer und öffnet womöglich den Port eines anderen Geräts.
 
 ## Projekte (Serial + HTTP)
 
@@ -29,14 +33,9 @@ Hinweis: Bei dir ist `/var/lock` ein Symlink auf `/run/lock` (normal).
 | embedded_projekt Bridge | `embedded-bridge.service` | systemd        | `flock -n`            | `8081` |
 | AMR micro-ROS Agent     | `microros_agent`          | Docker Compose | `flock` (blockierend) | —      |
 
-### Boot-Default (bei dir aktuell)
+### Boot-Default
 
-Du hast jetzt:
-
-* `embedded-bridge.service` **enabled**
-* `selection-panel.service` **disabled**
-
-Das ist sauber: nach Boot startet standardmäßig **embedded-bridge**.
+Höchstens einen der beiden Dienste auf **enabled** stellen, sonst konkurrieren sie nach dem Start um die Sperre. `systemctl is-enabled selection-panel embedded-bridge` zeigt den Stand.
 
 ## Sanity Checks
 
@@ -51,7 +50,7 @@ sudo lslocks | grep esp32-serial || true
 sudo fuser -v /dev/ttyACM0 || true
 ```
 
-Optional: `lsof` installieren (falls du es willst):
+Optional `lsof` installieren:
 
 ```bash
 sudo apt update

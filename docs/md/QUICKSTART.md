@@ -1,8 +1,8 @@
 # Quickstart: Selection-Panel
 
-Server + Dashboard in 5 Minuten.
+Server + Dashboard in 5 Minuten. Bedienung und Störungen: [Anwenderdoku](../handbuch/anwenderdoku.md).
 
-| Stand | 2026-01-31 |
+| Stand | 2026-12-29 |
 |-------|------------|
 | Version | 2.5.3 |
 | Status | ✅ Prototyp funktionsfähig |
@@ -46,15 +46,16 @@ Auswahlpanel Server v2.5.3 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
 Taster: 1-10 (1-basiert)
-Serial: /dev/serial/by-id/usb-Espressif...
+Serial: automatisch (/dev/serial/by-id/usb-Espressif*, Fallback /dev/ttyACM0)
 HTTP:   http://0.0.0.0:8080/
-ESP32 lokale LED: aktiviert
+ESP32 lokale LED: JA
 ==================================================
-Medien-Validierung: 10/10 vollständig
+Medien-Validierung: 10/10 vollstaendig
 ==================================================
-Serial verbinde: /dev/serial/by-id/usb-Espressif...
-Serial verbunden
+Serial verbunden: /dev/serial/by-id/usb-Espressif...
 ```
+
+**Mehrere ESP32 am Pi:** Den Port vorher festlegen, sonst nimmt der Server den ersten Treffer: `export SERIAL_PORT=/dev/serial/by-id/usb-Espressif_...` (eigener Pfad aus `ls /dev/serial/by-id/`).
 
 **Dashboard:** `http://raspberrypi.local:8080/`
 
@@ -66,7 +67,7 @@ Serial verbunden
 2. **"Sound aktivieren"** Button klicken (wichtig!)
 3. Warten: "Lade Medien... 5/10" → "Warte auf Tastendruck..."
 4. Taster drücken → Bild + Ton werden sofort abgespielt
-5. LED leuchtet sofort (< 1ms), Wiedergabe aus Cache (< 50ms)
+5. LED leuchtet nach der Entprellung (30 ms), Wiedergabe startet aus dem Cache
 
 ---
 
@@ -93,9 +94,13 @@ curl http://raspberrypi.local:8080/test/stop
 ## Serial direkt testen
 
 ```bash
-# Stabilen Port ermitteln
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
-echo "Port: $SERIAL_PORT"
+# Server beenden, der Port verträgt nur ein Programm
+sudo systemctl stop selection-panel
+
+# Eigenen Pfad ablesen und einsetzen. Kein Platzhalter mit *: sonst trifft er
+# bei mehreren ESP32 auch fremde Geräte.
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 
 # Port konfigurieren
 stty -F $SERIAL_PORT 115200 raw -echo
@@ -114,8 +119,9 @@ echo "LEDCLR" > $SERIAL_PORT
 
 ## Autostart einrichten
 
+Die Unit-Datei `/etc/systemd/system/selection-panel.service` nach der Vorlage in [PI-INTEGRATION.md](PI-INTEGRATION.md#systemd-service) anlegen und dort den eigenen `SERIAL_PORT` eintragen. Danach:
+
 ```bash
-sudo cp selection-panel.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now selection-panel.service
 ```
@@ -132,10 +138,12 @@ sudo systemctl enable --now selection-panel.service
 |:--------|:-------|
 | `ModuleNotFoundError` | `venv/bin/pip install aiohttp` |
 | `Permission denied: /dev/ttyACM0` | `sudo usermod -aG dialout $USER` → Neu einloggen |
+| `Serial-Port nicht gefunden` | USB-Datenkabel statt Ladekabel verwenden, `ls /dev/serial/by-id/` und `SERIAL_PORT` prüfen |
 | Port blockiert | `sudo fuser /dev/ttyACM0` → Prozess beenden |
 | Kein Ton | "Sound aktivieren"-Button im Browser klicken |
 | Server startet nicht | `journalctl -u selection-panel -f` |
-| Taster nicht erkannt | Serial testen: `cat /dev/serial/by-id/usb-Espressif*` |
+| LED leuchtet, aber kein Bild | "Sound aktivieren" klicken, dann einen anderen Taster drücken |
+| Taster nicht erkannt | Serial testen: `cat $SERIAL_PORT` (Server vorher stoppen) |
 | Falsche Medien | Prüfen: `ls server/media/` (001.jpg bis 010.jpg) |
 | Preload dauert lange | Medien komprimieren oder Concurrency erhöhen |
 
@@ -161,6 +169,8 @@ server/media/
 
 ## Latenz-Budget
 
+Gezählt ab dem Ende der Entprellung (30 ms).
+
 | Komponente | Latenz |
 |------------|--------|
 | ESP32 LED | < 1ms |
@@ -178,9 +188,9 @@ server/media/
 | Pi OS | Debian 13 (trixie) |
 | Python | 3.13+ |
 | aiohttp | 3.9+ |
-| ESP32 Firmware | 2.5.3 |
+| ESP32 Firmware | 2.5.1 |
 | Server | 2.5.3 |
-| Dashboard | 2.5.3 |
+| Dashboard | 2.5.1 (`app.js`) |
 
 ---
 
@@ -193,10 +203,10 @@ server/media/
 | Status | `curl http://raspberrypi.local:8080/status` |
 | Health | `curl http://raspberrypi.local:8080/health` |
 | Test Play | `curl http://raspberrypi.local:8080/test/play/5` |
-| Serial Monitor | `cat /dev/serial/by-id/usb-Espressif*` |
+| Serial Monitor | `cat $SERIAL_PORT` (Server vorher stoppen) |
 | Service Status | `sudo systemctl status selection-panel` |
 | Service Logs | `journalctl -u selection-panel -f` |
 
 ---
 
-*Stand: 2026-01-31 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.5.3*

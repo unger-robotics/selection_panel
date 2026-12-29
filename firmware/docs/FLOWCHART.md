@@ -294,15 +294,16 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
         │     │ JA        │ NEIN                      │
         │     ▼           ▼                           │
         │ ┌────────┐  ┌────────┐                      │
-        │ │PRESS   │  │RELEASE │                      │
-        │ │oder    │  │(wenn   │                      │
-        │ │RELEASE │  │noetig) │                      │
+        │ │ PRESS  │  │ nichts │                      │
+        │ │senden *│  │ senden │                      │
         │ └───┬────┘  └───┬────┘                      │
         │     │           │                           │
         │     └─────┬─────┘                           │
         │           │                                 │
         └───────────┴─────────────────────────────────┘
 ```
+
+\* `RELEASE` statt `PRESS`, wenn die Auswahl auf 0 wechselt. Das passiert nur mit `LATCH_SELECTION = false`.
 
 ## LED-Befehlsverarbeitung
 

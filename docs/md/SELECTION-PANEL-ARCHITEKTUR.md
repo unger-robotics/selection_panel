@@ -1,6 +1,6 @@
 # Selection Panel: Architektur-Übersicht
 
-Version 2.5.2 | Phase 7 (Raspberry Pi Integration) | Stand: 2026-01-08
+Version 2.5.3 | Phase 7 (Raspberry Pi Integration) | Stand: 2026-12-29
 
 ## Systemkontext
 
@@ -15,7 +15,7 @@ Das Selection Panel verbindet 10 Taster und 10 LEDs über einen ESP32-S3 mit ein
                                   │ USB-CDC @ 115200 Baud
               ┌───────────────────┴───────────────────┐
               │         SERIAL PROTOKOLL              │
-              │  ESP→Pi: READY, PRESS 001, RELEASE 001│
+              │  ESP→Pi: READY, PRESS 001, OK, PONG   │
               │  Pi→ESP: LEDSET 001, LEDON, LEDOFF... │
               └───────────────────┬───────────────────┘
                                   │
@@ -91,7 +91,7 @@ Ein Tastendruck durchläuft folgende Stationen:
      │                  │         Selection.update()       │                │
      │                  │                │                  │                │
      │                  │                ▼                  │                │
-     │                  │           activeId ──────────────┼───▶ LogEvent   │
+     │                  │           active_id ─────────────┼───▶ LogEvent   │
      │                  │                │                  │        │       │
      │                  │                ▼                  │        │       │
      │                  │           led[2] ────────────────┘        │       │
@@ -127,7 +127,7 @@ LogEvent                                  ├──▶ Queue          │
                                           │                   │
 PRESS 001                                 └──────────────────▶│ Serial
 
-R = CD4021B Read (500 kHz SPI, ~20 µs)
+R = CD4021B Read (500 kHz SPI, ~32 µs)
 W = 74HC595 Write (1 MHz SPI, ~16 µs)
 ```
 
@@ -159,11 +159,11 @@ Die Hardware-Verdrahtung bestimmt das Bit-Mapping:
 
 | Taster-ID | CD4021B PI | Byte | Bit | Formel |
 |-----------|------------|------|-----|--------|
-| 1 | PI-8 | 0 | 0 | `(id-1) % 8` |
-| 2 | PI-7 | 0 | 1 | |
-| 8 | PI-1 | 0 | 7 | |
-| 9 | PI-8 | 1 | 0 | |
-| 10 | PI-7 | 1 | 1 | |
+| 1 | PI-8 | 0 | 7 | `7 - ((id-1) % 8)` |
+| 2 | PI-7 | 0 | 6 | |
+| 8 | PI-1 | 0 | 0 | |
+| 9 | PI-8 | 1 | 7 | |
+| 10 | PI-7 | 1 | 6 | |
 
 **74HC595 (LEDs):** LED 1 → QA, LED 8 → QH
 
@@ -178,9 +178,9 @@ Die Hardware-Verdrahtung bestimmt das Bit-Mapping:
 **Code in `bitops.h`:**
 
 ```cpp
-// Identische Formel für beide Chips dank korrekter Verdrahtung
+// Taster zählen vom höchsten Bit abwärts, LEDs vom niedrigsten aufwärts
 static inline uint8_t btn_byte(uint8_t id) { return (id - 1) / 8; }
-static inline uint8_t btn_bit(uint8_t id)  { return (id - 1) % 8; }
+static inline uint8_t btn_bit(uint8_t id)  { return 7 - ((id - 1) % 8); }
 
 static inline uint8_t led_byte(uint8_t id) { return (id - 1) / 8; }
 static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
@@ -188,25 +188,31 @@ static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
 
 ### First-Bit-Problem (CD4021B)
 
-Nach dem Parallel-Load liegt PI-1 (das MSB, also BTN 8) sofort am Q8-Ausgang, bevor der erste Clock kommt. SPI samplet aber erst nach der ersten Flanke. Die Lösung: Das erste Bit wird vor dem SPI-Transfer per `digitalRead()` gesichert:
+Nach dem Parallel-Load liegt PI-8 (das MSB, also BTN 1) sofort am Q8-Ausgang, bevor der erste Clock kommt. SPI samplet aber erst nach der ersten Flanke. Die Lösung: Das erste Bit wird vor dem SPI-Transfer per `digitalRead()` gesichert:
 
 ```cpp
 void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
-    delayMicroseconds(2);
+    delayMicroseconds(5);
     digitalWrite(PIN_BTN_PS, LOW);
-    delayMicroseconds(2);
+    delayMicroseconds(1);
 
-    // 2. First Bit Rescue: PI-1 liegt bereits an Q8!
-    uint8_t firstBit = digitalRead(PIN_BTN_MISO);
+    // 2. First Bit Rescue: PI-8 (Taster 1) liegt bereits an Q8!
+    const uint8_t first_bit = digitalRead(PIN_BTN_MISO) ? 1u : 0u;
 
-    // 3. SPI Transfer (restliche Bits)
-    SpiGuard g(bus, spi_);
-    SPI.transfer(out, BTN_BYTES);
+    // 3. SPI-Transfer: liefert alles um ein Bit verschoben
+    uint8_t rx[BTN_BYTES] = {0};
+    {
+        SpiGuard guard(bus, spi_settings_);
+        for (size_t i = 0; i < BTN_BYTES; ++i) rx[i] = SPI.transfer(0x00);
+    }
 
-    // 4. First Bit einsetzen (MSB von Byte 0)
-    out[0] = (out[0] >> 1) | (firstBit << 7);
+    // 4. Um ein Bit zurückschieben, first_bit wird MSB von Byte 0
+    out[0] = (first_bit << 7) | (rx[0] >> 1);
+    for (size_t i = 1; i < BTN_BYTES; ++i) {
+        out[i] = ((rx[i - 1] & 0x01) << 7) | (rx[i] >> 1);
+    }
 }
 ```
 
@@ -216,7 +222,7 @@ Jeder Taster hat einen eigenen Timer. Bei Änderung des Rohwerts wird der Timer 
 
 ### Selection-Logik
 
-Die Selection-Logik folgt dem "Last Press Wins"-Prinzip: Wird ein neuer Taster gedrückt, überschreibt er die vorherige Auswahl. Mit `LATCH_SELECTION=true` bleibt die Auswahl nach Loslassen bestehen.
+Die Selection-Logik folgt dem "Last Press Wins"-Prinzip: Wird ein neuer Taster gedrückt, überschreibt er die vorherige Auswahl. Mit `LATCH_SELECTION=true` bleibt die Auswahl nach Loslassen bestehen, bis `LEDCLR` eintrifft oder ein anderer Taster gedrückt wird. So lange meldet sich derselbe Taster nicht erneut, und `RELEASE` wird nicht gesendet.
 
 ## Konfigurationsparameter
 
@@ -258,4 +264,4 @@ Die Architektur ist für 100 Taster/LEDs vorbereitet:
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

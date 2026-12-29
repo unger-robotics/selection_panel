@@ -165,7 +165,7 @@ def is_within_lane(
 
 ## 4. Automatische Prüfung
 
-Im Hauptordner prüft `make konventionen-cpp` ausgewählte Lektionen mit der [Konfiguration des Kurses](../../tests/konventionen/namen.yaml). Der folgende Auszug für eine eigene `.clang-tidy` legt das Suffix gezielt für private Datenfelder fest.
+Im Hauptordner prüft `make konventionen-cpp` ausgewählte Lektionen mit der Konfiguration des Kurses (`tests/konventionen/namen.yaml` im Kursverzeichnis). Der folgende Auszug für eine eigene `.clang-tidy` legt das Suffix gezielt für private Datenfelder fest.
 
 ```yaml
 Checks: '-*,readability-identifier-naming'

@@ -40,7 +40,8 @@ selection_panel/
 │   ├── index.html
 │   └── static/         # app.js, styles.css, favicon.ico
 ├── docs/
-│   ├── md/             # Markdown-Doku (Hauptquelle)
+│   ├── handbuch/       # Anwender- und Entwicklerdoku (Markdown → PDF)
+│   ├── md/             # Markdown-Doku zum Nachschlagen (Hauptquelle)
 │   ├── latex/          # LaTeX-Quellen der PDFs → siehe docs/latex/CLAUDE.md
 │   ├── konventionen/   # Leitfäden für Namen, Kommentare, Tests und Git
 │   └── html/           # Pandoc-HTML aus docs/md (_site/ generiert, nicht im Repo)
@@ -137,13 +138,19 @@ sh Espana100-E3/Test/pruefen.sh                            # ERC, DRC, Netzliste
 python3 scripts/md_to_html_converter.py  # docs/md → docs/html/_site (benötigt pandoc, nicht committen)
 ```
 
-### Dokumentation (LaTeX)
+### Dokumentation (PDF)
 
 ```bash
+cd docs/handbuch
+make            # anwenderdoku.pdf, entwicklerdoku.pdf (pandoc, XeLaTeX, rsvg-convert)
+
 cd docs/latex
 make            # Alle PDFs bauen (XeLaTeX + latexmk), Ausgabe in build/
 make clean      # Temp-Dateien löschen
 ```
+
+- `docs/handbuch/latex/` ist eine unveränderte Teilkopie von `unger-robotics/schreiben_md_pdf`. Layout dort ändern und neu übernehmen, nicht hier. PDFs nicht committen.
+- Ändert sich Verhalten in Firmware, Server oder Dashboard, alle drei Fassungen nachziehen: `docs/handbuch/`, `docs/md/` und `docs/latex/content/` (dieselben Kapitel als LaTeX), dazu `firmware/docs/`.
 
 ### HTTP-Endpoints testen
 
@@ -159,7 +166,9 @@ curl http://$PI_HOST:8080/test/stop       # Wiedergabe stoppen
 
 ```bash
 # ESP32-Gerät finden (stabiler by-id Pfad)
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
+# Bei mehreren ESP32 den Pfad des Panels einsetzen (CLAUDE.local.md), nicht den ersten Treffer
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00
 
 # Testbefehle senden
 stty -F $SERIAL_PORT 115200 raw -echo
@@ -265,15 +274,17 @@ constexpr bool SERIAL_PROTOCOL_ONLY = true; // Debug-Logs für Pi deaktivieren
 
 **Wichtig:** Alle IDs sind 1-basiert und 3-stellig formatiert (001-100).
 
-**Boot-Sequenz:** Host darf erst nach Empfang von `READY` Befehle senden. Timeout: 5 Sekunden.
+**Boot-Sequenz:** `READY` kommt nur nach einem Neustart des ESP32. Wer ihn selbst neu startet, wartet darauf (Timeout 5 Sekunden). Läuft er schon, Verbindung mit `PING` prüfen. `server.py` wartet nicht auf `READY`.
+
+**Auswahl bleibt bestehen:** Mit `LATCH_SELECTION = true` meldet die Firmware das Loslassen nicht. Derselbe Taster sendet erst nach `LEDCLR` oder nach einem anderen Taster wieder `PRESS`. Meldet kein Browser `ended`, wirkt der Taster deshalb wie tot.
 
 ### Serial (ESP32 → Pi)
 - `READY` - Boot abgeschlossen
 - `FW <version>` - Firmware-Version
-- `PRESS 001` - Taster gedrückt
-- `RELEASE 001` - Taster losgelassen
+- `PRESS 001` - Taster gedrückt (neue Auswahl)
+- `RELEASE 001` - nur mit `LATCH_SELECTION = false`
 - `PONG` - Antwort auf PING
-- `OK` - Befehl ausgeführt
+- `OK` - Befehl angenommen (LED-Queue mit 8 Plätzen, bei voller Queue verworfen)
 - `ERROR <msg>` - Fehler (`INVALID_ID`, `UNKNOWN_CMD`)
 
 ### Serial (Pi → ESP32)

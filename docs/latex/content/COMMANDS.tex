@@ -1,7 +1,7 @@
 % =============================================================================
 % COMMANDS.tex – Entwickler-Referenz für Befehle und Diagnose
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Befehlsreferenz}
@@ -21,7 +21,7 @@ Diese Referenz fasst alle wichtigen Befehle für Deployment, Build, Test und Dia
     \toprule
     \textbf{Aktion} & \textbf{Befehl} \\
     \midrule
-    Server starten & \texttt{python server.py} \\
+    Server starten & \texttt{venv/bin/python server/server.py} \\
     Dashboard öffnen & \texttt{http://raspberrypi.local:8080/} \\
     Status abfragen & \texttt{curl http://raspberrypi.local:8080/status | jq} \\
     Health-Check & \texttt{curl http://raspberrypi.local:8080/health} \\
@@ -46,22 +46,25 @@ Diese Referenz fasst alle wichtigen Befehle für Deployment, Build, Test und Dia
 # Auf dem Pi
 ssh raspberrypi
 cd ~/selection_panel
-source venv/bin/activate
-python server.py
+sudo systemctl stop selection-panel   # falls der Dienst laeuft
+venv/bin/python server/server.py
 \end{lstlisting}
 
 \textbf{Erwartete Ausgabe:}
 
 \begin{lstlisting}[style=shell,numbers=none]
 ==================================================
-Auswahlpanel Server v2.5.2 (PROTOTYPE)
+Auswahlpanel Server v2.5.3 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
-Serial: /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_...
+Taster: 1-10 (1-basiert)
+Serial: automatisch (/dev/serial/by-id/usb-Espressif*, ...)
 HTTP:   http://0.0.0.0:8080/
-ESP32 lokale LED: aktiviert
+ESP32 lokale LED: JA
 ==================================================
-Serial verbunden
+Medien-Validierung: 10/10 vollstaendig
+==================================================
+Serial verbunden: /dev/serial/by-id/usb-Espressif...
 \end{lstlisting}
 
 % -----------------------------------------------------------------------------
@@ -72,7 +75,7 @@ Serial verbunden
 
 \begin{lstlisting}[style=shell]
 # Stabiler Pfad (empfohlen)
-ls -la /dev/serial/by-id/usb-Espressif*
+ls -la /dev/serial/by-id/
 
 # Fallback
 ls -la /dev/ttyACM*
@@ -81,8 +84,14 @@ ls -la /dev/ttyACM*
 \subsubsection{Empfangen (ohne Server)}
 
 \begin{lstlisting}[style=shell]
-# Port konfigurieren (by-id Pfad verwenden)
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
+# Eigenen Pfad ablesen und einsetzen (bei mehreren ESP32 nicht den ersten nehmen)
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00
+
+# Server beenden, der Port vertraegt nur ein Programm
+sudo systemctl stop selection-panel
+
+# Port konfigurieren
 stty -F $SERIAL_PORT 115200 raw -echo
 
 # Serial-Monitor (Ctrl+C zum Beenden)
@@ -163,11 +172,11 @@ curl http://raspberrypi.local:8080/test/play/10
 curl http://raspberrypi.local:8080/test/stop
 \end{lstlisting}
 
-\subsubsection{Status-Response (v2.5.2)}
+\subsubsection{Status-Response (v2.5.3)}
 
 \begin{lstlisting}[style=json,caption={Beispiel-Antwort von /status}]
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -191,7 +200,7 @@ cd ~/selection_panel
 
 rsync -avz --delete \
     --exclude='firmware' \
-    --exclude='hardwaretest_firmware' \
+    --exclude='hardwaretest' \
     --exclude='venv' \
     --exclude='.git' \
     --exclude='__pycache__' \
@@ -327,7 +336,7 @@ ls media/*.mp3 2>/dev/null | wc -l
 
 \begin{lstlisting}[style=shell]
 # USB-Geraete
-ls -la /dev/serial/by-id/usb-Espressif*
+ls -la /dev/serial/by-id/
 lsusb | grep -i espressif
 
 # Wer nutzt den Serial-Port?
@@ -391,7 +400,7 @@ Der folgende Ablauf testet das gesamte System:
   \item \textbf{Server starten} (Terminal 1):
 \begin{lstlisting}[style=shell,numbers=none]
 ssh raspberrypi
-cd ~/selection_panel && source venv/bin/activate && python server.py
+cd ~/selection_panel && venv/bin/python server/server.py
 \end{lstlisting}
 
   \item \textbf{Dashboard öffnen} (Mac):
@@ -404,7 +413,7 @@ open http://raspberrypi.local:8080/
   \item \textbf{Alle 10 Taster durchdrücken:}
     \begin{itemize}
       \item Jeder Taster sollte Bild + Ton abspielen
-      \item LED leuchtet sofort (< \SI{1}{\milli\second})
+      \item LED leuchtet nach der Entprellung (\SI{30}{\milli\second})
       \item Wiedergabe startet aus Cache (< \SI{50}{\milli\second})
     \end{itemize}
 
@@ -442,14 +451,13 @@ TX: {"type":"ended","id":1}
 
 \begin{lstlisting}[style=shell,numbers=none]
 PRESS 001
-RELEASE 001
 \end{lstlisting}
 
 \subsubsection{Status-Endpoint}
 
 \begin{lstlisting}[style=json,numbers=none]
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": null,

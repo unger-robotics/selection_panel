@@ -209,7 +209,7 @@ Für einen Roboter mit Differenzialantrieb gilt eine andere Kinematik. Dort best
 
 ### Doxyfile für die Dokumentationsprüfung
 
-Im Hauptordner prüfen `make konventionen-c` und `make konventionen-cpp` die öffentlichen Header ausgewählter Lektionen mit dem [Doxyfile des Kurses](../../tests/konventionen/Doxyfile). Die folgenden Einstellungen kannst du auch für eigene Beispiele verwenden.
+Im Hauptordner prüfen `make konventionen-c` und `make konventionen-cpp` die öffentlichen Header ausgewählter Lektionen mit dem Doxyfile des Kurses (`tests/konventionen/Doxyfile` im Kursverzeichnis). Die folgenden Einstellungen kannst du auch für eigene Beispiele verwenden.
 
 ```text
 EXTRACT_ALL            = NO
