@@ -1,6 +1,6 @@
-# Python-Code-Guide (am Beispiel `server.py` v2.5.3)
+# Python-Code-Guide (am Beispiel `server.py` v2.6.0)
 
-Version 2.5.3 | Stand: 2026-12-29
+Version 2.6.0 | Stand: 2026-12-29
 
 ## 1) Architektur in einem Satz
 
@@ -152,4 +152,4 @@ Ergänze optional eine **laufende Sequenznummer** (z. B. `event_seq += 1`) und s
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

@@ -2,7 +2,7 @@
 
 **10–100 Taster mit LEDs, gesteuert über ESP32-S3 und Raspberry Pi**
 
-Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
+Version 2.6.0 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
 
 ![Prototyp mit XIAO ESP32-S3 Plus, 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B; LED 7 leuchtet](docs/images/panel-xiao-plus.jpg)
 
@@ -106,7 +106,7 @@ READY
 FW selection-panel v2.5.1
 ```
 
-Die Firmware hat eine eigene Versionsnummer, v2.5.1 gehört zu Projektversion 2.5.3.
+Die Firmware hat eine eigene Versionsnummer, v2.5.1 gehört zu Projektversion 2.6.0.
 
 ### 2. Server auf dem Raspberry Pi einrichten
 

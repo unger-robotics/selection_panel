@@ -1,6 +1,6 @@
 # Selection Panel: Protokoll-Referenz
 
-Version 2.5.3 | Serial + WebSocket API | Stand: 2026-12-29
+Version 2.6.0 | Serial + WebSocket API | Stand: 2026-12-29
 
 ## Übersicht
 
@@ -437,7 +437,7 @@ Der Server bietet zusätzliche HTTP-Endpoints:
 | Endpoint | Beschreibung | Beispiel-Antwort |
 |----------|--------------|------------------|
 | `GET /` | Dashboard (index.html) | HTML |
-| `GET /status` | Server-Status | `{"version":"2.5.3","serial_connected":true,...}` |
+| `GET /status` | Server-Status | `{"version":"2.6.0","serial_connected":true,...}` |
 | `GET /health` | Health-Check (200/503) | `{"status":"healthy","serial":true,"media_complete":true}` |
 | `GET /test/play/{id}` | Simuliert Tastendruck | `OK: play 3` |
 | `GET /test/stop` | Stoppt Wiedergabe | `OK: stopped` |
@@ -452,7 +452,7 @@ curl http://raspberrypi.local:8080/status | jq
 
 ```json
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 3,
@@ -473,4 +473,4 @@ Die LED leuchtet damit im selben Zyklus, in dem die Entprellung endet, ohne Umwe
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

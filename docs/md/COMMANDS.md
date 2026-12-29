@@ -2,7 +2,7 @@
 
 > Deployment, Build, Test und Diagnose-Befehle.
 
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 |---------|-------|
 | Stand | 2026-12-29 |
 
@@ -42,7 +42,7 @@ python server.py
 
 ```
 ==================================================
-Auswahlpanel Server v2.5.3 (PROTOTYPE)
+Auswahlpanel Server v2.6.0 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
 Taster: 1-10 (1-basiert)
@@ -157,11 +157,11 @@ curl http://raspberrypi.local:8080/test/play/10
 curl http://raspberrypi.local:8080/test/stop
 ```
 
-### Status-Response (v2.5.3)
+### Status-Response (v2.6.0)
 
 ```json
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -436,7 +436,7 @@ PRESS 001
 
 ```json
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": null,

@@ -1,6 +1,6 @@
 # Glossar
 
-Version 2.5.3 | Stand: 2026-12-29
+Version 2.6.0 | Stand: 2026-12-29
 
 * **JSON** = *Datenformat* (Text-Notation für Schlüssel/Wert und Listen)
 * **WebSocket / UART / SPI** = *Transportwege* (Kommunikationsprotokolle für Datenübertragung)
@@ -345,4 +345,4 @@ Core 0 bleibt für WiFi/BLE reserviert (falls später benötigt).
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

@@ -2,7 +2,7 @@
 
 > Phasen und Status. Details: siehe [SPEC.md](SPEC.md), Tests: siehe [RUNBOOK.md](RUNBOOK.md)
 
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 |---------|-------|
 | Stand | 2026-12-29 |
 
@@ -189,7 +189,7 @@ Phase 9: Produktivbetrieb     ◯
 | CD4021B First-Bit-Problem | digitalRead() vor SPI | FW 2.5.2 |
 | CD4021B Timing-Probleme | Längere Load-Pulse (heute 5 µs) | FW 2.5.2 |
 | Serial-Pfad instabil | by-id Pfad verwenden | Server 2.5.2 |
-| Server hängt nach gezogenem Kabel | `POLLHUP` auswerten, `O_NOCTTY`, Reconnect nach 5 s | nach 2.5.3 |
+| Server hängt nach gezogenem Kabel | `POLLHUP` auswerten, `O_NOCTTY`, Reconnect nach 5 s | Server 2.6.0 |
 
 ---
 
@@ -220,7 +220,7 @@ Phase 9: Produktivbetrieb     ◯
 | Komponente | Prototyp (aktuell) | Produktion (geplant) |
 |------------|----------|------------|
 | Firmware | 2.5.1 | 3.0.0 |
-| Server | 2.5.3 | 3.0.0 |
+| Server | 2.6.0 | 3.0.0 |
 | Dashboard | 2.5.1 | 3.0.0 |
 | Hardware | 4× ICs | 26× ICs |
 | Taster | 10 | 100 |
@@ -228,4 +228,4 @@ Phase 9: Produktivbetrieb     ◯
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

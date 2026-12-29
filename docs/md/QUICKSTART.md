@@ -4,7 +4,7 @@ Server + Dashboard in 5 Minuten. Bedienung und Störungen: [Anwenderdoku](../han
 
 | Stand | 2026-12-29 |
 |-------|------------|
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 | Status | ✅ Prototyp funktionsfähig |
 
 ---
@@ -42,7 +42,7 @@ python server.py
 Erwartete Ausgabe:
 ```
 ==================================================
-Auswahlpanel Server v2.5.3 (PROTOTYPE)
+Auswahlpanel Server v2.6.0 (PROTOTYPE)
 ==================================================
 Medien: 10 erwartet (IDs: 001-010)
 Taster: 1-10 (1-basiert)
@@ -189,7 +189,7 @@ Gezählt ab dem Ende der Entprellung (30 ms).
 | Python | 3.13+ |
 | aiohttp | 3.9+ |
 | ESP32 Firmware | 2.5.1 |
-| Server | 2.5.3 |
+| Server | 2.6.0 |
 | Dashboard | 2.5.1 (`app.js`) |
 
 ---
@@ -209,4 +209,4 @@ Gezählt ab dem Ende der Entprellung (30 ms).
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

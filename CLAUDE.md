@@ -267,7 +267,7 @@ constexpr bool SERIAL_PROTOCOL_ONLY = true; // Debug-Logs für Pi deaktivieren
 
 ### Versionen
 
-- Projektversion (aktuell 2.5.3): `VERSION` in `server/server.py`, `CHANGELOG.md`, `README.md`
+- Projektversion (aktuell 2.6.0): `VERSION` in `server/server.py`, `CHANGELOG.md`, `README.md`
 - Firmware-Versionsstring separat in `firmware/src/app/serial_task.cpp` (`FW selection-panel v2.5.1`, an zwei Stellen) - bei Versionssprung mit anpassen
 - Änderungen in `CHANGELOG.md` eintragen (Keep a Changelog, deutsch)
 

@@ -32,6 +32,8 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-29
+
 ### Hinzugefügt
 
 - **Handbücher** in `docs/handbuch/`: Kurzübersicht auf einer DIN-A4-Seite (was das Projekt macht, wie es startet), Anwenderdoku (anschließen, bedienen, Medien austauschen, Störungen beheben) und Entwicklerdoku (Aufbau, Protokoll, Server, Dashboard, Tests, Betrieb). `make` baut daraus PDFs mit den Werkzeugen aus `schreiben_md_pdf`.
@@ -62,13 +64,6 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 ### Behoben
 
 - **Server** (auch in der F04-Software): Nach gezogenem USB-Kabel verbindet sich der Server neu. Bisher blieb er scheinbar verbunden, lastete einen Prozessorkern aus und reagierte auf keinen Taster mehr, bis ein LED-Befehl fehlschlug (etwa am Ende eines Tons) oder er neu gestartet wurde. Lief er als eigene Sitzung, beendete ihn das System beim Abziehen sogar ganz (`SIGHUP`).
-
-### Entfernt
-
-- Defekter Build-Stub `doc/latex/main/out/praesentation.pdf` aus der Versionsverwaltung. `doc/latex/build/` und `doc/latex/main/out/` werden ignoriert.
-
-### Behoben
-
 - **LaTeX-PDFs**: `make` in `docs/latex/` läuft auch auf dem Mac durch. Bisher brachen sechs von sieben Dokumenten ab, weil XeTeX dort TeX Gyre Heros und Cursor nicht über den Namen findet. Die Schriften liegen jetzt in `docs/latex/fonts/` (aus `schreiben_md_pdf`) und werden per Datei geladen. Überschriften stehen dadurch in DejaVu Sans, Code in JetBrains Mono.
 - **Firmware-Build**: Plattform für `firmware/`, die F04-Firmware und die Hardware-Testphasen 2, 4, 5 und 6 auf `espressif32@6.13.0` festgelegt. Ohne feste Version nahm PlatformIO eine neuere Plattform mit Arduino-ESP32 ab 3.x, in der `ledcSetup` und `ledcAttachPin` fehlen.
 - **README**: Der Server verwirft Taster-IDs über `NUM_MEDIA` ohne Warnung im Log, die beschriebene Meldung erscheint nicht.
@@ -81,6 +76,10 @@ PATCH - Bugfixes (rueckwaertskompatibel)
   - Die LED leuchtet nach der Entprellung (30 ms), nicht nach unter 1 ms.
   - Pfade, erwartete Ausgaben und Versionsnummern in QUICKSTART, RUNBOOK, COMMANDS und PI-INTEGRATION; tote Links in `docs/konventionen/`.
 - **Dokumentation**: Nicht existierende Serial-Befehle (`TEST`, `STOP`, `QRESET`, `HELLO`) entfernt. STATUS-Ausgabe (`CURLED`, `BTNS`, `LEDS`, `HEAP`, `MODE`, `OK`), HELP-Ausgabe und Firmware-Versionsstring (`FW selection-panel v2.5.1`) an die Firmware angepasst. Bit-Mapping-Beispiel korrigiert (Taster 1 = IC0 Bit 7).
+
+### Entfernt
+
+- Defekter Build-Stub `doc/latex/main/out/praesentation.pdf` aus der Versionsverwaltung. `doc/latex/build/` und `doc/latex/main/out/` werden ignoriert.
 
 ### Sicherheit
 

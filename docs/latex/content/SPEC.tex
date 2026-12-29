@@ -1,7 +1,7 @@
 % =============================================================================
 % SPEC.tex – Spezifikation Auswahlpanel (Single Source of Truth)
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-12-29 | Version: 2.5.3
+% Stand: 2026-12-29 | Version: 2.6.0
 % =============================================================================
 
 \section{Spezifikation (SPEC)}
@@ -17,7 +17,7 @@ Dieses Kapitel bildet die \textbf{Single Source of Truth} für Protokolle, Pinbe
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Version & 2.5.3 \\
+    Version & 2.6.0 \\
     Datum & 2026-12-29 \\
     Status & ✓ Prototyp funktionsfähig (10×) \\
     \bottomrule
@@ -337,11 +337,11 @@ Endpoint: \texttt{ws://raspberrypi.local:8080/ws}
   \end{tabularx}
 \end{table}
 
-\subsubsection{Status-Response (v2.5.3)}
+\subsubsection{Status-Response (v2.6.0)}
 
 \begin{lstlisting}[style=json]
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -441,7 +441,7 @@ Wie schnell reagiert das System auf einen Tastendruck? \Cref{tab:spec-latenz} sc
     \textbf{Komponente} & \textbf{Version} & \textbf{Änderung} \\
     \midrule
     Firmware & 2.5.1 & FreeRTOS, Hardware-SPI, First-Bit-Rescue \\
-    Server & 2.5.3 & \code{SERIAL\_PORT}, asyncio, ESP32\_SETS\_LED\_LOCALLY \\
+    Server & 2.6.0 & \code{SERIAL\_PORT}, asyncio, ESP32\_SETS\_LED\_LOCALLY \\
     Dashboard & 2.5.1 & Preloading, Cache, Audio-Unlock \\
     \bottomrule
   \end{tabularx}

@@ -165,4 +165,4 @@ Esc → :q!        → Commit abbrechen
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

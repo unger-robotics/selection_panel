@@ -2,7 +2,7 @@
 
 > Debugging-Checklisten und Testprozeduren. Befehle: siehe [COMMANDS.md](COMMANDS.md)
 
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 |---------|-------|
 | Stand | 2026-12-29 |
 
@@ -271,7 +271,7 @@ done
 - [ ] Repository auf Pi geklont
 - [ ] venv erstellt: `python3 -m venv venv`
 - [ ] Pakete installiert: `venv/bin/pip install -r server/requirements.txt`
-- [ ] `server/server.py` vorhanden (v2.5.3)
+- [ ] `server/server.py` vorhanden (v2.6.0)
 
 ### Medien
 - [ ] 10 Bilder: `server/media/001.jpg` - `server/media/010.jpg`
@@ -349,4 +349,4 @@ journalctl -u selection-panel | grep "Firmware" | tail -1
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Verbinde den ESP32-S3 (Serial) mit Web-Clients (WebSocket).
 
-Auswahlpanel Server v2.5.3
+Auswahlpanel Server v2.6.0
+
+CHANGELOG v2.6.0:
+- NEU: Serial-Port aus Umgebungsvariable SERIAL_PORT, sonst automatische Suche
+- NEU: Läuft auch unter macOS (/dev/cu.usbmodem*)
+- NEU: /status liefert den genutzten Port
+- FIX: Neue Verbindung nach gezogenem USB-Kabel (POLLHUP, O_NOCTTY)
 
 CHANGELOG v2.5.3:
 - REFACTOR: Neue Projektstruktur (server/, dashboard/, firmware/)
@@ -56,7 +62,7 @@ from aiohttp import WSMsgType, web
 # KONFIGURATION
 # =============================================================================
 
-VERSION = "2.5.3"
+VERSION = "2.6.0"
 
 # Build-Modus: Anzahl der erwarteten Medien
 PROTOTYPE_MODE = True  # True = 10 Medien, False = 100 Medien

@@ -1,6 +1,6 @@
 # Selection Panel: Raspberry Pi Integration (Phase 7)
 
-Version 2.5.3 | Raspberry Pi 5 + ESP32-S3 | Stand: 2026-12-29
+Version 2.6.0 | Raspberry Pi 5 + ESP32-S3 | Stand: 2026-12-29
 
 ## Übersicht
 
@@ -107,7 +107,7 @@ Der Python-Server (`server/server.py`) verwendet **aiohttp** für asynchrone HTT
 ```python
 # server/server.py - Wichtige Einstellungen
 
-VERSION = "2.5.3"
+VERSION = "2.6.0"
 
 # Build-Modus
 PROTOTYPE_MODE = True   # True = 10 Medien, False = 100 Medien
@@ -260,7 +260,7 @@ venv/bin/python server/server.py
 curl http://raspberrypi.local:8080/status | jq
 
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": null,
@@ -478,4 +478,4 @@ Das Medien-Preloading im Browser reduziert die Latenz erheblich.
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

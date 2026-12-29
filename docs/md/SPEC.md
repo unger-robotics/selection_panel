@@ -4,7 +4,7 @@
 
 | Metadaten | Wert |
 |-----------|------|
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 | Datum | 2026-12-29 |
 | Status | ✅ Prototyp funktionsfähig (10×) |
 
@@ -228,11 +228,11 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 | `/status` | Server-Status (JSON) |
 | `/health` | Health-Check (200/503) |
 
-### 9.1 Status-Response (v2.5.3)
+### 9.1 Status-Response (v2.6.0)
 
 ```json
 {
-  "version": "2.5.3",
+  "version": "2.6.0",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -296,7 +296,7 @@ Gezählt ab dem Ende der Entprellung. Die 30 ms Entprellung kommen dazu.
 | Komponente | Version | Änderung |
 |------------|---------|----------|
 | Firmware | 2.5.1 | FreeRTOS, Hardware-SPI, First-Bit-Rescue |
-| Server | 2.5.3 | `SERIAL_PORT`, asyncio, ESP32_SETS_LED_LOCALLY |
+| Server | 2.6.0 | `SERIAL_PORT`, asyncio, ESP32_SETS_LED_LOCALLY |
 | Dashboard | 2.5.1 | Preloading, Cache, Audio-Unlock |
 
 ---
@@ -316,4 +316,4 @@ Gezählt ab dem Ende der Entprellung. Die 30 ms Entprellung kommen dazu.
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

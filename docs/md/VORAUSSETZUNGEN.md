@@ -2,7 +2,7 @@
 
 Hardware und Software für das Selection-Panel-Projekt.
 
-| Version | 2.5.3 |
+| Version | 2.6.0 |
 |---------|-------|
 | Stand | 2026-12-29 |
 
@@ -75,7 +75,7 @@ sudo apt update && sudo apt install python3 python3-pip python3-venv git vim
 | aiohttp | 3.9+ |
 | PlatformIO | 6.x, Plattform `espressif32@6.13.0` |
 | Firmware | 2.5.1 |
-| Server | 2.5.3 |
+| Server | 2.6.0 |
 | Dashboard | 2.5.1 |
 
 ---
@@ -112,4 +112,4 @@ sudo apt update && sudo apt install python3 python3-pip python3-venv git vim
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*

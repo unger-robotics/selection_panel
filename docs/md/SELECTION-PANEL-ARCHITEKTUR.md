@@ -1,6 +1,6 @@
 # Selection Panel: Architektur-Übersicht
 
-Version 2.5.3 | Phase 7 (Raspberry Pi Integration) | Stand: 2026-12-29
+Version 2.6.0 | Phase 7 (Raspberry Pi Integration) | Stand: 2026-12-29
 
 ## Systemkontext
 
@@ -264,4 +264,4 @@ Die Architektur ist für 100 Taster/LEDs vorbereitet:
 
 ---
 
-*Stand: 2026-12-29 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.6.0*
