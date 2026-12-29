@@ -1,3 +1,5 @@
+"""Teile PDF-Dateien anhand ihrer Lesezeichen in Kapitel."""
+
 import os
 import re
 import sys
@@ -10,8 +12,8 @@ def sanitize_filename(name):
     return clean_name.strip()[:100]
 
 def split_pdf(input_path):
-    """
-    Splittet ein einzelnes PDF.
+    """Teile ein einzelnes PDF in Kapitel.
+
     Der Ausgabeordner wird automatisch im gleichen Verzeichnis wie das PDF erstellt.
     """
     # Verzeichnis und Dateiname trennen
@@ -76,7 +78,6 @@ def split_pdf(input_path):
 
 def process_path(target):
     """Entscheidet, ob Datei oder Verzeichnis verarbeitet wird."""
-
     # Fall 1: Ziel ist eine direkte Datei
     if os.path.isfile(target) and target.lower().endswith(".pdf"):
         split_pdf(target)

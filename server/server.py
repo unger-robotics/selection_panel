@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""
-Auswahlpanel Server v2.5.3
-==========================
+"""Verbinde den ESP32-S3 (Serial) mit Web-Clients (WebSocket).
 
-Verbindet ESP32-S3 (Serial) mit Web-Clients (WebSocket).
+Auswahlpanel Server v2.5.3
 
 CHANGELOG v2.5.3:
 - REFACTOR: Neue Projektstruktur (server/, dashboard/, firmware/)
@@ -103,9 +101,10 @@ FRAGMENT_TIMEOUT_MS = 50
 
 
 class AppState:
-    """Zentrale Zustandsverwaltung."""
+    """Verwalte den gemeinsamen Zustand von Serial, WebSocket und Medien."""
 
     def __init__(self):
+        """Lege den Startzustand ohne Auswahl und ohne Verbindung an."""
         self.current_id: Optional[int] = None  # 1-basiert (1-100)
         self.ws_clients: set[web.WebSocketResponse] = set()
         self.serial_fd: Optional[int] = None  # File descriptor für Serial
@@ -116,7 +115,7 @@ class AppState:
         self.missing_media: list[str] = []
 
     async def broadcast(self, message: dict) -> None:
-        """Sendet Nachricht an alle WebSocket-Clients."""
+        """Sende eine Nachricht an alle WebSocket-Clients und entferne getrennte."""
         if not self.ws_clients:
             return
 
@@ -134,8 +133,14 @@ class AppState:
         self.ws_clients -= dead_clients
 
     async def send_serial(self, command: str) -> bool:
-        """Sendet Befehl an ESP32."""
+        """Sende einen Befehl an den ESP32.
 
+        Args:
+            command: Protokollzeile ohne Zeilenende, z. B. "LEDSET 001".
+
+        Returns:
+            True nach dem Schreiben, False ohne Verbindung oder bei Fehler.
+        """
         if self.serial_fd is None or not self.serial_connected:
             logging.warning(f"Serial nicht verbunden: {command}")
             return False
@@ -159,12 +164,12 @@ state = AppState()
 
 
 def validate_media() -> tuple[bool, list[str]]:
-    """
-    Prueft ob alle erwarteten Medien-Dateien vorhanden sind.
-    Medien sind 1-basiert: 001.jpg - 010.jpg (bzw. 100.jpg)
+    """Prüfe, ob alle erwarteten Medien vorhanden und nicht leer sind.
+
+    IDs sind 1-basiert, von 001 bis NUM_MEDIA.
 
     Returns:
-        (all_valid, missing_files)
+        Ob alles vollständig ist, und die Liste der fehlenden Dateien.
     """
     missing = []
     valid_count = 0
@@ -206,7 +211,7 @@ def validate_media() -> tuple[bool, list[str]]:
 
 
 def check_media_exists(media_id: int) -> dict:
-    """Prueft ob Medien fuer eine ID existieren (1-basiert)."""
+    """Liefere, ob Bild und Audio zu einer 1-basierten ID existieren."""
     if media_id < 1 or media_id > NUM_MEDIA:
         return {"valid": False, "jpg": False, "mp3": False}
 
@@ -219,7 +224,7 @@ def check_media_exists(media_id: int) -> dict:
 
 
 async def handle_serial_line(line: str) -> None:
-    """Verarbeitet eine Zeile vom ESP32."""
+    """Verarbeite eine Zeile vom ESP32, auch ein PRESS ohne Präfix."""
     line = line.strip()
     if not line:
         return
@@ -272,7 +277,7 @@ async def handle_serial_line(line: str) -> None:
 
 
 def parse_button_id(s: str) -> int | None:
-    """Extrahiert Button-ID aus String (1-NUM_MEDIA). Gibt None zurück bei Fehler."""
+    """Liefere die Taster-ID (1 bis NUM_MEDIA) oder None bei ungültigem Text."""
     s = s.strip()
     if not s:
         return None
@@ -290,11 +295,11 @@ def parse_button_id(s: str) -> int | None:
 
 
 async def handle_button_press(button_id: int) -> None:
-    """
-    Verarbeitet Tastendruck (Preempt-Policy) mit minimaler Latenz.
+    """Starte die Wiedergabe zur ID und beende die laufende (Preempt-Policy).
 
     Args:
-        button_id: 1-basierte ID (Taster 1-100, Medien 001-100)
+        button_id: 1-basierte ID. Werte außerhalb 1 bis NUM_MEDIA werden
+            mit einer Warnung verworfen.
     """
     if button_id < 1 or button_id > NUM_MEDIA:
         logging.warning(f"Button-ID ausserhalb Bereich: {button_id} (erlaubt: 1-{NUM_MEDIA})")
@@ -325,11 +330,11 @@ async def handle_button_press(button_id: int) -> None:
 
 
 async def handle_playback_ended(ended_id: int) -> None:
-    """
-    Verarbeitet Wiedergabe-Ende mit Race-Condition-Schutz.
+    """Schalte die LEDs nach dem Wiedergabe-Ende aus.
 
     Args:
-        ended_id: 1-basierte ID
+        ended_id: 1-basierte ID. Eine Meldung zu einer nicht mehr aktuellen
+            ID bleibt ohne Wirkung.
     """
     logging.debug(f"Playback beendet: {ended_id}, current: {state.current_id}")
 
@@ -342,8 +347,7 @@ async def handle_playback_ended(ended_id: int) -> None:
 
 
 def resolve_serial_port() -> str:
-    """
-    Ermittelt den Serial-Port zum ESP32.
+    """Ermittle den Serial-Port zum ESP32.
 
     Reihenfolge: Umgebungsvariable SERIAL_PORT, dann by-id-Suche,
     dann Fallback. Wird bei jedem Verbindungsversuch neu aufgerufen,
@@ -365,14 +369,14 @@ def resolve_serial_port() -> str:
 
 
 async def serial_reader_task() -> None:
-    """Liest kontinuierlich vom Serial-Port mit Reconnect (Thread-basiert)."""
+    """Lies den Serial-Port in einem Thread und verbinde nach 5 s neu."""
     import select
     import subprocess
 
     loop = asyncio.get_event_loop()
 
     def serial_thread():
-        """Blocking Serial-Reader in separatem Thread mit robustem Parsing."""
+        """Lies blockierend und setze von USB-CDC zerlegte Zeilen zusammen."""
         while True:
             fd_read = None
             fd_write = None
@@ -398,14 +402,14 @@ async def serial_reader_task() -> None:
 
                 buffer = b""
                 pending_fragment = ""
-                last_data_time = 0
+                last_data_ms = 0
                 poll = select.poll()
                 poll.register(fd_read, select.POLLIN)
 
                 while state.serial_connected:
                     try:
                         events = poll.poll(20)
-                        current_time = time.time() * 1000  # ms
+                        now_ms = time.time() * 1000
 
                         for fd, event in events:
                             if event & select.POLLIN:
@@ -413,7 +417,7 @@ async def serial_reader_task() -> None:
                                     data = os.read(fd_read, 1024)
                                     if data:
                                         buffer += data
-                                        last_data_time = current_time
+                                        last_data_ms = now_ms
 
                                         while b"\n" in buffer:
                                             line, buffer = buffer.split(b"\n", 1)
@@ -436,7 +440,7 @@ async def serial_reader_task() -> None:
                                 except BlockingIOError:
                                     pass
 
-                        if buffer and (current_time - last_data_time) > FRAGMENT_TIMEOUT_MS:
+                        if buffer and (now_ms - last_data_ms) > FRAGMENT_TIMEOUT_MS:
                             fragment = buffer.decode("utf-8", errors="replace").strip()
                             if fragment:
                                 if fragment in ("PRESS", "PRES", "PRE", "PR", "P"):
@@ -495,7 +499,7 @@ async def serial_reader_task() -> None:
 
 
 async def websocket_handler(request: web.Request) -> web.WebSocketResponse:
-    """WebSocket-Endpoint fuer Browser-Clients."""
+    """Bediene einen Browser-Client, bis er die Verbindung trennt."""
     ws = web.WebSocketResponse()
     await ws.prepare(request)
 
@@ -523,7 +527,7 @@ async def websocket_handler(request: web.Request) -> web.WebSocketResponse:
 
 
 async def handle_ws_message(data: dict) -> None:
-    """Verarbeitet WebSocket-Nachricht."""
+    """Verarbeite eine Nachricht vom Browser (ended, ping)."""
     msg_type = data.get("type")
 
     if msg_type == "ended":
@@ -546,7 +550,11 @@ async def handle_ws_message(data: dict) -> None:
 
 
 def _file_response_first_existing(*paths: Path) -> web.FileResponse:
-    """Gibt die erste existierende Datei als FileResponse zurück, sonst 404."""
+    """Liefere die erste vorhandene Datei.
+
+    Raises:
+        web.HTTPNotFound: Wenn keine der Dateien existiert.
+    """
     for p in paths:
         if p.exists() and p.is_file():
             return web.FileResponse(p)
@@ -554,12 +562,12 @@ def _file_response_first_existing(*paths: Path) -> web.FileResponse:
 
 
 async def index_handler(request: web.Request) -> web.FileResponse:
-    """Liefert die Hauptseite aus dashboard/index.html."""
+    """Liefere die Hauptseite aus dashboard/index.html."""
     return _file_response_first_existing(INDEX_FILE)
 
 
 async def favicon_handler(request: web.Request) -> web.FileResponse:
-    """Favicon ohne 404 (Browser fragt oft /favicon.ico an)."""
+    """Liefere das Favicon, das Browser unter /favicon.ico anfragen."""
     return _file_response_first_existing(
         DASHBOARD_DIR / "favicon.ico",
         STATIC_DIR / "favicon.ico",
@@ -567,7 +575,7 @@ async def favicon_handler(request: web.Request) -> web.FileResponse:
 
 
 async def test_play_handler(request: web.Request) -> web.Response:
-    """Test-Endpoint: Simuliert Tastendruck (1-basierte ID)."""
+    """Simuliere einen Tastendruck, Status 400 bei ungültiger ID."""
     try:
         test_id = int(request.match_info["id"])
         if 1 <= test_id <= NUM_MEDIA:
@@ -579,7 +587,7 @@ async def test_play_handler(request: web.Request) -> web.Response:
 
 
 async def test_stop_handler(request: web.Request) -> web.Response:
-    """Test-Endpoint: Stoppt Wiedergabe."""
+    """Stoppe die Wiedergabe und schalte die LEDs aus."""
     state.current_id = None
     await state.broadcast({"type": "stop"})
     await state.send_serial("LEDCLR")
@@ -587,7 +595,7 @@ async def test_stop_handler(request: web.Request) -> web.Response:
 
 
 async def status_handler(request: web.Request) -> web.Response:
-    """Server-Status als JSON."""
+    """Liefere den Server-Status als JSON."""
     return web.json_response(
         {
             "version": VERSION,
@@ -605,7 +613,7 @@ async def status_handler(request: web.Request) -> web.Response:
 
 
 async def health_handler(request: web.Request) -> web.Response:
-    """Health-Check fuer Monitoring."""
+    """Melde 200 bei Serial-Verbindung und vollständigen Medien, sonst 503."""
     healthy = state.serial_connected and len(state.missing_media) == 0
 
     return web.json_response(
@@ -624,7 +632,7 @@ async def health_handler(request: web.Request) -> web.Response:
 
 
 def create_app() -> web.Application:
-    """Erstellt die aiohttp-Application."""
+    """Erstelle die aiohttp-Anwendung mit allen Routen."""
     app = web.Application()
 
     app.router.add_get("/", index_handler)
@@ -649,10 +657,12 @@ def create_app() -> web.Application:
 
 
 async def start_background_tasks(app: web.Application) -> None:
+    """Starte den Serial-Reader zusammen mit der Anwendung."""
     app["serial_task"] = asyncio.create_task(serial_reader_task())
 
 
 async def cleanup_background_tasks(app: web.Application) -> None:
+    """Beende den Serial-Reader beim Herunterfahren."""
     app["serial_task"].cancel()
     try:
         await app["serial_task"]
@@ -666,6 +676,7 @@ async def cleanup_background_tasks(app: web.Application) -> None:
 
 
 def main() -> None:
+    """Prüfe die Medien und starte den Webserver."""
     logging.basicConfig(level=LOG_LEVEL, format=LOG_FORMAT)
 
     mode_str = "PROTOTYPE" if PROTOTYPE_MODE else "PRODUCTION"

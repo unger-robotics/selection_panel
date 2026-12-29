@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-r"""
-md_to_html_converter.py — Markdown → HTML mit Mermaid- & MathJax-Support
+r"""Konvertiere Markdown nach HTML mit Mermaid und MathJax.
 
 Version: 2.2.4 | Stand: 2026-01-19
 Farbschema: Arduino Teal + Raspberry Pi Red (konsistent mit farbschema.tex)
@@ -197,8 +196,8 @@ return {
 
 
 def enhance_css_file():
-    """
-    Erweitert/aktualisiert die CSS-Quelle (SSOT) idempotent um Regeln für Mermaid/Charts/Math.
+    """Ergänze die CSS-Quelle idempotent um Regeln für Mermaid, Charts und Math.
+
     Quelle: CSS_SOURCE (z.B. docs/html/styles.css)
     """
     css_path = Path(CSS_SOURCE)
@@ -304,8 +303,8 @@ pre.mermaid {{
 
 
 def check_and_fix_content(markdown_files):
-    """
-    Scannt Markdown-Dateien auf Mermaid-/Math-Inhalte.
+    """Suche in Markdown-Dateien nach Mermaid- und Math-Inhalten.
+
     Kapselt rohe Mermaid-Blöcke idempotent in ```mermaid ... ```.
     """
     mermaid_re = re.compile(r"```\s*mermaid", re.IGNORECASE)
@@ -350,9 +349,7 @@ def check_and_fix_content(markdown_files):
 
 
 def sanitize_math_for_mathjax(text: str) -> str:
-    """
-    Konservative Auto-Korrekturen für häufige Pandoc/MathJax-Warnungen.
-    """
+    """Korrigiere vorsichtig häufige Ursachen von Pandoc- und MathJax-Warnungen."""
     if not text:
         return text
 
@@ -495,8 +492,8 @@ def _natkey(s: str):
 
 
 def generate_start_page(html_files: list, start_page: str, css_source: str):
-    """
-    Erstellt start.html (hier: docs/html/start.html) mit Links zu allen HTMLs im OUTPUT_DIR.
+    """Erstelle die Startseite mit Links zu allen HTML-Dateien im OUTPUT_DIR.
+
     - Links sind relativ zur Startseite.
     - CSS-Link zeigt auf die SSOT-CSS (docs/html/styles.css).
     """
@@ -673,6 +670,7 @@ def convert_all_markdown_files(args):
 
 
 def main() -> int:
+    """Werte die Kommandozeile aus und liefere den Exit-Code."""
     parser = argparse.ArgumentParser(
         description="Konvertiert Markdown-Dateien zu HTML (Mermaid + MathJax)."
     )
