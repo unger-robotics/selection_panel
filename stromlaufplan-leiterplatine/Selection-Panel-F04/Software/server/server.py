@@ -412,6 +412,10 @@ async def serial_reader_task() -> None:
                         current_time = time.time() * 1000  # ms
 
                         for fd, event in events:
+                            # Kabel gezogen: poll meldet das sofort und dauerhaft
+                            if event & (select.POLLHUP | select.POLLERR | select.POLLNVAL):
+                                raise OSError("Verbindung getrennt")
+
                             if event & select.POLLIN:
                                 try:
                                     data = os.read(fd_read, 1024)

@@ -55,7 +55,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Behoben
 
-- **Server**: Nach gezogenem USB-Kabel verbindet sich der Server neu. Bisher blieb er scheinbar verbunden, lastete einen Prozessorkern aus und reagierte auf keinen Taster mehr, bis ein LED-Befehl fehlschlug (etwa am Ende eines Tons) oder er neu gestartet wurde.
+- **Server** (auch in der F04-Software): Nach gezogenem USB-Kabel verbindet sich der Server neu. Bisher blieb er scheinbar verbunden, lastete einen Prozessorkern aus und reagierte auf keinen Taster mehr, bis ein LED-Befehl fehlschlug (etwa am Ende eines Tons) oder er neu gestartet wurde.
 
 ### Entfernt
 
