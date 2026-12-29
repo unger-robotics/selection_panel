@@ -10,16 +10,16 @@ Technische Details fuer Firmware-Entwickler.
 │                                                                             │
 │  ┌──────────┐    ┌───────────┐    ┌───────────┐    ┌──────────┐            │
 │  │ CD4021B  │───▶│ Debouncer │───▶│ Selection │───▶│  HC595   │            │
-│  │ readRaw  │    │  update   │    │  update   │    │  write   │            │
+│  │ read_raw │    │  update   │    │  update   │    │  write   │            │
 │  └──────────┘    └───────────┘    └───────────┘    └──────────┘            │
 │       │               │                │                                    │
 │       ▼               ▼                ▼                                    │
-│  _btn_raw[]      _btn_debounced[]   _active_id                             │
+│  s_btn_raw[]     s_btn_debounced[]  s_active_id                            │
 │                                                                             │
 │                         │                                                   │
 │                         ▼                                                   │
 │                  ┌─────────────┐                                            │
-│                  │ log_event_t │                                            │
+│                  │ LogEvent    │                                            │
 │                  └──────┬──────┘                                            │
 │                         │ xQueueSend (non-blocking)                         │
 └─────────────────────────┼───────────────────────────────────────────────────┘
@@ -33,7 +33,7 @@ Technische Details fuer Firmware-Entwickler.
 ┌─────────────────────────┼───────────────────────────────────────────────────┐
 │                         ▼                    Serial-Task                    │
 │                  ┌─────────────┐                                            │
-│                  │ log_event_t │                                            │
+│                  │ LogEvent    │                                            │
 │                  └──────┬──────┘                                            │
 │                         │                                                   │
 │           ┌─────────────┼─────────────┐                                     │
@@ -64,7 +64,7 @@ Zeit (us)    Aktion
   200        Selection.update()
   250        HC595 SPI Transfer (2 Bytes @ 1 MHz = 16 us)
   280        HC595 Latch
-  300        log_event_t erstellen und senden
+  300        LogEvent erstellen und senden
   350        Zustaende fuer naechsten Zyklus kopieren
  ~400        Zyklus Ende (< 1 ms, 4.6 ms Reserve)
 ```
@@ -183,7 +183,7 @@ class SpiBus {
 ```cpp
 class Cd4021 {
     void init();                              // GPIO Setup
-    void readRaw(SpiBus& bus, uint8_t* out);  // Liest BTN_BYTES
+    void read_raw(SpiBus& bus, uint8_t* out);  // Liest BTN_BYTES
 };
 ```
 
@@ -192,7 +192,7 @@ class Cd4021 {
 ```cpp
 class Hc595 {
     void init();                              // GPIO + PWM Setup
-    void setBrightness(uint8_t percent);      // 0-100%
+    void set_brightness(uint8_t percent);      // 0-100%
     void write(SpiBus& bus, uint8_t* state);  // Schreibt LED_BYTES
 };
 ```

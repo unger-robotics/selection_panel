@@ -16,6 +16,8 @@ Einzelne Dokumente werden automatisch bei Änderungen neu gebaut. Build-Ausgabe 
 
 **Voraussetzung:** XeLaTeX + latexmk (TeX Live 2025 empfohlen)
 
+**Schriften:** `class/techfonts.sty` lädt TeX Gyre Pagella, DejaVu Sans und JetBrains Mono per Dateipfad aus `fonts/`, für `techdoc.cls` und die Covers. Nicht über den Schriftnamen laden: XeTeX findet unter macOS die Schriften aus TeX Live so nicht. Die Dateien stammen aus `github.com/unger-robotics/schreiben_md_pdf`. Der Pfad gilt relativ zu `docs/latex/`, deshalb dort mit `make` bauen. Ausnahme ist `praesentation.tex` mit Helvetica (macOS).
+
 ## Verzeichnisstruktur
 
 ```
@@ -23,7 +25,8 @@ latex/
 ├── main/           # Hauptdokumente (main_*.tex, praesentation.tex)
 ├── content/        # Modulare Kapitel (HARDWARE.tex, PROTOCOL.tex, ...)
 ├── covers/         # Titelseiten (cover-*.tex)
-├── class/          # techdoc.cls Template-Klasse
+├── class/          # techdoc.cls Template-Klasse, techfonts.sty Schriften
+├── fonts/          # Schriftdateien mit Lizenzen
 ├── images/         # Bilder (PNG, PDF)
 └── build/          # Generierte PDFs + Temp-Dateien
 ```

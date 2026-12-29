@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-r"""
-md_to_html_converter.py — Markdown → HTML mit Mermaid- & MathJax-Support
+r"""Konvertiere Markdown nach HTML mit Mermaid und MathJax.
 
 Version: 2.2.4 | Stand: 2026-01-19
 Farbschema: Arduino Teal + Raspberry Pi Red (konsistent mit farbschema.tex)
@@ -16,14 +15,14 @@ mit Link-Übersicht erzeugt.
 Verzeichnisstruktur (dein Projekt)
 ----------------------------------
   projekt/
-  ├── doc/
+  ├── docs/
   │   ├── md/                 ← Quellen (*.md)
   │   └── html/
   │       ├── styles.css       ← CSS-Quelle (SSOT, wird erweitert)
   │       ├── start.html       ← Startseite (generiert)
   │       └── _site/
   │           ├── *.html       ← generiert
-  │           └── styles.css   ← Kopie aus doc/html/styles.css (für _site/*.html)
+  │           └── styles.css   ← Kopie aus docs/html/styles.css (für _site/*.html)
   ├── scripts/
   │   └── md_to_html_converter.py
 
@@ -35,7 +34,7 @@ Aufruf
 CLI-Optionen
 ------------
 - files (positional): Liste von .md-Dateien (optional).
-- --dirs: Kommaseparierte Verzeichnisse (Standard: doc/md).
+- --dirs: Kommaseparierte Verzeichnisse (Standard: docs/md).
 - --recursive: rekursive Suche nach *.md.
 - --no-start-page: unterdrückt die Generierung von start.html.
 - -v / --verbose: ausführlichere Konsolenmeldungen.
@@ -47,15 +46,15 @@ Exit-Codes
 - 130 Abbruch durch SIGINT (Strg+C)
 """
 
-# === PFAD-KONFIGURATION (Projektstruktur: doc/md -> doc/html/_site) ===
-SOURCE_DIR = "doc/md"               # Markdown-Quelle
-OUTPUT_DIR = "doc/html/_site"       # HTML-Zielverzeichnis
-START_PAGE = "doc/html/start.html"  # Startseite neben doc/html/styles.css
+# === PFAD-KONFIGURATION (Projektstruktur: docs/md -> docs/html/_site) ===
+SOURCE_DIR = "docs/md"               # Markdown-Quelle
+OUTPUT_DIR = "docs/html/_site"       # HTML-Zielverzeichnis
+START_PAGE = "docs/html/start.html"  # Startseite neben docs/html/styles.css
 
 # CSS:
-# - Quelle/SSOT liegt in doc/html/styles.css (wird dort erweitert)
-# - Kopie nach doc/html/_site/styles.css (damit _site/*.html es findet)
-CSS_SOURCE = "doc/html/styles.css"
+# - Quelle/SSOT liegt in docs/html/styles.css (wird dort erweitert)
+# - Kopie nach docs/html/_site/styles.css (damit _site/*.html es findet)
+CSS_SOURCE = "docs/html/styles.css"
 CSS_NAME = "styles.css"
 
 # Standardbibliothek
@@ -197,9 +196,9 @@ return {
 
 
 def enhance_css_file():
-    """
-    Erweitert/aktualisiert die CSS-Quelle (SSOT) idempotent um Regeln für Mermaid/Charts/Math.
-    Quelle: CSS_SOURCE (z.B. doc/html/styles.css)
+    """Ergänze die CSS-Quelle idempotent um Regeln für Mermaid, Charts und Math.
+
+    Quelle: CSS_SOURCE (z.B. docs/html/styles.css)
     """
     css_path = Path(CSS_SOURCE)
     if not css_path.exists():
@@ -304,8 +303,8 @@ pre.mermaid {{
 
 
 def check_and_fix_content(markdown_files):
-    """
-    Scannt Markdown-Dateien auf Mermaid-/Math-Inhalte.
+    """Suche in Markdown-Dateien nach Mermaid- und Math-Inhalten.
+
     Kapselt rohe Mermaid-Blöcke idempotent in ```mermaid ... ```.
     """
     mermaid_re = re.compile(r"```\s*mermaid", re.IGNORECASE)
@@ -350,9 +349,7 @@ def check_and_fix_content(markdown_files):
 
 
 def sanitize_math_for_mathjax(text: str) -> str:
-    """
-    Konservative Auto-Korrekturen für häufige Pandoc/MathJax-Warnungen.
-    """
+    """Korrigiere vorsichtig häufige Ursachen von Pandoc- und MathJax-Warnungen."""
     if not text:
         return text
 
@@ -495,10 +492,10 @@ def _natkey(s: str):
 
 
 def generate_start_page(html_files: list, start_page: str, css_source: str):
-    """
-    Erstellt start.html (hier: doc/html/start.html) mit Links zu allen HTMLs im OUTPUT_DIR.
+    """Erstelle die Startseite mit Links zu allen HTML-Dateien im OUTPUT_DIR.
+
     - Links sind relativ zur Startseite.
-    - CSS-Link zeigt auf die SSOT-CSS (doc/html/styles.css).
+    - CSS-Link zeigt auf die SSOT-CSS (docs/html/styles.css).
     """
     if not html_files:
         print("Keine HTML-Dateien für die Startseite gefunden.")
@@ -673,6 +670,7 @@ def convert_all_markdown_files(args):
 
 
 def main() -> int:
+    """Werte die Kommandozeile aus und liefere den Exit-Code."""
     parser = argparse.ArgumentParser(
         description="Konvertiert Markdown-Dateien zu HTML (Mermaid + MathJax)."
     )

@@ -1,15 +1,15 @@
 /**
  * @file debounce.h
- * @brief Zeitbasiertes Debouncing fuer Taster
+ * @brief Zeitbasiertes Debouncing für Taster
  *
  * Warum zeitbasiert statt Counter-basiert?
- * - Unabhaengig von Abtastrate (IO_PERIOD_MS kann variieren)
- * - Jeder Taster hat eigenen Timer (schnelle Tastenfolgen moeglich)
+ * - Unabhängig von Abtastrate (IO_PERIOD_MS kann variieren)
+ * - Jeder Taster hat eigenen Timer (schnelle Tastenfolgen möglich)
  * - Einfach zu verstehen und debuggen
  *
  * Algorithmus:
- * 1. Bei jeder Rohwert-Aenderung: Timer zuruecksetzen
- * 2. Wenn Timer abgelaufen UND Rohwert != Debounced: Uebernehmen
+ * 1. Bei jeder Rohwert-Änderung: Timer zurücksetzen
+ * 2. Wenn Timer abgelaufen UND Rohwert != Debounced: Übernehmen
  */
 #ifndef DEBOUNCE_H
 #define DEBOUNCE_H
@@ -27,32 +27,32 @@
 // =============================================================================
 
 /**
- * @brief Zeitbasierter Entpreller fuer Taster
+ * @brief Zeitbasierter Entpreller für Taster
  */
 class Debouncer {
 public:
     /**
      * @brief Konstruktor - initialisiert Member auf sichere Werte
      */
-    Debouncer() : _raw_prev{}, _last_change{} {}
+    Debouncer() : raw_prev_{}, last_change_ms_{} {}
 
     /**
-     * @brief Initialisiert interne Zustaende fuer Betrieb
+     * @brief Initialisiert interne Zustände für Betrieb
      */
     void init();
 
     /**
      * @brief Aktualisiert Debounce-Zustand
-     * @param now_ms Aktuelle Zeit in Millisekunden
-     * @param raw Aktueller Rohzustand [BTN_BYTES]
-     * @param deb Entprellter Zustand [BTN_BYTES] (wird modifiziert)
-     * @return true wenn sich etwas geaendert hat
+     * @param[in] now_ms Aktuelle Zeit in ms aus millis(), Überlauf ist zulässig
+     * @param[in] raw Aktueller Rohzustand [BTN_BYTES], active-low
+     * @param[in,out] deb Entprellter Zustand [BTN_BYTES], active-low
+     * @return true wenn sich etwas geändert hat
      */
     bool update(uint32_t now_ms, const uint8_t* raw, uint8_t* deb);
 
 private:
-    uint8_t _raw_prev[BTN_BYTES];       /**< Rohzustand vom letzten Zyklus */
-    uint32_t _last_change[BTN_COUNT];   /**< Zeitpunkt der letzten Aenderung pro Taster */
+    uint8_t raw_prev_[BTN_BYTES];       /**< Rohzustand vom letzten Zyklus */
+    uint32_t last_change_ms_[BTN_COUNT];   /**< Zeitpunkt der letzten Änderung pro Taster */
 };
 
 #endif // DEBOUNCE_H

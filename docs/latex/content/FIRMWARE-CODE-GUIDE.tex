@@ -117,7 +117,7 @@ static inline uint8_t led_byte(uint8_t id) { return (id - 1) / 8; }
 static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
 
 // Active-Low Hilfsfunktionen (Taster: 0 = gedrueckt, Pull-up!)
-static inline bool activeLow_pressed(const uint8_t* arr, uint8_t id) {
+static inline bool is_button_pressed(const uint8_t* arr, uint8_t id) {
     return !((arr[btn_byte(id)] >> btn_bit(id)) & 1);
 }
 
@@ -167,7 +167,7 @@ public:
 \subsubsection{cd4021.h – Taster-Treiber}
 
 \begin{lstlisting}[style=arduino,caption={CD4021B-Treiber mit First-Bit-Rescue}]
-void Cd4021::readRaw(SpiBus& bus, uint8_t* out) {
+void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
     delayMicroseconds(2);
@@ -262,7 +262,7 @@ void io_loop() {
         uint32_t now = millis();
 
         // 1. Taster einlesen
-        cd4021.readRaw(bus, raw);
+        cd4021.read_raw(bus, raw);
         bool rawChg = memcmp(raw, rawPrev, BTN_BYTES) != 0;
 
         // 2. Entprellen

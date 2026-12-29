@@ -119,10 +119,10 @@ __pycache__/
 *.pyc
 venv/
 .DS_Store
-doc/html/_site/
+docs/html/_site/
 *.synctex.gz
-doc/latex/build/
-doc/latex/main/out/
+docs/latex/build/
+docs/latex/main/out/
 CLAUDE.local.md
 .claude/settings.local.json
 .env

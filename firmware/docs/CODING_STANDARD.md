@@ -3,10 +3,12 @@
 ## Naming Conventions
 
 - **Files**: snake_case (z.B. `gpio_hal.c`, `app_config.h`)
-- **Types**: snake_case mit `_e` fuer Enums, `_t` fuer Structs (z.B. `error_code_e`, `gpio_hal_cfg_t`)
+- **Types**: PascalCase für Structs, Enums und Aliase (z.B. `LogEvent`, `LedCommand`)
 - **Functions**: snake_case (z.B. `gpio_hal_init`)
 - **Classes**: PascalCase (z.B. `App`)
-- **Private Member**: `_` prefix (z.B. `_led_on`, `_led_cfg`)
+- **Private Member**: `_` Suffix (z.B. `mtx_`, `raw_prev_`)
+- **Modul-lokale Variablen**: `s_` Präfix (z.B. `s_log_queue`), kein führender Unterstrich (in C++ global reserviert)
+- **Einheiten**: am Ende des Namens (z.B. `now_ms`, `SPI_HZ_BTN`)
 - **Constants/Macros**: UPPER_SNAKE_CASE (z.B. `APP_BLINK_GPIO`, `APP_ERR_SUCCESS`)
 
 ## C/C++ Interoperability

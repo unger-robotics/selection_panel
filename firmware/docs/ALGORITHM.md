@@ -31,9 +31,9 @@ FUER jeden Taster id = 1 bis BTN_COUNT:
 
     WENN raw_now != raw_prev:
         # Rohwert hat sich geaendert -> Timer zuruecksetzen
-        _last_change[id] = now_ms
+        last_change_ms_[id] = now_ms
 
-    timer_expired = (now_ms - _last_change[id]) >= DEBOUNCE_MS
+    timer_expired = (now_ms - last_change_ms_[id]) >= DEBOUNCE_MS
     states_differ = (raw_now != deb_now)
 
     WENN timer_expired UND states_differ:
@@ -41,7 +41,7 @@ FUER jeden Taster id = 1 bis BTN_COUNT:
         deb[id] = raw_now
         any_changed = true
 
-_raw_prev = raw  # Fuer naechsten Zyklus merken
+raw_prev_ = raw  # Fuer naechsten Zyklus merken
 RETURN any_changed
 ```
 
@@ -98,7 +98,7 @@ FUER jeden Taster id = 1 bis BTN_COUNT:
 WENN NICHT LATCH_SELECTION UND kein Taster gedrueckt:
     new_active = 0  # Auswahl loeschen
 
-_deb_prev = deb_now  # Fuer naechsten Zyklus merken
+deb_prev_ = deb_now  # Fuer naechsten Zyklus merken
 active_id = new_active
 RETURN (active_id != prev_active)
 ```
@@ -253,12 +253,12 @@ Hilfsfunktionen abstrahieren die Invertierung:
 
 ```cpp
 // Prueft ob gedrueckt (invertiert)
-bool activeLow_pressed(arr, id) {
+bool is_button_pressed(arr, id) {
     return !(arr[byte] & (1 << bit));
 }
 
 // Setzt Zustand (invertiert)
-void activeLow_setPressed(arr, id, pressed) {
+void set_button_pressed(arr, id, pressed) {
     if (pressed)
         arr[byte] &= ~(1 << bit);  // Bit loeschen = gedrueckt
     else
@@ -349,12 +349,12 @@ IO-Task (200 Hz, Prio 5) darf nicht durch Serial-Task (Prio 2) blockiert werden.
 ```
 IO-Task                          Serial-Task
    │                                  │
-   │  log_event_t                     │
+   │  LogEvent                        │
    ├─────────────────────────────────►│
    │  xQueueSend(..., 0)              │  xQueueReceive(..., 10ms)
    │  (non-blocking)                  │  (blocking mit Timeout)
    │                                  │
-   │  led_cmd_event_t                 │
+   │  LedCommandEvent                 │
    │◄─────────────────────────────────┤
    │  xQueueReceive(..., 0)           │  xQueueSend(..., 0)
    │  (non-blocking)                  │  (non-blocking)
@@ -364,8 +364,8 @@ IO-Task                          Serial-Task
 
 | Queue | Groesse | Element | Richtung |
 |-------|---------|---------|----------|
-| Log-Queue | 32 | log_event_t | IO → Serial |
-| LED-Cmd-Queue | 8 | led_cmd_event_t | Serial → IO |
+| Log-Queue | 32 | LogEvent | IO → Serial |
+| LED-Cmd-Queue | 8 | LedCommandEvent | Serial → IO |
 
 ### Overflow-Verhalten
 

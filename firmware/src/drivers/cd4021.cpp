@@ -10,7 +10,7 @@
 #include "drivers/cd4021.h"
 
 // =============================================================================
-// OEFFENTLICHE FUNKTIONEN
+// ÖFFENTLICHE FUNKTIONEN
 // =============================================================================
 
 void Cd4021::init() {
@@ -19,17 +19,17 @@ void Cd4021::init() {
     digitalWrite(PIN_BTN_PS, LOW); // Start im Shift-Mode
 
     // MISO: Dateneingang (Q8 des CD4021B)
-    // INPUT_PULLUP als Fallback falls CD4021B nicht bestueckt
+    // INPUT_PULLUP als Fallback falls CD4021B nicht bestückt
     pinMode(PIN_BTN_MISO, INPUT_PULLUP);
 }
 
-void Cd4021::readRaw(SpiBus &bus, uint8_t *out) {
+void Cd4021::read_raw(SpiBus &bus, uint8_t *out) {
     // -------------------------------------------------------------------------
     // Schritt 1: Parallel Load
     // -------------------------------------------------------------------------
-    // P/S = HIGH: Taster-Zustaende werden ins Register "fotografiert"
+    // P/S = HIGH: Taster-Zustände werden ins Register "fotografiert"
     digitalWrite(PIN_BTN_PS, HIGH);
-    delayMicroseconds(5); // Hold-Zeit fuer stabiles Einlesen
+    delayMicroseconds(5); // Hold-Zeit für stabiles Einlesen
 
     // -------------------------------------------------------------------------
     // Schritt 2: Umschalten auf Shift-Mode
@@ -50,7 +50,7 @@ void Cd4021::readRaw(SpiBus &bus, uint8_t *out) {
     uint8_t rx[BTN_BYTES] = {0};
 
     {
-        SpiGuard guard(bus, _spi);
+        SpiGuard guard(bus, spi_settings_);
         for (size_t i = 0; i < BTN_BYTES; ++i) {
             rx[i] = SPI.transfer(0x00);
         }
@@ -59,8 +59,8 @@ void Cd4021::readRaw(SpiBus &bus, uint8_t *out) {
     // -------------------------------------------------------------------------
     // Schritt 5: Bit-Korrektur
     // -------------------------------------------------------------------------
-    // rx[] enthaelt Bits 2-17 (verschoben), wir brauchen Bits 1-16.
-    // Loesung: Alles um 1 nach rechts, first_bit als MSB von Byte 0 einsetzen.
+    // rx[] enthält Bits 2-17 (verschoben), wir brauchen Bits 1-16.
+    // Lösung: Alles um 1 nach rechts, first_bit als MSB von Byte 0 einsetzen.
     //
     // out[0]: [first_bit | rx[0] bits 7-1]
     // out[1]: [rx[0] bit 0 | rx[1] bits 7-1]

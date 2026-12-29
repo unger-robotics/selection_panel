@@ -4,7 +4,7 @@
 
 Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
 
-![Prototyp mit 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B](doc/latex/images/prototyp-v2-front.png)
+![Prototyp mit 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B](docs/latex/images/prototyp-v2-front.png)
 
 ## Überblick
 
@@ -37,7 +37,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 - **Zeilenbasiertes Serial-Protokoll** (USB-CDC), robust gegen Fragmentierung
 - **Web-Dashboard** mit Bild- und Audiowiedergabe, automatischem Reconnect
 - **Preempt-Policy**: Ein neuer Tastendruck stoppt sofort die laufende Wiedergabe
-- Skalierung auf 100 Taster über zwei Konstanten
+- Skalierung auf 100 Taster über [vier Stellen](#skalierung-auf-100-taster) in Firmware, Server, Dashboard und Medien
 
 ## Projektstruktur
 
@@ -46,7 +46,7 @@ selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
-├── doc/            # Dokumentation (md/, latex/, html/)
+├── docs/           # Dokumentation (md/, latex/, html/, konventionen/)
 ├── scripts/        # Hilfsskripte (Testmedien, Bild-/Audio-Konvertierung)
 ├── hardwaretest/   # Hardware-Testphasen 1–7
 └── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -119,6 +119,8 @@ ls /dev/serial/by-id/
 export SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 ```
 
+**Ohne Raspberry Pi auf dem Mac:** Panel per USB anstecken und den Server im geklonten Ordner genauso einrichten, nur ohne `usermod`. Er findet das Panel unter `/dev/cu.usbmodem*`. Danach `python server/server.py` starten und <http://localhost:8080/> öffnen.
+
 ### 3. Medien bereitstellen
 
 Pro Taster ein Bild und eine Audiodatei in `server/media/`, 1-basiert und dreistellig benannt: `001.jpg` + `001.mp3`, `002.jpg` + `002.mp3`, …
@@ -142,7 +144,7 @@ python server.py
 
 Dashboard im Browser öffnen: `http://<pi-hostname>:8080/` (z. B. `http://raspberrypi.local:8080/`)
 
-Für den Dauerbetrieb als systemd-Service (mit `Environment=SERIAL_PORT=…`) siehe [doc/md/PI-INTEGRATION.md](doc/md/PI-INTEGRATION.md).
+Für den Dauerbetrieb als systemd-Service (mit `Environment=SERIAL_PORT=…`) siehe [docs/md/PI-INTEGRATION.md](docs/md/PI-INTEGRATION.md).
 
 ### Minimales Python-Beispiel
 
@@ -214,7 +216,7 @@ with serial.Serial(PORT, 115200, timeout=5) as ser:
 | `/test/play/<id>`   | Tastendruck simulieren (1-basiert)    |
 | `/test/stop`        | Wiedergabe stoppen                    |
 
-Vollständige Spezifikation: [doc/md/PROTOCOL.md](doc/md/PROTOCOL.md)
+Vollständige Spezifikation: [docs/md/PROTOCOL.md](docs/md/PROTOCOL.md)
 
 ## Konfiguration
 
@@ -240,36 +242,37 @@ HTTP_PORT = 8080
 
 | Umgebungsvariable | Beschreibung                                                                                   |
 |-------------------|------------------------------------------------------------------------------------------------|
-| `SERIAL_PORT`     | Serial-Port zum ESP32. Ohne Angabe: erster Treffer für `/dev/serial/by-id/usb-Espressif*`, sonst `/dev/ttyACM0` |
+| `SERIAL_PORT`     | Serial-Port zum ESP32. Ohne Angabe: erster Treffer für `/dev/serial/by-id/usb-Espressif*`, sonst `/dev/ttyACM0`; unter macOS `/dev/cu.usbmodem*` |
 
 ### Skalierung auf 100 Taster
 
-Drei Stellen gehören zusammen und werden gemeinsam umgestellt:
+Vier Stellen gehören zusammen und werden gemeinsam umgestellt:
 
 1. Firmware: in `firmware/include/config.h` `BTN_COUNT` und `LED_COUNT` auf `100` setzen, neu flashen. Die Byte-Anzahl der Schieberegister-Kette berechnet sich automatisch (13 Bytes); die SPI-Transferzeit bleibt mit ca. 320 µs deutlich im 5-ms-Zyklus.
 2. Server: in `server/server.py` `PROTOTYPE_MODE = False` setzen (`NUM_MEDIA` = 100).
-3. Medien: `001.jpg` + `001.mp3` bis `100.jpg` + `100.mp3` in `server/media/` (Testmedien siehe „Medien bereitstellen“). Der Server prüft den Bestand beim Start und meldet fehlende Dateien im Log.
+3. Dashboard: in `dashboard/static/app.js` `CONFIG.numMedia` auf `100` setzen. Sonst lädt der Browser die Medien 011 bis 100 nicht vor, sondern erst beim Tastendruck.
+4. Medien: `001.jpg` + `001.mp3` bis `100.jpg` + `100.mp3` in `server/media/` (Testmedien siehe „Medien bereitstellen“). Der Server prüft den Bestand beim Start und meldet fehlende Dateien im Log.
 
-Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 mit der Warnung „Button-ID ausserhalb Bereich“. Fehlende Medien meldet er beim Start als „Fehlende Medien“.
+Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 ohne Warnung im Log. Fehlende Medien meldet er beim Start als „Fehlende Medien“.
 
 ## Dokumentation
 
-| Dokument                                                                | Beschreibung                    |
-|-------------------------------------------------------------------------|---------------------------------|
-| [QUICKSTART.md](doc/md/QUICKSTART.md)                                   | Schnelleinstieg                 |
-| [VORAUSSETZUNGEN.md](doc/md/VORAUSSETZUNGEN.md)                         | Benötigte Hard- und Software    |
-| [SELECTION-PANEL-ARCHITEKTUR.md](doc/md/SELECTION-PANEL-ARCHITEKTUR.md) | Systemarchitektur               |
-| [SPEC.md](doc/md/SPEC.md)                                               | Spezifikation                   |
-| [PROTOCOL.md](doc/md/PROTOCOL.md)                                       | Serial- und WebSocket-Protokoll |
-| [PI-INTEGRATION.md](doc/md/PI-INTEGRATION.md)                           | Raspberry-Pi-Setup, systemd     |
-| [RUNBOOK.md](doc/md/RUNBOOK.md)                                         | Betrieb und Fehlersuche         |
-| [COMMANDS.md](doc/md/COMMANDS.md)                                       | Befehlsreferenz                 |
-| [ROADMAP.md](doc/md/ROADMAP.md)                                         | Entwicklungsphasen              |
-| [GLOSSAR.md](doc/md/GLOSSAR.md)                                         | Begriffe                        |
-| [firmware/docs/HARDWARE.md](firmware/docs/HARDWARE.md)                  | Schaltung, Pin-Belegung         |
-| [firmware/docs/DEVELOPER.md](firmware/docs/DEVELOPER.md)                | Firmware-API, Timing            |
-| [firmware/docs/ALGORITHM.md](firmware/docs/ALGORITHM.md)                | Entprellung, Bit-Mapping        |
-| [hardwaretest/README.md](hardwaretest/README.md)                        | Hardware-Testphasen             |
+| Dokument                                                                 | Beschreibung                    |
+|--------------------------------------------------------------------------|---------------------------------|
+| [QUICKSTART.md](docs/md/QUICKSTART.md)                                   | Schnelleinstieg                 |
+| [VORAUSSETZUNGEN.md](docs/md/VORAUSSETZUNGEN.md)                         | Benötigte Hard- und Software    |
+| [SELECTION-PANEL-ARCHITEKTUR.md](docs/md/SELECTION-PANEL-ARCHITEKTUR.md) | Systemarchitektur               |
+| [SPEC.md](docs/md/SPEC.md)                                               | Spezifikation                   |
+| [PROTOCOL.md](docs/md/PROTOCOL.md)                                       | Serial- und WebSocket-Protokoll |
+| [PI-INTEGRATION.md](docs/md/PI-INTEGRATION.md)                           | Raspberry-Pi-Setup, systemd     |
+| [RUNBOOK.md](docs/md/RUNBOOK.md)                                         | Betrieb und Fehlersuche         |
+| [COMMANDS.md](docs/md/COMMANDS.md)                                       | Befehlsreferenz                 |
+| [ROADMAP.md](docs/md/ROADMAP.md)                                         | Entwicklungsphasen              |
+| [GLOSSAR.md](docs/md/GLOSSAR.md)                                         | Begriffe                        |
+| [firmware/docs/HARDWARE.md](firmware/docs/HARDWARE.md)                   | Schaltung, Pin-Belegung         |
+| [firmware/docs/DEVELOPER.md](firmware/docs/DEVELOPER.md)                 | Firmware-API, Timing            |
+| [firmware/docs/ALGORITHM.md](firmware/docs/ALGORITHM.md)                 | Entprellung, Bit-Mapping        |
+| [hardwaretest/README.md](hardwaretest/README.md)                         | Hardware-Testphasen             |
 
 ### Stromlaufpläne und Leiterplatten
 
@@ -281,7 +284,7 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 mit der W
 
 Die KiCad-Projekte sind mit KiCad 10 erstellt. Einstieg und Prüfstatus stehen jeweils in der README des Ordners.
 
-Die LaTeX-Quellen der PDF-Dokumentation liegen in [`doc/latex/`](doc/latex/) (Build mit `make`, XeLaTeX + latexmk).
+Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (Build mit `make`, XeLaTeX + latexmk, Schriften liegen bei).
 
 ## Entwicklungsphasen
 
@@ -294,6 +297,8 @@ Die LaTeX-Quellen der PDF-Dokumentation liegen in [`doc/latex/`](doc/latex/) (Bu
 ## Lizenz
 
 [MIT License](LICENSE) – © 2026 Unger Robotics
+
+Die Schriften in `docs/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben.
 
 ## Autor
 

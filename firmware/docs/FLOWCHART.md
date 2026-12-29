@@ -78,7 +78,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
         │                      │                      │
         │                      ▼                      │
         │           ┌─────────────────────┐           │
-        │           │  CD4021B readRaw()  │  Taster einlesen
+        │           │  CD4021B read_raw() │  Taster einlesen
         │           └──────────┬──────────┘           │
         │                      │                      │
         │                      ▼                      │
@@ -137,7 +137,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
               │ JA                        │ NEIN
               ▼                           ▼
     ┌─────────────────────┐    ┌─────────────────────┐
-    │ _last_change[id] =  │    │   (unveraendert)    │
+    │ last_change_ms_[id]=│    │   (unveraendert)    │
     │      now_ms         │    │                     │
     └──────────┬──────────┘    └──────────┬──────────┘
                │                          │
@@ -145,7 +145,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
                             │
                             ▼
               ┌────────────────────────────┐
-              │ now_ms - _last_change[id]  │
+              │ now_ms-last_change_ms_[id] │
               │      >= DEBOUNCE_MS ?      │
               └─────────────┬──────────────┘
                             │
@@ -168,7 +168,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
                │
                ▼
     ┌─────────────────────┐
-    │ _raw_prev = raw     │
+    │ raw_prev_ = raw     │
     └──────────┬──────────┘
                │
                ▼
@@ -229,7 +229,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
                             │
                             ▼
                     ┌─────────────────────┐
-                    │ _deb_prev = deb_now │
+                    │ deb_prev_ = deb_now │
                     └──────────┬──────────┘
                                │
                                ▼
@@ -362,7 +362,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
                             │
                             ▼
               ┌─────────────────────┐
-              │  _remote_mode=true  │  (ausser CLEAR)
+              │s_is_remote_mode=true│  (ausser CLEAR)
               └─────────────────────┘
 ```
 
@@ -370,7 +370,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
 
 ```
                     ┌─────────────────────┐
-                    │   Cd4021::readRaw() │
+                    │   Cd4021::read_raw()│
                     └──────────┬──────────┘
                                │
                                ▼
@@ -414,7 +414,7 @@ Programmablaufplaene (PAP) fuer die Selection Panel Firmware.
                                │
                                ▼
                     ┌─────────────────────┐
-                    │  maskUnused()       │  Ghost-Bits loeschen
+                    │  mask_unused()      │  Ghost-Bits loeschen
                     └──────────┬──────────┘
                                │
                                ▼

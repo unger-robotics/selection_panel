@@ -10,20 +10,20 @@
 #include "drivers/hc595.h"
 
 // =============================================================================
-// OEFFENTLICHE FUNKTIONEN
+// ÖFFENTLICHE FUNKTIONEN
 // =============================================================================
 
 void Hc595::init() {
-    // Latch-Pin (RCK/STCP): Steigende Flanke uebernimmt Daten
+    // Latch-Pin (RCK/STCP): Steigende Flanke übernimmt Daten
     pinMode(PIN_LED_RCK, OUTPUT);
     digitalWrite(PIN_LED_RCK, LOW);
 
     // Output Enable (OE): Active-Low
     if (USE_OE_PWM) {
-        // PWM fuer stufenlose Helligkeitsregelung
+        // PWM für stufenlose Helligkeitsregelung
         ledcSetup(LEDC_CHANNEL, PWM_FREQ_HZ, LEDC_RESOLUTION);
         ledcAttachPin(PIN_LED_OE, LEDC_CHANNEL);
-        setBrightness(PWM_DUTY_PERCENT);
+        set_brightness(PWM_DUTY_PERCENT);
     } else {
         // Ohne PWM: OE dauerhaft aktiv (LOW)
         pinMode(PIN_LED_OE, OUTPUT);
@@ -31,7 +31,7 @@ void Hc595::init() {
     }
 }
 
-void Hc595::setBrightness(uint8_t percent) {
+void Hc595::set_brightness(uint8_t percent) {
     if (!USE_OE_PWM) {
         return;
     }
@@ -45,10 +45,10 @@ void Hc595::setBrightness(uint8_t percent) {
 }
 
 void Hc595::write(SpiBus &bus, uint8_t *state) {
-    maskUnused(state);
+    mask_unused(state);
 
     {
-        SpiGuard guard(bus, _spi);
+        SpiGuard guard(bus, spi_settings_);
 
         // Daisy-Chain: Letztes Byte zuerst senden
         // Es "rutscht durch" alle ICs und landet im letzten (IC1 = LED 9-10)
@@ -65,9 +65,9 @@ void Hc595::write(SpiBus &bus, uint8_t *state) {
 // PRIVATE METHODEN
 // =============================================================================
 
-void Hc595::maskUnused(uint8_t *state) {
+void Hc595::mask_unused(uint8_t *state) {
     // Bei 10 LEDs: Byte 1 nutzt nur Bit 0-1 (LED 9-10)
-    // Bits 2-7 auf 0 setzen, sonst koennten "Ghost-LEDs" leuchten
+    // Bits 2-7 auf 0 setzen, sonst könnten "Ghost-LEDs" leuchten
     if (LED_COUNT % 8 == 0) {
         return;
     }
@@ -78,7 +78,7 @@ void Hc595::maskUnused(uint8_t *state) {
 }
 
 void Hc595::latch() {
-    // Steigende Flanke an RCK uebernimmt Schieberegister -> Ausgaenge
+    // Steigende Flanke an RCK übernimmt Schieberegister -> Ausgänge
     // Alle ICs in der Kette latchen synchron
     digitalWrite(PIN_LED_RCK, HIGH);
     delayMicroseconds(1); // Setup-Zeit (Datenblatt: 20 ns)

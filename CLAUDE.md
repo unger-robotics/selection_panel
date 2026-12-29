@@ -25,7 +25,7 @@ Das Repository ist öffentlich auf GitHub (`unger-robotics/selection_panel`). F�
 - **Gerätespezifisches gehört in Umgebungsvariablen**, nicht in den Code (z. B. `SERIAL_PORT`).
 - **Keine Secrets**: keine Passwörter, Tokens, Schlüssel, E-Mail-Adressen; `.env`, `*.local.*` und `.claude/settings.local.json` nie committen.
 - **Bilder und Screenshots** vor dem Hinzufügen prüfen (Browser-Leisten, Lesezeichen, Adresszeilen, Netzwerknamen).
-- **Persönliche Werte** (Hostname, Pfade, Gerätepfad) stehen in `CLAUDE.local.md` (per `.gitignore` ausgeschlossen) und werden von dort gelesen, nicht in Repo-Dateien übernommen.
+- **Persönliche Werte** (Hostname, Pfade, Gerätepfad) stehen in `CLAUDE.local.md` (per `.gitignore` ausgeschlossen) und werden von dort gelesen, nicht in Repo-Dateien übernommen. Fehlt die Datei, nach `$PI_HOST` fragen.
 
 ## Projektstruktur
 
@@ -39,10 +39,11 @@ selection_panel/
 ├── dashboard/          # Web Frontend
 │   ├── index.html
 │   └── static/         # app.js, styles.css, favicon.ico
-├── doc/
+├── docs/
 │   ├── md/             # Markdown-Doku (Hauptquelle)
-│   ├── latex/          # LaTeX-Quellen der PDFs → siehe doc/latex/CLAUDE.md
-│   └── html/           # Pandoc-HTML aus doc/md (_site/ generiert, nicht im Repo)
+│   ├── latex/          # LaTeX-Quellen der PDFs → siehe docs/latex/CLAUDE.md
+│   ├── konventionen/   # Leitfäden für Namen, Kommentare, Tests und Git
+│   └── html/           # Pandoc-HTML aus docs/md (_site/ generiert, nicht im Repo)
 ├── scripts/            # Hilfsskripte
 ├── hardwaretest/       # Hardware-Testphasen 1-7 → siehe hardwaretest/CLAUDE.md
 ├── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -56,8 +57,11 @@ selection_panel/
 ### Stromlaufpläne und Leiterplatten
 
 - Jedes KiCad-Projekt (`Selection-Panel-F04/02-Modul/`, `Espana100-E3/`) hat eigene Symbol- und Footprint-Bibliotheken (`*.kicad_sym`, `*.pretty/`, `sym-lib-table`, `fp-lib-table`). Gleiche Footprints in beiden Projekten sind gewollt, nicht zusammenlegen.
-- Einstieg und Prüfstatus stehen in der `README.md` des jeweiligen Projekts. Die CSV-Verzeichnisse und Prüfberichte sind Momentaufnahmen. Neu erzeugen mit `python3 export_f04.py` (F04) bzw. `sh Test/pruefen.sh` (España 100), beides braucht KiCad 10 mit `kicad-cli`.
+- Einstieg und Prüfstatus stehen in der `README.md` des jeweiligen Projekts. Die CSV-Verzeichnisse und Prüfberichte sind Momentaufnahmen, kein Skript überschreibt sie. `python3 export_f04.py` (F04) prüft und exportiert in einen neuen Ordner mit Zeitstempel, `sh Test/pruefen.sh` (España 100) gibt das Prüfergebnis nur aus. Beides braucht KiCad 10 mit `kicad-cli`. `pruefen.sh` legt dabei `Espana100.kicad_prl` an (nicht ignoriert, nicht committen).
 - CSV-Dateien: UTF-8, Semikolon als Trennzeichen; IDs und Kennzeichen als Text behandeln (führende Nullen, `-J11:1`).
+- **Eigene Software je Platine**, `firmware/` und `server/` im Hauptordner gelten für den Prototyp mit lückenloser Registerkette:
+  - `Selection-Panel-F04/Software/` ist eine abgewandelte Kopie von `firmware/`, `server/` und `dashboard/` (Basis: Commit be37d53). Jedes Zehnermodul hat je Richtung zwei Register mit sechs freien Bits, deshalb passt das Bit-Mapping der Haupt-Firmware nicht. Modulzahl mit `python3 module.py <1-10>` setzen (ändert Firmware und Server). Korrekturen am Hauptcode bei Bedarf dort nachziehen.
+  - `Espana100-E3/Software/EspanaPWM/` ist ein eigenständiger Arduino-Sketch mit eigenen Befehlen (`STADT 17`, `REGION 1`, Antwort `OK`/`FEHLER`) und spricht nicht mit `server.py`. `Gruppen.h` wird mit `python3 Software/gruppen.py` aus `Staedte.csv` erzeugt.
 
 ## Build-Befehle
 
@@ -75,7 +79,11 @@ pio run -t clean              # Clean Build
 # Code-Qualität
 ./tools/format.sh             # Code formatieren (clang-format)
 ./tools/lint.sh               # Statische Analyse (cppcheck)
+./tools/naming.sh             # Bezeichner prüfen (clang-tidy, ohne Gerät)
 ```
+
+- **Plattformversion**: `platformio.ini` ist auf `espressif32@6.13.0` festgelegt, weil `hc595.cpp` die LEDC-API von Arduino-ESP32 2.x nutzt (`ledcSetup`, `ledcAttachPin`). Mit neueren Plattformen bricht der Build dort ab (geprüft mit 9.0.0). Dieselbe API nutzen die F04-Firmware und die Hardware-Testphasen 2, 4, 5 und 6, dort gilt dieselbe Festlegung. Beim Wechsel der Version alle sechs Projekte bauen.
+- **`format.sh`** erfasst `src/main.cpp` und die Header unter `src/` nicht. Das Repo enthält keine `.clang-format`, das Ergebnis hängt also von einer Datei außerhalb des Repos ab.
 
 ### Python-Server (Raspberry Pi)
 
@@ -93,7 +101,30 @@ pip install -r ~/selection_panel/server/requirements.txt
 sudo usermod -aG dialout $USER   # Serial-Zugriff, danach neu einloggen
 ```
 
-Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial über `stty` + `os.open()`.
+Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial: unter Linux über `stty` + `os.open()`, unter macOS über `termios` am bereits geöffneten Port (`configure_macos_port()`). macOS verwirft die Einstellungen, sobald der letzte Deskriptor schließt, `stty` vor dem Öffnen wirkt dort nicht.
+
+Auf dem Mac läuft alles ohne Pi, mit Panel am USB oder ganz ohne Gerät:
+
+```bash
+python3 -m venv venv && venv/bin/pip install -r server/requirements.txt
+venv/bin/python server/server.py          # http://localhost:8080/
+curl http://localhost:8080/test/play/5    # Tastendruck simulieren (Ton und Bild, keine LED)
+```
+
+Im Dashboard zuerst „Sound aktivieren“ anklicken, vorher zeigt es kein Bild. Ohne Panel sind `/health` = 503 und die Fehlermeldung alle 5 s normal. Der Port ist exklusiv zu nutzen: `pio device monitor` vorher beenden.
+
+### Tests ohne Hardware
+
+`firmware/` und `server/` haben keine automatischen Tests. Host-Tests gibt es nur für die Platinen-Software (in `stromlaufplan-leiterplatine/`), jedes Skript läuft einzeln:
+
+```bash
+bash Selection-Panel-F04/Software/tests/run.sh             # Firmware mit 1-10 Modulen (C++17)
+node Selection-Panel-F04/Software/tests/dashboard.cjs      # Dashboard-Preload
+python3 Selection-Panel-F04/Software/tests/test_server.py  # nur Linux, braucht aiohttp
+sh Espana100-E3/Test/test.sh                               # Bedienlogik (C++17)
+python3 Espana100-E3/Test/kanaltest.py                     # Netzliste gegen Sollzuordnung
+sh Espana100-E3/Test/pruefen.sh                            # ERC, DRC, Netzliste (KiCad 10)
+```
 
 ### Hilfsskripte
 
@@ -103,13 +134,13 @@ Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial über `stty` + `os
 ./scripts/rename_images.sh            # Bilder umbenennen (001.jpg, ...)
 ./scripts/rename_sounds.sh            # Audio umbenennen (001.mp3, ...)
 ./scripts/convert_mov_to_mp4.sh       # MOV → MP4 konvertieren
-python3 scripts/md_to_html_converter.py  # doc/md → doc/html/_site (benötigt pandoc, nicht committen)
+python3 scripts/md_to_html_converter.py  # docs/md → docs/html/_site (benötigt pandoc, nicht committen)
 ```
 
 ### Dokumentation (LaTeX)
 
 ```bash
-cd doc/latex
+cd docs/latex
 make            # Alle PDFs bauen (XeLaTeX + latexmk), Ausgabe in build/
 make clean      # Temp-Dateien löschen
 ```
@@ -157,6 +188,8 @@ rsync -avz --delete \
     . $PI_HOST:~/selection_panel/
 ```
 
+`--delete` entfernt auf dem Pi alles, was lokal fehlt, auch zusätzliche Dateien in `server/media/`. Vorher mit `-n` prüfen.
+
 ### systemd-Service
 
 ```bash
@@ -165,7 +198,7 @@ sudo systemctl status selection-panel   # Status
 journalctl -u selection-panel -f        # Live-Logs
 ```
 
-Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit andere Programme auf dem Pi nicht gleichzeitig auf den ESP32-Port zugreifen. Den Port setzt `Environment=SERIAL_PORT=...` in der Unit. Vorlage: `doc/md/PI-INTEGRATION.md`.
+Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit andere Programme auf dem Pi nicht gleichzeitig auf den ESP32-Port zugreifen. Den Port setzt `Environment=SERIAL_PORT=...` in der Unit. Vorlage: `docs/md/PI-INTEGRATION.md`.
 
 ## Architektur
 
@@ -184,7 +217,7 @@ Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit 
 - **Gemeinsamer SPI-Bus**: CD4021B (MODE1, 500kHz) und 74HC595 (MODE0, 1MHz) teilen SCK. `SpiGuard` (RAII) stellt korrekten Modus-Wechsel sicher.
 - **First-Bit-Problem**: CD4021B gibt Q8 sofort nach Parallel-Load aus, vor dem ersten Takt. Lösung: `digitalRead()` erfasst es vor dem SPI-Transfer in `cd4021.cpp`.
 - **Queue-Entkopplung**: io_task blockiert nie; serial_task kann langsam sein. LogEvent-Queue liefert atomare Snapshots.
-- **Active-Low Taster**: Pull-up-Widerstände bedeuten 0 = gedrückt. Nutze `activeLow_pressed()` aus `bitops.h`.
+- **Active-Low Taster**: Pull-up-Widerstände bedeuten 0 = gedrückt. Nutze `is_button_pressed()` aus `bitops.h`.
 - **LED-Refresh**: Wegen geteiltem SPI-Bus wird LED-Zustand jeden Zyklus aufgefrischt, um Glitches zu verhindern.
 
 ### FreeRTOS-Timing
@@ -198,7 +231,7 @@ Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit 
 ### Server-Architektur
 
 - **aiohttp + asyncio**: Non-blocking I/O für WebSocket und Serial
-- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect bei Verbindungsverlust
+- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect nach 5 s. Ein gezogenes Kabel meldet `poll()` mit `POLLHUP`, `read()` liefert dann nur leere Daten und keinen Fehler
 - **Preempt-Policy**: Neuer Tastendruck stoppt sofort die aktuelle Wiedergabe (`stop` + `play` parallel per `asyncio.gather`)
 - **Wiedergabe-Ende**: `ended` vom Browser schaltet per `LEDCLR` ab, aber nur wenn die ID noch aktuell ist (Race-Schutz)
 
@@ -220,7 +253,7 @@ constexpr bool SERIAL_PROTOCOL_ONLY = true; // Debug-Logs für Pi deaktivieren
 - `PROTOTYPE_MODE = True` für 10 Medien, `False` für 100
 - `ESP32_SETS_LED_LOCALLY = True` - ESP32 setzt LED bei Tastendruck selbst
 - `HTTP_PORT = 8080`
-- Serial-Port über Umgebungsvariable `SERIAL_PORT` (by-id Pfad). Ohne Angabe sucht `resolve_serial_port()` bei jedem Verbindungsversuch nach `SERIAL_PORT_PATTERN` (`/dev/serial/by-id/usb-Espressif*`), sonst `SERIAL_PORT_FALLBACK` (`/dev/ttyACM0`). Bei mehreren ESP32 nimmt sie den ersten Treffer und warnt; dann `SERIAL_PORT` setzen. `/status` liefert den genutzten Port.
+- Serial-Port über Umgebungsvariable `SERIAL_PORT` (by-id Pfad). Ohne Angabe sucht `resolve_serial_port()` bei jedem Verbindungsversuch nach `SERIAL_PORT_PATTERN` (`/dev/serial/by-id/usb-Espressif*`), sonst `SERIAL_PORT_FALLBACK` (`/dev/ttyACM0`). Unter macOS sucht sie nach `/dev/cu.usbmodem*`, die Nummer hängt von der USB-Buchse ab. Bei mehreren ESP32 nimmt sie den ersten Treffer und warnt; dann `SERIAL_PORT` setzen. `/status` liefert den genutzten Port.
 
 ### Versionen
 
@@ -265,12 +298,15 @@ Andere Befehle beantwortet die Firmware mit `ERROR UNKNOWN_CMD`.
 | Element | Stil | Beispiel |
 |---------|------|----------|
 | Dateien | snake_case | `spi_bus.cpp` |
-| Typen (Struct) | snake_case + `_t` | `log_event_t` |
-| Typen (Enum) | snake_case + `_e` | `led_command_e` |
+| Typen (Struct, Enum, Alias) | PascalCase | `LogEvent`, `LedCommand` |
 | Funktionen | snake_case | `start_io_task` |
 | Klassen | PascalCase | `SpiBus` |
-| Private Member | `_` Präfix | `_mtx` |
+| Private Member | `_` Suffix | `mtx_`, `raw_prev_` |
+| Modul-lokale Variablen (`static`) | `s_` Präfix | `s_log_queue` |
+| Größen mit Einheit | Einheit am Ende | `now_ms`, `SPI_HZ_BTN` |
 | Konstanten | UPPER_SNAKE_CASE | `BTN_COUNT` |
+
+`firmware/`, `server/` und `scripts/` folgen den Leitfäden in `docs/konventionen/`: Schnittstellenkommentare nennen Einheit, Bereich und Fehlerreaktion, Python-Docstrings beginnen mit einer Aufforderung (Google-Stil). Python prüft `ruff check .` (Regeln in `pyproject.toml`). Konstanten bleiben UPPER_SNAKE_CASE. `hardwaretest/` und die Platinen-Software behalten ihre alten Namen (`readRaw`, `log_event_t`), beim Übertragen von Code darauf achten. Commit-Präfixe und Scopes: `docs/md/GIT.md`.
 
 **Regeln:**
 - Hardware-Zugriff nur über HAL/Drivers-Schichten
@@ -301,13 +337,21 @@ OK
 
 ## Skalierung auf 100 Taster
 
-Zwei Konstanten in `config.h` ändern:
+Diese Stellen gemeinsam umstellen:
+
+1. Firmware, `config.h`:
 ```cpp
 constexpr uint8_t BTN_COUNT = 100;
 constexpr uint8_t LED_COUNT = 100;
 ```
 
-`BTN_BYTES`/`LED_BYTES` berechnen sich automatisch auf 13. SPI-Transferzeit steigt von ~40µs auf ~320µs (innerhalb des 5ms-Budgets). Server: `PROTOTYPE_MODE = False` setzen.
+`BTN_BYTES`/`LED_BYTES` berechnen sich automatisch auf 13. SPI-Transferzeit steigt von ~40µs auf ~320µs (innerhalb des 5ms-Budgets).
+
+2. Server, `server/server.py`: `PROTOTYPE_MODE = False`. Sonst verwirft `parse_button_id()` Tastendrücke über 10 ohne Logmeldung.
+3. Dashboard, `dashboard/static/app.js`: `CONFIG.numMedia = 100`. Sonst werden 011-100 nicht vorgeladen, sondern erst beim Tastendruck.
+4. Medien 001-100 in `server/media/`.
+
+Das gilt für eine lückenlose Kette aus 13 Registern je Richtung, nicht für verkettete Zehnermodule (F04, siehe oben).
 
 ## Pin-Belegung (XIAO ESP32-S3)
 

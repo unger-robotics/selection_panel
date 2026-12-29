@@ -4,15 +4,15 @@
  *
  * Aufbau:
  * - setup() erstellt Queue und startet Tasks
- * - loop() ist leer (Tasks uebernehmen die Arbeit)
+ * - loop() ist leer (Tasks übernehmen die Arbeit)
  *
  * Warum Queue in main.cpp und nicht in einem Task?
  * Queue muss vor beiden Tasks existieren.
- * main.cpp ist der natuerliche Ort fuer "Verbindung" zwischen Modulen.
+ * main.cpp ist der natürliche Ort für "Verbindung" zwischen Modulen.
  *
  * Serial-Initialisierung:
- * Erfolgt in serial_task.cpp (einzige Stelle fuer Serial I/O).
- * Hier nur delay() fuer USB-CDC Stabilisierung.
+ * Erfolgt in serial_task.cpp (einzige Stelle für Serial I/O).
+ * Hier nur delay() für USB-CDC Stabilisierung.
  */
 
 // =============================================================================
@@ -33,7 +33,7 @@
 // MODUL-LOKALE VARIABLEN
 // =============================================================================
 
-static QueueHandle_t _log_queue = nullptr;
+static QueueHandle_t s_log_queue = nullptr;
 
 // =============================================================================
 // ARDUINO ENTRY POINTS
@@ -47,22 +47,22 @@ void setup() {
     // Serial.begin() erfolgt in serial_task.cpp
     delay(1500);
 
-    // Queue fuer Log-Events erstellen
-    // Groesse: LOG_QUEUE_LEN Events, jedes sizeof(log_event_t) Bytes
-    _log_queue = xQueueCreate(LOG_QUEUE_LEN, sizeof(log_event_t));
+    // Queue für Log-Events erstellen
+    // Größe: LOG_QUEUE_LEN Events, jedes sizeof(LogEvent) Bytes
+    s_log_queue = xQueueCreate(LOG_QUEUE_LEN, sizeof(LogEvent));
 
     // Tasks starten
     // IO hoch: harter 200 Hz Zyklus, soll jitterarm bleiben
-    // Serial niedriger: darf drosseln, darf IO nicht stoeren
-    start_io_task(_log_queue);
-    start_serial_task(_log_queue);
+    // Serial niedriger: darf drosseln, darf IO nicht stören
+    start_io_task(s_log_queue);
+    start_serial_task(s_log_queue);
 }
 
 /**
- * @brief Arduino Loop - Leer, Tasks uebernehmen die Arbeit
+ * @brief Arduino Loop - Leer, Tasks übernehmen die Arbeit
  */
 void loop() {
-    // Tasks uebernehmen die Arbeit
+    // Tasks übernehmen die Arbeit
     // vTaskDelay(portMAX_DELAY) spart CPU-Zeit
     vTaskDelay(portMAX_DELAY);
 }

@@ -26,38 +26,38 @@
 // =============================================================================
 
 /**
- * @brief LED-Befehl Struktur (fuer Queue)
+ * @brief LED-Befehl Struktur (für Queue)
  */
-typedef struct led_cmd_event {
-    led_command_e cmd; /**< Befehlstyp */
-    uint8_t id;        /**< LED-ID (1-basiert) */
-} led_cmd_event_t;
+struct LedCommandEvent {
+    LedCommand cmd; /**< Befehlstyp */
+    uint8_t id;     /**< LED-ID (1-basiert) */
+};
 
 // =============================================================================
 // MODUL-LOKALE VARIABLEN
 // =============================================================================
 
-static QueueHandle_t _log_queue = nullptr;
-static QueueHandle_t _led_cmd_queue = nullptr;
+static QueueHandle_t s_log_queue = nullptr;
+static QueueHandle_t s_led_cmd_queue = nullptr;
 
 // Hardware-Abstraktionen
-static SpiBus _spi_bus;
-static Cd4021 _buttons;
-static Hc595 _leds;
+static SpiBus s_spi_bus;
+static Cd4021 s_buttons;
+static Hc595 s_leds;
 
 // Logik-Module
-static Debouncer _debouncer;
-static Selection _selection;
+static Debouncer s_debouncer;
+static Selection s_selection;
 
-// Zustaende
-static uint8_t _btn_raw[BTN_BYTES];
-static uint8_t _btn_raw_prev[BTN_BYTES];
-static uint8_t _btn_debounced[BTN_BYTES];
-static uint8_t _led_state[LED_BYTES];
-static uint8_t _active_id = 0;
+// Zustände
+static uint8_t s_btn_raw[BTN_BYTES];
+static uint8_t s_btn_raw_prev[BTN_BYTES];
+static uint8_t s_btn_debounced[BTN_BYTES];
+static uint8_t s_led_state[LED_BYTES];
+static uint8_t s_active_id = 0;
 
 // Remote-Modus: Wenn true, steuert der Pi die LEDs
-static bool _remote_mode = false;
+static bool s_is_remote_mode = false;
 
 // =============================================================================
 // PRIVATE HILFSFUNKTIONEN
@@ -77,7 +77,7 @@ static inline bool arrays_equal(const uint8_t *a, const uint8_t *b, size_t n) {
 }
 
 /**
- * @brief Prueft ob irgendein Taster gedrueckt
+ * @brief Prüft ob irgendein Taster gedrückt
  */
 static inline bool any_pressed(const uint8_t *deb) {
     for (size_t i = 0; i < BTN_BYTES; ++i) {
@@ -93,11 +93,11 @@ static inline bool any_pressed(const uint8_t *deb) {
  * @param id LED-ID (0 = alle aus, 1-LED_COUNT = diese LED an)
  */
 static void build_one_hot_led(uint8_t id) {
-    memset(_led_state, 0x00, LED_BYTES);
+    memset(s_led_state, 0x00, LED_BYTES);
     if (id >= 1 && id <= LED_COUNT) {
         const uint8_t byte_idx = led_byte(id);
         const uint8_t bit_pos = led_bit(id);
-        _led_state[byte_idx] |= (1u << bit_pos);
+        s_led_state[byte_idx] |= (1u << bit_pos);
     }
 }
 
@@ -105,12 +105,12 @@ static void build_one_hot_led(uint8_t id) {
  * @brief Setzt alle LEDs an
  */
 static void set_all_leds() {
-    memset(_led_state, 0xFF, LED_BYTES);
+    memset(s_led_state, 0xFF, LED_BYTES);
     // Ungenutzte Bits maskieren
     if (LED_COUNT % 8 != 0) {
         const uint8_t used_bits = LED_COUNT % 8;
         const uint8_t mask = static_cast<uint8_t>((1u << used_bits) - 1);
-        _led_state[LED_BYTES - 1] &= mask;
+        s_led_state[LED_BYTES - 1] &= mask;
     }
 }
 
@@ -121,7 +121,7 @@ static void set_led_on(uint8_t id) {
     if (id >= 1 && id <= LED_COUNT) {
         const uint8_t byte_idx = led_byte(id);
         const uint8_t bit_pos = led_bit(id);
-        _led_state[byte_idx] |= (1u << bit_pos);
+        s_led_state[byte_idx] |= (1u << bit_pos);
     }
 }
 
@@ -132,63 +132,63 @@ static void set_led_off(uint8_t id) {
     if (id >= 1 && id <= LED_COUNT) {
         const uint8_t byte_idx = led_byte(id);
         const uint8_t bit_pos = led_bit(id);
-        _led_state[byte_idx] &= ~(1u << bit_pos);
+        s_led_state[byte_idx] &= ~(1u << bit_pos);
     }
 }
 
 /**
  * @brief LED-Callback (wird vom Serial-Task aufgerufen)
  */
-static void led_control_callback(led_command_e cmd, uint8_t id) {
-    if (_led_cmd_queue == nullptr) {
+static void led_control_callback(LedCommand cmd, uint8_t id) {
+    if (s_led_cmd_queue == nullptr) {
         return;
     }
 
-    led_cmd_event_t event = {cmd, id};
+    LedCommandEvent event = {cmd, id};
     // Non-blocking: Wenn Queue voll, wird Befehl verworfen
-    xQueueSend(_led_cmd_queue, &event, 0);
+    xQueueSend(s_led_cmd_queue, &event, 0);
 }
 
 /**
  * @brief LED-Befehle verarbeiten (aus Queue)
- * @return true wenn LED-Zustand geaendert
+ * @return true wenn LED-Zustand geändert
  */
 static bool process_led_commands() {
-    led_cmd_event_t event;
+    LedCommandEvent event;
     bool led_changed = false;
 
     // Alle wartenden Befehle verarbeiten
-    while (xQueueReceive(_led_cmd_queue, &event, 0) == pdTRUE) {
+    while (xQueueReceive(s_led_cmd_queue, &event, 0) == pdTRUE) {
         switch (event.cmd) {
         case LED_CMD_SET:
             build_one_hot_led(event.id);
-            _active_id = event.id;
-            _remote_mode = true;
+            s_active_id = event.id;
+            s_is_remote_mode = true;
             led_changed = true;
             break;
 
         case LED_CMD_ON:
             set_led_on(event.id);
-            _remote_mode = true;
+            s_is_remote_mode = true;
             led_changed = true;
             break;
 
         case LED_CMD_OFF:
             set_led_off(event.id);
-            _remote_mode = true;
+            s_is_remote_mode = true;
             led_changed = true;
             break;
 
         case LED_CMD_CLEAR:
-            memset(_led_state, 0x00, LED_BYTES);
-            _active_id = 0;
-            _remote_mode = false; // Lokale Kontrolle wieder aktiv
+            memset(s_led_state, 0x00, LED_BYTES);
+            s_active_id = 0;
+            s_is_remote_mode = false; // Lokale Kontrolle wieder aktiv
             led_changed = true;
             break;
 
         case LED_CMD_ALL:
             set_all_leds();
-            _remote_mode = true;
+            s_is_remote_mode = true;
             led_changed = true;
             break;
         }
@@ -208,36 +208,36 @@ static void io_task_function(void *) {
     // -------------------------------------------------------------------------
     // Initialisierung (einmalig)
     // -------------------------------------------------------------------------
-    _spi_bus.begin(PIN_SCK, PIN_BTN_MISO, PIN_LED_MOSI);
+    s_spi_bus.begin(PIN_SCK, PIN_BTN_MISO, PIN_LED_MOSI);
 
-    _buttons.init();
-    _leds.init();
+    s_buttons.init();
+    s_leds.init();
 
-    _debouncer.init();
-    _selection.init();
+    s_debouncer.init();
+    s_selection.init();
 
     // LED-Callback registrieren
     set_led_callback(led_control_callback);
 
     // Alle Taster als "losgelassen" initialisieren
-    memset(_btn_raw, 0xFF, BTN_BYTES);
-    memset(_btn_raw_prev, 0xFF, BTN_BYTES);
-    memset(_btn_debounced, 0xFF, BTN_BYTES);
-    memset(_led_state, 0x00, LED_BYTES);
+    memset(s_btn_raw, 0xFF, BTN_BYTES);
+    memset(s_btn_raw_prev, 0xFF, BTN_BYTES);
+    memset(s_btn_debounced, 0xFF, BTN_BYTES);
+    memset(s_led_state, 0x00, LED_BYTES);
 
-    _active_id = 0;
-    build_one_hot_led(_active_id);
-    _leds.write(_spi_bus, _led_state);
+    s_active_id = 0;
+    build_one_hot_led(s_active_id);
+    s_leds.write(s_spi_bus, s_led_state);
 
-    // Fuer praezises Timing: Startzeit merken
-    TickType_t last_wake = xTaskGetTickCount();
+    // Für präzises Timing: Startzeit merken
+    TickType_t last_wake_ticks = xTaskGetTickCount();
 
     // -------------------------------------------------------------------------
     // Hauptschleife (endlos)
     // -------------------------------------------------------------------------
     for (;;) {
-        // Warten bis naechste Periode (kompensiert Ausfuehrungszeit)
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(IO_PERIOD_MS));
+        // Warten bis nächste Periode (kompensiert Ausführungszeit)
+        vTaskDelayUntil(&last_wake_ticks, pdMS_TO_TICKS(IO_PERIOD_MS));
 
         // ---------------------------------------------------------------------
         // 0. LED-Befehle vom Pi verarbeiten
@@ -247,79 +247,74 @@ static void io_task_function(void *) {
         // ---------------------------------------------------------------------
         // 1. Taster einlesen
         // ---------------------------------------------------------------------
-        _buttons.readRaw(_spi_bus, _btn_raw);
-        const bool raw_changed =
-            !arrays_equal(_btn_raw, _btn_raw_prev, BTN_BYTES);
+        s_buttons.read_raw(s_spi_bus, s_btn_raw);
+        const bool raw_changed = !arrays_equal(s_btn_raw, s_btn_raw_prev, BTN_BYTES);
 
         // ---------------------------------------------------------------------
         // 2. Entprellen
         // ---------------------------------------------------------------------
-        const uint32_t now = millis();
-        const bool deb_changed =
-            _debouncer.update(now, _btn_raw, _btn_debounced);
+        const uint32_t now_ms = millis();
+        const bool deb_changed = s_debouncer.update(now_ms, s_btn_raw, s_btn_debounced);
 
         // ---------------------------------------------------------------------
         // 3. Auswahl aktualisieren
         // ---------------------------------------------------------------------
-        const bool active_changed =
-            _selection.update(_btn_debounced, _active_id);
+        const bool active_changed = s_selection.update(s_btn_debounced, s_active_id);
 
         // ---------------------------------------------------------------------
         // 4. LEDs aktualisieren
         // ---------------------------------------------------------------------
-        // Lokaler Tastendruck beendet Remote-Modus und uebernimmt Kontrolle
-        if (active_changed && _active_id > 0) {
-            _remote_mode = false;
-            build_one_hot_led(_active_id);
+        // Lokaler Tastendruck beendet Remote-Modus und übernimmt Kontrolle
+        if (active_changed && s_active_id > 0) {
+            s_is_remote_mode = false;
+            build_one_hot_led(s_active_id);
         }
         // Ohne Remote-Modus: LEDs folgen lokaler Auswahl
-        else if (active_changed && !_remote_mode) {
-            build_one_hot_led(_active_id);
+        else if (active_changed && !s_is_remote_mode) {
+            build_one_hot_led(s_active_id);
         }
 
         // LED-Hardware aktualisieren
         if (LED_REFRESH_EVERY_CYCLE || led_cmd_processed || active_changed) {
-            _leds.write(_spi_bus, _led_state);
+            s_leds.write(s_spi_bus, s_led_state);
         }
 
         // ---------------------------------------------------------------------
         // 5. Log-Event erstellen und senden
         // ---------------------------------------------------------------------
-        const bool should_log =
-            deb_changed || active_changed || (LOG_ON_RAW_CHANGE && raw_changed);
+        const bool should_log = deb_changed || active_changed || (LOG_ON_RAW_CHANGE && raw_changed);
 
-        const bool not_empty = any_pressed(_btn_debounced) || active_changed;
+        const bool not_empty = any_pressed(s_btn_debounced) || active_changed;
 
-        if (should_log && not_empty && _log_queue != nullptr) {
-            log_event_t event = {};
-            event.ms = now;
-            memcpy(event.raw, _btn_raw, BTN_BYTES);
-            memcpy(event.deb, _btn_debounced, BTN_BYTES);
-            memcpy(event.led, _led_state, LED_BYTES);
-            event.active_id = _active_id;
+        if (should_log && not_empty && s_log_queue != nullptr) {
+            LogEvent event = {};
+            event.timestamp_ms = now_ms;
+            memcpy(event.raw, s_btn_raw, BTN_BYTES);
+            memcpy(event.deb, s_btn_debounced, BTN_BYTES);
+            memcpy(event.led, s_led_state, LED_BYTES);
+            event.active_id = s_active_id;
             event.raw_changed = raw_changed;
             event.deb_changed = deb_changed;
             event.active_changed = active_changed;
 
             // Nicht-blockierend: Bei voller Queue wird Event verworfen
-            xQueueSend(_log_queue, &event, 0);
+            xQueueSend(s_log_queue, &event, 0);
         }
 
-        // Raw-Zustand fuer naechsten Zyklus merken
-        memcpy(_btn_raw_prev, _btn_raw, BTN_BYTES);
+        // Raw-Zustand für nächsten Zyklus merken
+        memcpy(s_btn_raw_prev, s_btn_raw, BTN_BYTES);
     }
 }
 
 // =============================================================================
-// OEFFENTLICHE FUNKTIONEN
+// ÖFFENTLICHE FUNKTIONEN
 // =============================================================================
 
 void start_io_task(QueueHandle_t log_queue) {
-    _log_queue = log_queue;
+    s_log_queue = log_queue;
 
     // LED-Befehls-Queue erstellen
-    _led_cmd_queue = xQueueCreate(8, sizeof(led_cmd_event_t));
+    s_led_cmd_queue = xQueueCreate(8, sizeof(LedCommandEvent));
 
-    xTaskCreatePinnedToCore(io_task_function, "IO", 8192, nullptr, PRIO_IO,
-                            nullptr, CORE_APP);
+    xTaskCreatePinnedToCore(io_task_function, "IO", 8192, nullptr, PRIO_IO, nullptr, CORE_APP);
 }

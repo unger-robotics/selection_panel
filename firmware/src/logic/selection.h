@@ -2,13 +2,13 @@
  * @file selection.h
  * @brief One-Hot Selection Logik
  *
- * Waehlt einen Taster aus wenn mehrere gedrueckt sind.
+ * Wählt einen Taster aus wenn mehrere gedrückt sind.
  *
  * Verhalten:
- * - "Last press wins": Neuer Tastendruck ueberschreibt vorherige Auswahl
- * - Flanken-basiert: Reagiert nur auf Uebergaenge (nicht gedrueckt -> gedrueckt)
+ * - "Last press wins": Neuer Tastendruck überschreibt vorherige Auswahl
+ * - Flanken-basiert: Reagiert nur auf Übergänge (nicht gedrückt -> gedrückt)
  * - LATCH_SELECTION=true: Auswahl bleibt nach Loslassen bestehen
- * - LATCH_SELECTION=false: Auswahl erlischt wenn nichts gedrueckt
+ * - LATCH_SELECTION=false: Auswahl erlischt wenn nichts gedrückt
  */
 #ifndef SELECTION_H
 #define SELECTION_H
@@ -26,30 +26,30 @@
 // =============================================================================
 
 /**
- * @brief One-Hot Auswahllogik fuer Taster
+ * @brief One-Hot Auswahllogik für Taster
  */
 class Selection {
 public:
     /**
      * @brief Konstruktor - initialisiert Member auf sichere Werte
      */
-    Selection() : _deb_prev{} {}
+    Selection() : deb_prev_{} {}
 
     /**
-     * @brief Initialisiert interne Zustaende fuer Betrieb
+     * @brief Initialisiert interne Zustände für Betrieb
      */
     void init();
 
     /**
      * @brief Aktualisiert Auswahl basierend auf Flanken
-     * @param deb_now Aktueller entprellter Zustand [BTN_BYTES]
-     * @param active_id Aktuelle Auswahl (wird modifiziert)
-     * @return true wenn sich active_id geaendert hat
+     * @param[in] deb_now Aktueller entprellter Zustand [BTN_BYTES], active-low
+     * @param[in,out] active_id Aktuelle Auswahl, 0 = keine, sonst 1 bis BTN_COUNT
+     * @return true wenn sich active_id geändert hat
      */
     bool update(const uint8_t* deb_now, uint8_t& active_id);
 
 private:
-    uint8_t _deb_prev[BTN_BYTES];  /**< Debounced-Zustand vom letzten Zyklus */
+    uint8_t deb_prev_[BTN_BYTES];  /**< Debounced-Zustand vom letzten Zyklus */
 };
 
 #endif // SELECTION_H

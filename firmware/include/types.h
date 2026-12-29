@@ -1,8 +1,8 @@
 /**
  * @file types.h
- * @brief Gemeinsame Datentypen fuer das Selection Panel
+ * @brief Gemeinsame Datentypen für das Selection Panel
  *
- * Definiert strukturierte Typen fuer die Kommunikation zwischen Tasks.
+ * Definiert strukturierte Typen für die Kommunikation zwischen Tasks.
  */
 #ifndef TYPES_H
 #define TYPES_H
@@ -19,20 +19,20 @@
 // =============================================================================
 
 /**
- * @brief Snapshot des Systemzustands fuer die Queue zwischen IO und Serial.
+ * @brief Snapshot des Systemzustands für die Queue zwischen IO und Serial.
  *
  * Ein Queue-Element = ein atomarer Snapshot.
  * Keine Race-Conditions zwischen Feldern.
  */
-typedef struct log_event {
-    uint32_t ms;            /**< Zeitstempel (fuer Debugging) */
+struct LogEvent {
+    uint32_t timestamp_ms;  /**< Zeit seit Start in ms, aus millis() */
     uint8_t raw[BTN_BYTES]; /**< Rohzustand der Taster */
     uint8_t deb[BTN_BYTES]; /**< Entprellter Zustand */
     uint8_t led[LED_BYTES]; /**< LED-Ausgabezustand */
-    uint8_t active_id;      /**< Aktive Auswahl (0 = keine, 1-10 = ID) */
-    bool raw_changed;       /**< Flag: Raw hat sich geaendert */
-    bool deb_changed;       /**< Flag: Debounced hat sich geaendert */
-    bool active_changed;    /**< Flag: Auswahl hat sich geaendert */
-} log_event_t;
+    uint8_t active_id;      /**< Aktive Auswahl (0 = keine, sonst 1 bis BTN_COUNT) */
+    bool raw_changed;       /**< Flag: Raw hat sich geändert */
+    bool deb_changed;       /**< Flag: Debounced hat sich geändert */
+    bool active_changed;    /**< Flag: Auswahl hat sich geändert */
+};
 
 #endif // TYPES_H

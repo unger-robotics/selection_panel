@@ -2,12 +2,12 @@
  * @file hc595.h
  * @brief 74HC595 Treiber (Serial-In/Parallel-Out Schieberegister)
  *
- * Steuert LEDs ueber Hardware-SPI.
+ * Steuert LEDs über Hardware-SPI.
  *
  * Besonderheiten:
  * - Daisy-Chain: Letztes Byte zuerst senden (rutscht durch die Kette)
  * - Ghost-Maskierung: Unbenutzte Bits auf 0 setzen
- * - PWM ueber OE: Globale Helligkeitsregelung
+ * - PWM über OE: Globale Helligkeitsregelung
  */
 #ifndef HC595_H
 #define HC595_H
@@ -25,7 +25,7 @@
 // =============================================================================
 
 /**
- * @brief Treiber fuer 74HC595 Schieberegister (LED-Output)
+ * @brief Treiber für 74HC595 Schieberegister (LED-Output)
  */
 class Hc595 {
 public:
@@ -36,14 +36,15 @@ public:
 
     /**
      * @brief Setzt globale LED-Helligkeit
-     * @param percent Helligkeit 0-100%
+     * @param[in] percent Helligkeit in Prozent, 0 = aus, 100 = voll. Der Aufrufer
+     *            hält den Bereich ein, größere Werte werden nicht begrenzt.
      */
-    void setBrightness(uint8_t percent);
+    void set_brightness(uint8_t percent);
 
     /**
-     * @brief Schreibt LED-Zustand ueber SPI und latcht
+     * @brief Schreibt LED-Zustand über SPI und latcht
      * @param bus SPI-Bus Instanz
-     * @param state LED-Zustand [LED_BYTES]
+     * @param[in,out] state LED-Zustand [LED_BYTES], ungenutzte Bits werden gelöscht
      */
     void write(SpiBus& bus, uint8_t* state);
 
@@ -52,14 +53,14 @@ private:
      * @brief Setzt unbenutzte Bits auf 0 (Ghost-LEDs verhindern)
      * @param state LED-Zustand Array
      */
-    void maskUnused(uint8_t* state);
+    void mask_unused(uint8_t* state);
 
     /**
-     * @brief Latch-Impuls: Uebernimmt Schieberegister -> Ausgaenge
+     * @brief Latch-Impuls: Übernimmt Schieberegister -> Ausgänge
      */
     void latch();
 
-    SPISettings _spi{SPI_HZ_LED, MSBFIRST, SPI_MODE_LED};  /**< SPI-Einstellungen */
+    SPISettings spi_settings_{SPI_HZ_LED, MSBFIRST, SPI_MODE_LED};  /**< SPI-Einstellungen */
 };
 
 #endif // HC595_H

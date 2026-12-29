@@ -35,9 +35,9 @@ pio run -e debug              # Debug-Build (CORE_DEBUG_LEVEL=4)
 
 **First-Bit-Problem**: CD4021B gibt PI-1 sofort nach Parallel-Load aus, vor dem ersten Takt. Loesung: `digitalRead()` erfasst es vor dem SPI-Transfer in `cd4021.cpp`.
 
-**Queue-Entkopplung**: io_task blockiert nie; serial_task kann langsam sein. log_event_t-Queue liefert atomare Snapshots.
+**Queue-Entkopplung**: io_task blockiert nie; serial_task kann langsam sein. LogEvent-Queue liefert atomare Snapshots.
 
-**Active-Low Taster**: Pull-up-Widerstaende bedeuten 0 = gedrueckt. Nutze `activeLow_pressed()` aus `bitops.h`.
+**Active-Low Taster**: Pull-up-Widerstaende bedeuten 0 = gedrueckt. Nutze `is_button_pressed()` aus `bitops.h`.
 
 **LED-Refresh**: Wegen geteiltem SPI-Bus wird LED-Zustand jeden Zyklus aufgefrischt (`LED_REFRESH_EVERY_CYCLE = true`), um Glitches durch CD4021-Reads zu verhindern.
 
@@ -121,11 +121,12 @@ OK
 | Element | Stil | Beispiel |
 |---------|------|----------|
 | Dateien | snake_case | `spi_bus.cpp` |
-| Typen (Struct) | snake_case + `_t` | `log_event_t` |
-| Typen (Enum) | snake_case + `_e` | `led_command_e` |
+| Typen (Struct, Enum, Alias) | PascalCase | `LogEvent`, `LedCommand` |
 | Funktionen | snake_case | `start_io_task` |
 | Klassen | PascalCase | `SpiBus` |
-| Private Member | `_` Praefix | `_mtx`, `_spi` |
+| Private Member | `_` Suffix | `mtx_`, `raw_prev_` |
+| Modul-lokale Variablen (`static`) | `s_` Präfix | `s_log_queue` |
+| Größen mit Einheit | Einheit am Ende | `now_ms`, `SPI_HZ_BTN` |
 | Konstanten | UPPER_SNAKE_CASE | `BTN_COUNT` |
 
 ### Praktische Regeln

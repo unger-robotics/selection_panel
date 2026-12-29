@@ -105,7 +105,7 @@ Was passiert, wenn wir einen Taster drücken? Der Datenfluss durchläuft mehrere
 
 \begin{enumerate}
   \item \textbf{Hardware → Driver:} Der CD4021B liest den Tasterzustand per Parallel Load ein
-  \item \textbf{Driver → Logic:} \texttt{readRaw()} liefert ein 2-Byte-Array mit den Rohwerten
+  \item \textbf{Driver → Logic:} \texttt{read\_raw()} liefert ein 2-Byte-Array mit den Rohwerten
   \item \textbf{Logic (Debouncer):} Filtert Prellen heraus, liefert stabile Zustände
   \item \textbf{Logic (Selection):} Ermittelt die aktive ID nach „Last Press Wins"
   \item \textbf{App → Serial:} Ein \texttt{LogEvent} wird in die Queue geschrieben
@@ -237,7 +237,7 @@ Nach dem Parallel-Load liegt PI-1 (das MSB, also BTN 8) sofort am Q8-Ausgang –
 Die Lösung: Wir lesen das erste Bit vor dem SPI-Transfer per \texttt{digitalRead()} und setzen es anschließend ein:
 
 \begin{lstlisting}[style=arduino,caption={First-Bit-Rescue im CD4021B-Treiber}]
-void Cd4021::readRaw(SpiBus& bus, uint8_t* out) {
+void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
     delayMicroseconds(2);
