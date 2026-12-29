@@ -8,6 +8,7 @@ pio run -t upload          # Flashen
 pio device monitor         # Serial-Monitor
 ./tools/format.sh          # Code formatieren
 ./tools/lint.sh            # Statische Analyse
+./tools/naming.sh          # Bezeichner prüfen (clang-tidy)
 ```
 
 ## Dogma
@@ -73,7 +74,8 @@ pio device monitor         # Serial-Monitor
 1. `./tools/format.sh` - Code formatieren
 2. `pio run` - Kompiliert ohne Fehler
 3. `./tools/lint.sh` - Keine HIGH/MEDIUM Warnungen
-4. Testen auf Hardware (falls moeglich)
+4. `./tools/naming.sh` - Bezeichner nach `docs/konventionen`
+5. Testen auf Hardware (falls moeglich)
 
 ## Pull Requests
 

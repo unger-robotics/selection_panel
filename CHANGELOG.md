@@ -47,6 +47,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 - README: Hinweis, dass Firmware und Server zusammengehören und nicht zum gleichnamigen 10-Kanal-Panel in `embedded_projekt` (binäres Protokoll) passen; Skalierung auf 100 Taster als Liste der vier Stellen Firmware, Server, Dashboard (`CONFIG.numMedia`) und Medien
 - **Server**: Serial-Port kommt aus der Umgebungsvariable `SERIAL_PORT` statt aus dem Code. Ohne Angabe sucht der Server bei jedem Verbindungsversuch nach `/dev/serial/by-id/usb-Espressif*` (Fallback `/dev/ttyACM0`) und warnt bei mehreren Treffern. `/status` zeigt den genutzten Port. Fehlt das Gerät, steht „Serial-Port nicht gefunden“ im Log statt eines stty-Fehlers.
+- **Konventionen**: Bezeichner und Schnittstellenkommentare in `firmware/`, Docstrings in `server/` und `scripts/` folgen `docs/konventionen/`. Das Verhalten ist unverändert, der Maschinencode bitgleich. Neu sind `firmware/tools/naming.sh`, `firmware/.clang-tidy` und `pyproject.toml` für die Prüfung.
 - **Projektstruktur**: `doc/` heißt jetzt `docs/`. Verweise, `.gitignore`, HTML-Konverter und LaTeX-Anleitung sind angepasst. Ältere Einträge nennen noch den alten Pfad.
 - **Dokumentation**: README und CLAUDE.md überarbeitet und mit Firmware und Server abgeglichen. systemd-Vorlage in PI-INTEGRATION mit `Environment=SERIAL_PORT=…`.
 

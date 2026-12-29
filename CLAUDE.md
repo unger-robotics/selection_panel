@@ -79,6 +79,7 @@ pio run -t clean              # Clean Build
 # Code-Qualität
 ./tools/format.sh             # Code formatieren (clang-format)
 ./tools/lint.sh               # Statische Analyse (cppcheck)
+./tools/naming.sh             # Bezeichner prüfen (clang-tidy, ohne Gerät)
 ```
 
 - **Plattformversion**: `platformio.ini` ist auf `espressif32@6.13.0` festgelegt, weil `hc595.cpp` die LEDC-API von Arduino-ESP32 2.x nutzt (`ledcSetup`, `ledcAttachPin`). Mit neueren Plattformen bricht der Build dort ab (geprüft mit 9.0.0). Dieselbe API nutzen die F04-Firmware und die Hardware-Testphasen 2, 4, 5 und 6, dort gilt dieselbe Festlegung. Beim Wechsel der Version alle sechs Projekte bauen.
@@ -305,7 +306,7 @@ Andere Befehle beantwortet die Firmware mit `ERROR UNKNOWN_CMD`.
 | Größen mit Einheit | Einheit am Ende | `now_ms`, `SPI_HZ_BTN` |
 | Konstanten | UPPER_SNAKE_CASE | `BTN_COUNT` |
 
-Für neuen Code gelten zusätzlich die Leitfäden in `docs/konventionen/` (Einheiten im Namen wie `sample_age_ms`, Schnittstellenkommentare mit Einheit und Grenzen). Bei Widersprüchen hat die Tabelle oben Vorrang, vorhandene Namen bleiben. Commit-Präfixe und Scopes: `docs/md/GIT.md`.
+`firmware/`, `server/` und `scripts/` folgen den Leitfäden in `docs/konventionen/`: Schnittstellenkommentare nennen Einheit, Bereich und Fehlerreaktion, Python-Docstrings beginnen mit einer Aufforderung (Google-Stil). Python prüft `ruff check .` (Regeln in `pyproject.toml`). Konstanten bleiben UPPER_SNAKE_CASE. `hardwaretest/` und die Platinen-Software behalten ihre alten Namen (`readRaw`, `log_event_t`), beim Übertragen von Code darauf achten. Commit-Präfixe und Scopes: `docs/md/GIT.md`.
 
 **Regeln:**
 - Hardware-Zugriff nur über HAL/Drivers-Schichten
