@@ -39,10 +39,10 @@ selection_panel/
 ├── dashboard/          # Web Frontend
 │   ├── index.html
 │   └── static/         # app.js, styles.css, favicon.ico
-├── doc/
+├── docs/
 │   ├── md/             # Markdown-Doku (Hauptquelle)
-│   ├── latex/          # LaTeX-Quellen der PDFs → siehe doc/latex/CLAUDE.md
-│   └── html/           # Pandoc-HTML aus doc/md (_site/ generiert, nicht im Repo)
+│   ├── latex/          # LaTeX-Quellen der PDFs → siehe docs/latex/CLAUDE.md
+│   └── html/           # Pandoc-HTML aus docs/md (_site/ generiert, nicht im Repo)
 ├── scripts/            # Hilfsskripte
 ├── hardwaretest/       # Hardware-Testphasen 1-7 → siehe hardwaretest/CLAUDE.md
 ├── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -103,13 +103,13 @@ Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial über `stty` + `os
 ./scripts/rename_images.sh            # Bilder umbenennen (001.jpg, ...)
 ./scripts/rename_sounds.sh            # Audio umbenennen (001.mp3, ...)
 ./scripts/convert_mov_to_mp4.sh       # MOV → MP4 konvertieren
-python3 scripts/md_to_html_converter.py  # doc/md → doc/html/_site (benötigt pandoc, nicht committen)
+python3 scripts/md_to_html_converter.py  # docs/md → docs/html/_site (benötigt pandoc, nicht committen)
 ```
 
 ### Dokumentation (LaTeX)
 
 ```bash
-cd doc/latex
+cd docs/latex
 make            # Alle PDFs bauen (XeLaTeX + latexmk), Ausgabe in build/
 make clean      # Temp-Dateien löschen
 ```
@@ -165,7 +165,7 @@ sudo systemctl status selection-panel   # Status
 journalctl -u selection-panel -f        # Live-Logs
 ```
 
-Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit andere Programme auf dem Pi nicht gleichzeitig auf den ESP32-Port zugreifen. Den Port setzt `Environment=SERIAL_PORT=...` in der Unit. Vorlage: `doc/md/PI-INTEGRATION.md`.
+Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit andere Programme auf dem Pi nicht gleichzeitig auf den ESP32-Port zugreifen. Den Port setzt `Environment=SERIAL_PORT=...` in der Unit. Vorlage: `docs/md/PI-INTEGRATION.md`.
 
 ## Architektur
 

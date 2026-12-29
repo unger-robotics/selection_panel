@@ -11,7 +11,7 @@ venv/
 .DS_Store
 
 # Generiert
-doc/html/_site/
+docs/html/_site/
 server/media-test/
 server/media.vorher-*/
 server/.testmedien.*/
@@ -24,6 +24,6 @@ CLAUDE.local.md
 .claude/settings.local.json
 .env
 
-# LaTeX-Build (PDFs lokal mit make in doc/latex bauen)
-doc/latex/build/
-doc/latex/main/out/
+# LaTeX-Build (PDFs lokal mit make in docs/latex bauen)
+docs/latex/build/
+docs/latex/main/out/

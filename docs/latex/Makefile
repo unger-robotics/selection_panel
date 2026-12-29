@@ -22,7 +22,7 @@ SHELL := /bin/bash
 LATEX_DIR := $(CURDIR)
 BUILD_DIR := $(LATEX_DIR)/build
 
-# Projekt-Root ist zwei Ebenen ueber doc/latex/
+# Projekt-Root ist zwei Ebenen ueber docs/latex/
 ROOT    := $(abspath $(LATEX_DIR)/../..)
 PDF_DST := $(ROOT)/assets/pdf
 

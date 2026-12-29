@@ -4,7 +4,7 @@
 
 Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
 
-![Prototyp mit 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B](doc/latex/images/prototyp-v2-front.png)
+![Prototyp mit 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B](docs/latex/images/prototyp-v2-front.png)
 
 ## Überblick
 
@@ -46,7 +46,7 @@ selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
-├── doc/            # Dokumentation (md/, latex/, html/)
+├── docs/           # Dokumentation (md/, latex/, html/)
 ├── scripts/        # Hilfsskripte (Testmedien, Bild-/Audio-Konvertierung)
 ├── hardwaretest/   # Hardware-Testphasen 1–7
 └── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -142,7 +142,7 @@ python server.py
 
 Dashboard im Browser öffnen: `http://<pi-hostname>:8080/` (z. B. `http://raspberrypi.local:8080/`)
 
-Für den Dauerbetrieb als systemd-Service (mit `Environment=SERIAL_PORT=…`) siehe [doc/md/PI-INTEGRATION.md](doc/md/PI-INTEGRATION.md).
+Für den Dauerbetrieb als systemd-Service (mit `Environment=SERIAL_PORT=…`) siehe [docs/md/PI-INTEGRATION.md](docs/md/PI-INTEGRATION.md).
 
 ### Minimales Python-Beispiel
 
@@ -214,7 +214,7 @@ with serial.Serial(PORT, 115200, timeout=5) as ser:
 | `/test/play/<id>`   | Tastendruck simulieren (1-basiert)    |
 | `/test/stop`        | Wiedergabe stoppen                    |
 
-Vollständige Spezifikation: [doc/md/PROTOCOL.md](doc/md/PROTOCOL.md)
+Vollständige Spezifikation: [docs/md/PROTOCOL.md](docs/md/PROTOCOL.md)
 
 ## Konfiguration
 
@@ -256,16 +256,16 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 mit der W
 
 | Dokument                                                                | Beschreibung                    |
 |-------------------------------------------------------------------------|---------------------------------|
-| [QUICKSTART.md](doc/md/QUICKSTART.md)                                   | Schnelleinstieg                 |
-| [VORAUSSETZUNGEN.md](doc/md/VORAUSSETZUNGEN.md)                         | Benötigte Hard- und Software    |
-| [SELECTION-PANEL-ARCHITEKTUR.md](doc/md/SELECTION-PANEL-ARCHITEKTUR.md) | Systemarchitektur               |
-| [SPEC.md](doc/md/SPEC.md)                                               | Spezifikation                   |
-| [PROTOCOL.md](doc/md/PROTOCOL.md)                                       | Serial- und WebSocket-Protokoll |
-| [PI-INTEGRATION.md](doc/md/PI-INTEGRATION.md)                           | Raspberry-Pi-Setup, systemd     |
-| [RUNBOOK.md](doc/md/RUNBOOK.md)                                         | Betrieb und Fehlersuche         |
-| [COMMANDS.md](doc/md/COMMANDS.md)                                       | Befehlsreferenz                 |
-| [ROADMAP.md](doc/md/ROADMAP.md)                                         | Entwicklungsphasen              |
-| [GLOSSAR.md](doc/md/GLOSSAR.md)                                         | Begriffe                        |
+| [QUICKSTART.md](docs/md/QUICKSTART.md)                                   | Schnelleinstieg                 |
+| [VORAUSSETZUNGEN.md](docs/md/VORAUSSETZUNGEN.md)                         | Benötigte Hard- und Software    |
+| [SELECTION-PANEL-ARCHITEKTUR.md](docs/md/SELECTION-PANEL-ARCHITEKTUR.md) | Systemarchitektur               |
+| [SPEC.md](docs/md/SPEC.md)                                               | Spezifikation                   |
+| [PROTOCOL.md](docs/md/PROTOCOL.md)                                       | Serial- und WebSocket-Protokoll |
+| [PI-INTEGRATION.md](docs/md/PI-INTEGRATION.md)                           | Raspberry-Pi-Setup, systemd     |
+| [RUNBOOK.md](docs/md/RUNBOOK.md)                                         | Betrieb und Fehlersuche         |
+| [COMMANDS.md](docs/md/COMMANDS.md)                                       | Befehlsreferenz                 |
+| [ROADMAP.md](docs/md/ROADMAP.md)                                         | Entwicklungsphasen              |
+| [GLOSSAR.md](docs/md/GLOSSAR.md)                                         | Begriffe                        |
 | [firmware/docs/HARDWARE.md](firmware/docs/HARDWARE.md)                  | Schaltung, Pin-Belegung         |
 | [firmware/docs/DEVELOPER.md](firmware/docs/DEVELOPER.md)                | Firmware-API, Timing            |
 | [firmware/docs/ALGORITHM.md](firmware/docs/ALGORITHM.md)                | Entprellung, Bit-Mapping        |
@@ -281,7 +281,7 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 mit der W
 
 Die KiCad-Projekte sind mit KiCad 10 erstellt. Einstieg und Prüfstatus stehen jeweils in der README des Ordners.
 
-Die LaTeX-Quellen der PDF-Dokumentation liegen in [`doc/latex/`](doc/latex/) (Build mit `make`, XeLaTeX + latexmk).
+Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (Build mit `make`, XeLaTeX + latexmk).
 
 ## Entwicklungsphasen
 

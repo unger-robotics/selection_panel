@@ -1,12 +1,12 @@
 # Markdown → HTML (Pandoc) für Projekt-Doku
 
-Dieses Repository enthält eine kleine Build-Pipeline, die Markdown-Dateien aus `doc/md/` nach HTML in `doc/html/_site/` konvertiert – inkl. **Mermaid** (Diagramme) und **MathJax** (TeX-Formeln). Zusätzlich wird eine **Startseite** `doc/html/start.html` mit Link-Übersicht generiert.
+Dieses Repository enthält eine kleine Build-Pipeline, die Markdown-Dateien aus `docs/md/` nach HTML in `docs/html/_site/` konvertiert – inkl. **Mermaid** (Diagramme) und **MathJax** (TeX-Formeln). Zusätzlich wird eine **Startseite** `docs/html/start.html` mit Link-Übersicht generiert.
 
 ## Struktur
 
 ```text
 projekt/
-├── doc/
+├── docs/
 │   ├── md/                 # Markdown-Quellen (*.md)
 │   └── html/
 │       ├── styles.css      # CSS-Quelle (SSOT; wird durch das Script erweitert)
@@ -36,36 +36,36 @@ Im Projektroot:
 
 Ergebnis:
 
-* `doc/html/start.html`
-* `doc/html/_site/*.html`
+* `docs/html/start.html`
+* `docs/html/_site/*.html`
 
 ### 2) Lokal ansehen (macOS)
 
 Direkt öffnen:
 
 ```bash
-open doc/html/start.html
+open docs/html/start.html
 ```
 
 Robuster über lokalen Webserver (empfohlen):
 
 ```bash
-cd doc/html
+cd docs/html
 python3 -m http.server 8000
 # Browser: http://localhost:8000/start.html
 ```
 
 ## CSS: Was wird verwendet?
 
-* **SSOT (Quelle):** `doc/html/styles.css`
+* **SSOT (Quelle):** `docs/html/styles.css`
   Das Script ergänzt diese Datei idempotent um einen Block:
   `/* === MD-TO-HTML-CONVERTER EXTENSIONS === */ ...`
 
-* **Für generierte Seiten:** `doc/html/_site/styles.css`
+* **Für generierte Seiten:** `docs/html/_site/styles.css`
   Das Script kopiert die SSOT-CSS nach `_site/`, damit die generierten Seiten
   `styles.css` im selben Ordner referenzieren können.
 
-Wichtig: Wenn du `doc/html/styles.css` manuell änderst, lass das Script einmal laufen,
+Wichtig: Wenn du `docs/html/styles.css` manuell änderst, lass das Script einmal laufen,
 damit `_site/styles.css` wieder synchron ist.
 
 ## Mermaid & MathJax
@@ -84,7 +84,7 @@ Typische Beispiele:
 Nur bestimmte Dateien konvertieren:
 
 ```bash
-./scripts/md_to_html_converter.py doc/md/projekt.md doc/md/Serial-Protokoll.md
+./scripts/md_to_html_converter.py docs/md/projekt.md docs/md/Serial-Protokoll.md
 ```
 
 Rekursiv in Unterordnern suchen:
@@ -96,7 +96,7 @@ Rekursiv in Unterordnern suchen:
 Eigene Quellordner angeben (Komma-separiert, mehrfach möglich):
 
 ```bash
-./scripts/md_to_html_converter.py --dirs doc/md,README_SNIPPETS --recursive
+./scripts/md_to_html_converter.py --dirs docs/md,README_SNIPPETS --recursive
 ```
 
 Keine Startseite erzeugen:
@@ -109,7 +109,7 @@ Keine Startseite erzeugen:
 
 ### 404 für `/favicon.ico`
 
-Unkritisch. Browser fragt automatisch nach. Optional kannst du ein `favicon.ico` in `doc/html/` ablegen.
+Unkritisch. Browser fragt automatisch nach. Optional kannst du ein `favicon.ico` in `docs/html/` ablegen.
 
 ### Pandoc fehlt
 
@@ -121,7 +121,7 @@ pandoc --version
 
 ### CSS wirkt “nicht aktuell”
 
-Script erneut laufen lassen, damit `doc/html/_site/styles.css` aktualisiert wird.
+Script erneut laufen lassen, damit `docs/html/_site/styles.css` aktualisiert wird.
 
 ## Lizenz
 
