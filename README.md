@@ -12,8 +12,8 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 
 | Panel in Aktion (Video, 24 s, ohne Ton) | Dashboard während der Wiedergabe |
 |:--:|:--:|
-| [![Taster 10 gewählt: LED 10 leuchtet, der Bildschirm zeigt Bild 010](docs/images/panel-demo.jpg)](docs/images/panel-demo.mp4) | ![Dashboard mit Bild 007 und Fortschrittsbalken](docs/images/dashboard-007.jpg) |
-| [Video öffnen](docs/images/panel-demo.mp4) | Bild und Ton zu Taster 7 |
+| [![Taster 10 gewählt: LED 10 leuchtet, der Bildschirm zeigt Bild 010](docs/images/panel-demo.jpg)](docs/images/panel-demo.mp4?raw=true) | ![Dashboard mit Bild 007 und Fortschrittsbalken](docs/images/dashboard-007.jpg) |
+| [Video herunterladen (MP4, 2,8 MB)](docs/images/panel-demo.mp4?raw=true) | Bild und Ton zu Taster 7 |
 
 ```
 ┌───────────────────┐     USB-CDC      ┌───────────────────┐
