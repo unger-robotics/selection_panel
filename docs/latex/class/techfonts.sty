@@ -1,0 +1,25 @@
+% =============================================================================
+% techfonts.sty – Schriften für techdoc.cls und die Covers
+% Dateien aus fonts/, übernommen aus github.com/unger-robotics/schreiben_md_pdf.
+% Laden per Dateipfad (relativ zu docs/latex): XeTeX findet unter macOS die
+% Schriften aus TeX Live nicht über ihren Namen.
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{techfonts}[2026/12/29 Schriften aus fonts/]
+\RequirePackage{fontspec}
+
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{texgyrepagella}[Path=fonts/, Extension=.otf,
+  UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+% DejaVu Sans läuft breit, 0.88 gleicht die Laufweite an TeX Gyre Heros an
+\setsansfont{DejaVuSans}[Path=fonts/, Extension=.ttf, Scale=0.88,
+  UprightFont=*, BoldFont=*-Bold,
+  ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]
+
+% Code ohne Ligaturen: "--" bleibt "--", und -calt verhindert "->" als Pfeil
+\defaultfontfeatures{}
+\setmonofont{JetBrainsMono}[Path=fonts/, Extension=.ttf, Scale=0.85,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic,
+  RawFeature=-calt]
+\endinput

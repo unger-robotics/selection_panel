@@ -31,27 +31,9 @@
 \displaywidowpenalty=10000
 
 % =============================================================================
-% FONTS (mit Fallback)
+% FONTS (Dateien aus fonts/, siehe techfonts.sty)
 % =============================================================================
-\RequirePackage{fontspec}
-\defaultfontfeatures{Ligatures=TeX}
-
-% TeX Gyre bevorzugt, Fallback auf Latin Modern
-\IfFontExistsTF{TeX Gyre Pagella}{
-  \setmainfont{TeX Gyre Pagella}
-}{
-  \setmainfont{Latin Modern Roman}
-}
-\IfFontExistsTF{TeX Gyre Heros}{
-  \setsansfont{TeX Gyre Heros}
-}{
-  \setsansfont{Latin Modern Sans}
-}
-\IfFontExistsTF{TeX Gyre Cursor}{
-  \setmonofont[Scale=0.85]{TeX Gyre Cursor}
-}{
-  \setmonofont[Scale=0.85]{Latin Modern Mono}
-}
+\RequirePackage{techfonts}
 
 \RequirePackage{newunicodechar}
 \newunicodechar{→}{$\rightarrow$}

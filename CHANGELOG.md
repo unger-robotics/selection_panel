@@ -63,6 +63,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Behoben
 
+- **LaTeX-PDFs**: `make` in `docs/latex/` läuft auch auf dem Mac durch. Bisher brachen sechs von sieben Dokumenten ab, weil XeTeX dort TeX Gyre Heros und Cursor nicht über den Namen findet. Die Schriften liegen jetzt in `docs/latex/fonts/` (aus `schreiben_md_pdf`) und werden per Datei geladen. Überschriften stehen dadurch in DejaVu Sans, Code in JetBrains Mono.
 - **Firmware-Build**: Plattform für `firmware/`, die F04-Firmware und die Hardware-Testphasen 2, 4, 5 und 6 auf `espressif32@6.13.0` festgelegt. Ohne feste Version nahm PlatformIO eine neuere Plattform mit Arduino-ESP32 ab 3.x, in der `ledcSetup` und `ledcAttachPin` fehlen.
 - **README**: Der Server verwirft Taster-IDs über `NUM_MEDIA` ohne Warnung im Log, die beschriebene Meldung erscheint nicht.
 - **Testmedien-Generator**: `scripts/generate_test_media.sh` löschte ohne Zielangabe alle `*.jpg` und `*.mp3` in `server/media/` vor der ersten Konvertierung; schlug diese fehl, waren die eingecheckten Medien verloren. Jetzt entstehen alle Dateien in einem Zwischenordner und werden geprüft (Bild lesbar, Audio mit Laufzeit), bevor sie übernommen werden. Standardziel ist `server/media-test/`; ein nicht leeres Ziel wird nur mit `--ersetzen` angefasst, und die bisherigen Medien wandern dann nach `<Ziel>.vorher-<Zeitstempel>/`. Schrift für ImageMagick 7 wird ausdrücklich gesetzt (`TESTMEDIEN_FONT`, sonst Systemschrift); ohne sie scheiterte die Bilderzeugung mit Homebrew-ImageMagick.

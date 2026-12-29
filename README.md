@@ -284,7 +284,7 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 ohne Warn
 
 Die KiCad-Projekte sind mit KiCad 10 erstellt. Einstieg und Prüfstatus stehen jeweils in der README des Ordners.
 
-Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (Build mit `make`, XeLaTeX + latexmk).
+Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (Build mit `make`, XeLaTeX + latexmk, Schriften liegen bei).
 
 ## Entwicklungsphasen
 
@@ -297,6 +297,8 @@ Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (
 ## Lizenz
 
 [MIT License](LICENSE) – © 2026 Unger Robotics
+
+Die Schriften in `docs/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben.
 
 ## Autor
 

@@ -48,7 +48,7 @@ PDFS      := $(addprefix $(BUILD_DIR)/,$(TEX_NAMES:.tex=.pdf))
 # --- Dependencies ------------------------------------------------------------
 # Gemeinsame Dateien: Änderung triggert Rebuild aller PDFs
 CONTENT_TEX := $(wildcard content/*.tex)
-CLASS_FILES := $(wildcard class/*.cls class/*.sty)
+CLASS_FILES := $(wildcard class/*.cls class/*.sty fonts/*.otf fonts/*.ttf)
 IMAGE_FILES := $(wildcard images/*.pdf images/*.png images/*.jpg covers/*.pdf)
 COMMON_DEPS := $(CONTENT_TEX) $(CLASS_FILES) $(IMAGE_FILES)
 
