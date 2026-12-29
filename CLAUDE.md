@@ -40,7 +40,7 @@ selection_panel/
 │   ├── index.html
 │   └── static/         # app.js, styles.css, favicon.ico
 ├── docs/
-│   ├── handbuch/       # Anwender- und Entwicklerdoku (Markdown → PDF)
+│   ├── handbuch/       # Kurzübersicht (1 Seite), Anwender- und Entwicklerdoku (Markdown → PDF)
 │   ├── md/             # Markdown-Doku zum Nachschlagen (Hauptquelle)
 │   ├── latex/          # LaTeX-Quellen der PDFs → siehe docs/latex/CLAUDE.md
 │   ├── konventionen/   # Leitfäden für Namen, Kommentare, Tests und Git
@@ -142,7 +142,7 @@ python3 scripts/md_to_html_converter.py  # docs/md → docs/html/_site (benötig
 
 ```bash
 cd docs/handbuch
-make            # anwenderdoku.pdf, entwicklerdoku.pdf (pandoc, XeLaTeX, rsvg-convert)
+make            # kurzuebersicht.pdf, anwenderdoku.pdf, entwicklerdoku.pdf (pandoc, XeLaTeX, rsvg-convert)
 
 cd docs/latex
 make            # Alle PDFs bauen (XeLaTeX + latexmk), Ausgabe in build/

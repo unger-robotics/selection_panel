@@ -2,6 +2,7 @@
 
 | Datei | Für wen |
 |-------|---------|
+| [kurzuebersicht.md](kurzuebersicht.md) | Was macht das Projekt, wie starte ich es: eine DIN-A4-Seite mit Grafiken |
 | [anwenderdoku.md](anwenderdoku.md) | Panel anschließen, bedienen, Bilder und Töne austauschen, Störungen beheben |
 | [entwicklerdoku.md](entwicklerdoku.md) | Firmware, Protokoll, Server und Dashboard ändern, testen und ausliefern |
 
@@ -9,7 +10,7 @@
 
 ```bash
 cd docs/handbuch
-make            # anwenderdoku.pdf und entwicklerdoku.pdf
+make            # alle drei PDFs
 make clean      # erzeugte PDFs löschen
 ```
 
