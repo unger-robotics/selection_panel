@@ -4,7 +4,7 @@ Ausgabe 2 · 27. Dezember 2026 · [Lernplan und Testtabelle CAN-01](Fahrzeugtech
 
 **Leitfrage – Ist die eigene Änderung getestet und landet genau diese Änderung im richtigen Repository?**
 
-Abschnitt 2 prüft die CAN-01-Regeln mit einem unabhängigen Python-Beispiel. In Abschnitt 3 testest du den Kurscode mit dem [Makefile im Hauptordner](../../Makefile). Abschnitt 4 zeigt, wie du die geprüfte Änderung im passenden lokalen Repository sicherst.
+Abschnitt 2 prüft die CAN-01-Regeln mit einem unabhängigen Python-Beispiel. In Abschnitt 3 testest du den Kurscode mit dem Makefile im Hauptordner (`Makefile` im Kursverzeichnis). Abschnitt 4 zeigt, wie du die geprüfte Änderung im passenden lokalen Repository sicherst.
 
 ## 1. Arbeitsverzeichnis prüfen
 
@@ -80,7 +80,7 @@ PY
 
 **Erwartung** – Zehn Zeilen mit `OK` und Exitcode 0. Die letzten beiden Zahlen jeder Zeile sind Soll- und Istwert in Prozent. Z01 und Z02 prüfen je eine Grenze isoliert. Z03 simuliert widersprüchliche Eingaben. Auch bei scheinbar plausiblen Restdaten verhindert der fehlende Empfang die Freigabe.
 
-Alle zehn Fälle findest du in den [Python-Tests](../../Python-Pro/grundlagen/ergaenzung/test_can01.py) und in der [Testtabelle für C und C++](../../tests/faelle.h). Achte bei Z03 darauf, wie die Tests den fehlenden Empfang darstellen. Python übergibt `None` für Abstand und Alter. In C verbindet der Aufrufer Empfang und Gültigkeit zu einem Wahrheitswert. In C++ bleibt der Aufruf von `on_message` aus.
+Alle zehn Fälle findest du in den Python-Tests (`Python-Pro/grundlagen/ergaenzung/test_can01.py` im Kursverzeichnis) und in der Testtabelle für C und C++ (`tests/faelle.h` im Kursverzeichnis). Achte bei Z03 darauf, wie die Tests den fehlenden Empfang darstellen. Python übergibt `None` für Abstand und Alter. In C verbindet der Aufrufer Empfang und Gültigkeit zu einem Wahrheitswert. In C++ bleibt der Aufruf von `on_message` aus.
 
 ## 3. Kursprojekt mit Make prüfen
 
@@ -98,7 +98,7 @@ make all
 
 ### Eigene C- und C++-Lösung
 
-Öffne die Aufgabe für [C](../../C-Programmierung/grundlagen/05_Functions/Uebungen/Can01MotorRelease/Exercise.md) oder [C++](../../C++Programmierung/grundlagen/09_Objects/Uebungen/MotorRelease/Exercise.md). Führe für deine Lösung den Befehl der jeweiligen Sprache aus.
+Öffne die Aufgabe für C (`C-Programmierung/grundlagen/05_Functions/Uebungen/Can01MotorRelease/Exercise.md` im Kursverzeichnis) oder C++ (`C++Programmierung/grundlagen/09_Objects/Uebungen/MotorRelease/Exercise.md` im Kursverzeichnis). Führe für deine Lösung den Befehl der jeweiligen Sprache aus.
 
 ```bash
 make test-c VARIANTE=Exercise
@@ -122,7 +122,7 @@ Die Ausgabe getrennt für C17, C23, C++17 und C++20 prüfen. Für jeden vorgeseh
 | `make status` | Git-Stand der acht Kurse und des Kurs-Trackers anzeigen. Den Hauptordner mit `git status --short` prüfen. |
 | `make clean` | `build/lokal` löschen. Vorher benötigte Berichte sichern und Zielpfad prüfen. |
 
-Eigene pytest-Dateien heißen `test_*.py` und liegen im jeweiligen Testverzeichnis, bei Python-Pro zum Beispiel unter `grundlagen/ergaenzung/`. Die zentralen GoogleTest-Dateien sind [test_c.cc](../../tests/test_c.cc) und [test_cpp.cc](../../tests/test_cpp.cc). Bei einem neuen Fall prüfen, ob der Testlauf ihn tatsächlich auflistet.
+Eigene pytest-Dateien heißen `test_*.py` und liegen im jeweiligen Testverzeichnis, bei Python-Pro zum Beispiel unter `grundlagen/ergaenzung/`. Die zentralen GoogleTest-Dateien sind test_c.cc (`tests/test_c.cc` im Kursverzeichnis) und test_cpp.cc (`tests/test_cpp.cc` im Kursverzeichnis). Bei einem neuen Fall prüfen, ob der Testlauf ihn tatsächlich auflistet.
 
 ## 4. Nur die geprüfte Änderung sichern
 

@@ -1,7 +1,7 @@
 % =============================================================================
 % PROTOCOL.tex – Serial + WebSocket API Referenz
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Protokoll-Referenz}
@@ -55,7 +55,7 @@ READY
 FW selection-panel v2.5.1
 \end{lstlisting}
 
-Der Server wartet auf \texttt{READY}, bevor er Befehle sendet. Empfohlener Timeout: \SI{5}{\second}.
+\texttt{READY} kommt genau einmal nach jedem Neustart des ESP32. Wer den ESP32 selbst neu startet, wartet mit Befehlen bis zu dieser Zeile (Timeout \SI{5}{\second}). Läuft der ESP32 schon, die Verbindung mit \texttt{PING} prüfen. \filep{server.py} wartet nicht auf \texttt{READY}.
 
 \subsubsection{WebSocket (Server ↔ Browser)}
 
@@ -80,13 +80,17 @@ IDs sind 1-basiert und 3-stellig formatiert (001–100). Physikalisch: USB-CDC @
     \texttt{READY} & \texttt{READY} & ESP32 betriebsbereit \\
     \texttt{FW} & \texttt{FW selection-panel v2.5.1} & Firmware-Version \\
     \texttt{PRESS} & \texttt{PRESS 001} & Taster gedrückt (nach Entprellung) \\
-    \texttt{RELEASE} & \texttt{RELEASE 001} & Taster losgelassen \\
+    \texttt{RELEASE} & \texttt{RELEASE 001} & Auswahl beendet, nur mit \texttt{LATCH\_SELECTION = false} \\
     \texttt{PONG} & \texttt{PONG} & Antwort auf \texttt{PING} \\
-    \texttt{OK} & \texttt{OK} & Befehl erfolgreich ausgeführt \\
-    \texttt{ERROR} & \texttt{ERROR invalid id} & Fehlermeldung \\
+    \texttt{OK} & \texttt{OK} & Befehl angenommen \\
+    \texttt{ERROR} & \texttt{ERROR INVALID\_ID} & Fehlermeldung \\
     \bottomrule
   \end{tabularx}
 \end{table}
+
+\begin{infobox}[Auswahl statt Tastendruck]
+  Gemeldet wird eine Änderung der Auswahl. Mit \texttt{LATCH\_SELECTION = true} (Auslieferungszustand) bleibt die Auswahl nach dem Loslassen bestehen, die Firmware sendet dann nichts. Derselbe Taster meldet sich erst nach \texttt{LEDCLR} oder nach einem anderen Taster wieder.
+\end{infobox}
 
 \subsubsection{Befehle Pi → ESP32}
 
@@ -121,13 +125,12 @@ IDs sind 1-basiert und 3-stellig formatiert (001–100). Physikalisch: USB-CDC @
   \centering
   \caption{Fehlermeldungen und ihre Ursachen}
   \label{tab:protocol-fehler}
-  \begin{tabularx}{\textwidth}{@{}l l X@{}}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
     \toprule
     \textbf{Fehlermeldung} & \textbf{Ursache} & \textbf{Lösung} \\
     \midrule
-    \texttt{ERROR unknown command} & Unbekannter Befehl & Befehlsname prüfen \\
-    \texttt{ERROR invalid id} & ID außerhalb 1–100 & ID-Bereich prüfen \\
-    \texttt{ERROR missing id} & ID fehlt & \texttt{LEDSET <id>} mit ID \\
+    \texttt{ERROR UNKNOWN\_CMD} & Unbekannter Befehl oder \texttt{LEDSET} ganz ohne ID & Befehl prüfen \\
+    \texttt{ERROR INVALID\_ID} & ID außerhalb 1 bis \texttt{LED\_COUNT} oder keine Zahl & ID-Bereich prüfen \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -143,7 +146,7 @@ IDs sind 1-basiert und 3-stellig formatiert (001–100). Physikalisch: USB-CDC @
     \textbf{Parameter} & \textbf{Wert} & \textbf{Beschreibung} \\
     \midrule
     Baudrate & \SI{115200}{\baud} & 8N1 \\
-    Event-Latenz & < \SI{35}{\milli\second} & Abtastung + Entprellung \\
+    Event-Latenz & ca. \SIrange{30}{35}{\milli\second} & nach dem letzten Prellen \\
     Befehl-Antwort & < \SI{5}{\milli\second} & Typische Antwortzeit \\
     \bottomrule
   \end{tabularx}
@@ -155,7 +158,7 @@ Die Event-Latenz setzt sich zusammen aus: IO-Zyklus (\SI{5}{\milli\second} worst
 \subsubsection{Protokoll-Muster}
 \label{subsec:protocol-muster}
 
-Drei typische Anwendungsmuster zeigen die Flexibilität des Protokolls.
+Drei typische Anwendungsmuster zeigen die Flexibilität des Protokolls. Sie gelten für \texttt{LATCH\_SELECTION = true}. Der ESP32 schaltet bei jedem \texttt{PRESS} zuerst selbst auf die eine LED des Tasters um.
 
 \paragraph{Echo-Modus (LED folgt Taster)}
 
@@ -169,7 +172,11 @@ while True:
 
 \paragraph{Toggle-Modus}
 
+\texttt{LEDCLR} löscht die Auswahl, sonst meldet sich derselbe Taster nicht noch einmal. Die LED-Queue der Firmware fasst 8 Befehle und wird alle \SI{5}{\milli\second} geleert, deshalb die kurze Pause.
+
 \begin{lstlisting}[style=python,caption={Toggle-Modus: Tastendruck schaltet LED um}]
+import time
+
 led_state = [False] * 10
 
 while True:
@@ -178,10 +185,11 @@ while True:
         btn_id = int(line.split()[1])
         led_state[btn_id - 1] = not led_state[btn_id - 1]
 
-        if led_state[btn_id - 1]:
-            ser.write(f"LEDON {btn_id:03d}\n".encode())
-        else:
-            ser.write(f"LEDOFF {btn_id:03d}\n".encode())
+        ser.write(b"LEDCLR\n")
+        for led_id, an in enumerate(led_state, start=1):
+            if an:
+                ser.write(f"LEDON {led_id:03d}\n".encode())
+                time.sleep(0.005)
 \end{lstlisting}
 
 \paragraph{Sequenz-Modus}
@@ -232,12 +240,11 @@ Eine vollständige Kommunikation zwischen Pi und ESP32:
 # Benutzer drueckt Taster 3
 -> PRESS 003
 
-# Pi schaltet LED 3 an
+# LED 3 leuchtet schon, LEDSET ist moeglich, aber unnoetig
 <- LEDSET 003
 -> OK
 
-# Benutzer laesst Taster 3 los
--> RELEASE 003
+# Benutzer laesst Taster 3 los: keine Meldung (LATCH_SELECTION = true)
 
 # Benutzer drueckt Taster 7 (Preempt!)
 -> PRESS 007
@@ -252,11 +259,11 @@ Eine vollständige Kommunikation zwischen Pi und ESP32:
 
 # Ungueltiger Befehl
 <- FOOBAR
--> ERROR unknown command
+-> ERROR UNKNOWN_CMD
 \end{lstlisting}
 
 \begin{tipbox}[Debug-Modus]
-  Mit \texttt{SERIAL\_PROTOCOL\_ONLY = false} in \filep{config.h} werden zusätzliche Debug-Informationen ausgegeben. Diese sollten vom Parser ignoriert werden. Für Produktivbetrieb: \texttt{true} verwenden.
+  Mit \texttt{SERIAL\_PROTOCOL\_ONLY = false} in \filep{config.h} werden zusätzliche Debug-Informationen ausgegeben. Ereignisse beginnen dann mit \texttt{>{}>{}> }, der Server versteht dieses Format nicht. Für den Betrieb mit \filep{server.py}: \texttt{true} verwenden.
 \end{tipbox}
 
 % =============================================================================
@@ -350,7 +357,7 @@ curl http://raspberrypi.local:8080/status | jq
 
 \begin{lstlisting}[style=json,caption={Beispiel-Antwort von /status}]
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 3,
@@ -358,6 +365,7 @@ curl http://raspberrypi.local:8080/status | jq
   "serial_connected": true,
   "serial_port": "/dev/serial/by-id/...",
   "media_missing": 0,
+  "missing_files": [],
   "esp32_local_led": true
 }
 \end{lstlisting}

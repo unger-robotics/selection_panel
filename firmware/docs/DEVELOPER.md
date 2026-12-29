@@ -36,15 +36,14 @@ Technische Details fuer Firmware-Entwickler.
 │                  │ LogEvent    │                                            │
 │                  └──────┬──────┘                                            │
 │                         │                                                   │
-│           ┌─────────────┼─────────────┐                                     │
-│           ▼             ▼             ▼                                     │
-│     active_changed?  PRESS 001   RELEASE 001                                │
-│                         │             │                                     │
-│                         ▼             ▼                                     │
-│                      USB-CDC Serial (115200)                                │
-│                              │                                              │
-│                              ▼                                              │
-│                      Raspberry Pi                                           │
+│                         ▼                                                   │
+│                  active_changed?                                            │
+│                         │ ja                                                │
+│                         ▼                                                   │
+│                     PRESS 001    (RELEASE nur mit LATCH_SELECTION=false)    │
+│                         │                                                   │
+│                         ▼                                                   │
+│              USB-CDC Serial (115200) ──► Raspberry Pi                       │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 

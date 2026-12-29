@@ -4,8 +4,8 @@
 
 | Metadaten | Wert |
 |-----------|------|
-| Version | 2.5.2 |
-| Datum | 2026-01-08 |
+| Version | 2.5.3 |
+| Datum | 2026-12-29 |
 | Status | ✅ Prototyp funktionsfähig (10×) |
 
 ---
@@ -46,14 +46,16 @@ Zu jedem Zeitpunkt leuchtet **maximal eine LED**.
 
 Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe.
 
-**Mit ESP32 v2.5.2 (lokale LED-Steuerung):**
+**Mit lokaler LED-Steuerung (`ESP32_SETS_LED_LOCALLY = True`):**
 
-1. ESP32 setzt LED sofort (< 1ms)
+1. ESP32 setzt die LED sofort nach der Entprellung (30 ms)
 2. ESP32 → Pi: `PRESS 005`
 3. Pi → Browser: `{"type":"stop"}` + `{"type":"play","id":5}` (parallel)
 4. Browser spielt aus Cache (< 50ms)
 
 **Race-Condition-Schutz:** Nach Audio-Ende meldet der Browser `{"type":"ended","id":5}`. Pi sendet `LEDCLR` **nur wenn** `id == current_id`.
+
+**Auswahl bleibt bestehen:** Nach dem Loslassen bleibt der Taster ausgewählt (`LATCH_SELECTION = true`). Er löst erst wieder aus, wenn der Pi `LEDCLR` gesendet hat oder ein anderer Taster gedrückt wurde.
 
 ---
 
@@ -97,7 +99,7 @@ Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe.
 | Load-Signal | LOW | **HIGH** |
 | Shift-Signal | HIGH | LOW |
 | DIP-Verfügbarkeit | Schwer | Gut |
-| Load-Puls | 1 µs | **2 µs** (CMOS) |
+| Load-Puls (Firmware) | 1 µs | **5 µs** (CMOS) |
 | Clock-Puls | 1 µs | **1 µs** |
 
 > **Wichtig:** Die invertierte Load-Logik und längere Pulse sind in der Firmware berücksichtigt.
@@ -118,17 +120,17 @@ Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe.
 
 **CD4021B:** BTN 1 → PI-8 (Pin 1), BTN 8 → PI-1 (Pin 7)
 
-| Taster | CD4021B PI | Bit im Datenstrom |
-|--------|------------|-------------------|
-| BTN 1 | PI-8 (Pin 1) | Bit 0 |
-| BTN 8 | PI-1 (Pin 7) | Bit 7 |
+| Taster | CD4021B PI | Bit im Byte |
+|--------|------------|-------------|
+| BTN 1 | PI-8 (Pin 1) | Bit 7 (kommt zuerst) |
+| BTN 8 | PI-1 (Pin 7) | Bit 0 |
 
-**Formel:** `btn_bit(id) = (id - 1) % 8`
+**Formel:** `btn_bit(id) = 7 - ((id - 1) % 8)`
 
 **74HC595:** LED 1 → QA, LED 8 → QH
 
-| LED | 74HC595 Q | Bit im Datenstrom |
-|-----|-----------|-------------------|
+| LED | 74HC595 Q | Bit im Byte |
+|-----|-----------|-------------|
 | LED 1 | QA (Pin 15) | Bit 0 |
 | LED 8 | QH (Pin 7) | Bit 7 |
 
@@ -149,10 +151,10 @@ Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe.
 | `READY` | Controller bereit |
 | `FW selection-panel v2.5.1` | Firmware-Version |
 | `PRESS 001` | Taster 1 gedrückt (001-100) |
-| `RELEASE 001` | Taster 1 losgelassen |
+| `RELEASE 001` | Auswahl beendet, nur mit `LATCH_SELECTION = false` |
 | `OK` | Befehl erfolgreich |
 | `PONG` | Antwort auf PING |
-| `ERROR msg` | Fehlermeldung |
+| `ERROR INVALID_ID`, `ERROR UNKNOWN_CMD` | Fehlermeldung |
 
 ### 7.2 Pi → ESP32
 
@@ -226,11 +228,11 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 | `/status` | Server-Status (JSON) |
 | `/health` | Health-Check (200/503) |
 
-### 9.1 Status-Response (v2.5.2)
+### 9.1 Status-Response (v2.5.3)
 
 ```json
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -238,6 +240,7 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
   "serial_connected": true,
   "serial_port": "/dev/serial/by-id/usb-Espressif...",
   "media_missing": 0,
+  "missing_files": [],
   "esp32_local_led": true
 }
 ```
@@ -259,14 +262,16 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 
 ## 11 Latenz-Budget
 
+Gezählt ab dem Ende der Entprellung. Die 30 ms Entprellung kommen dazu.
+
 | Komponente | Latenz | Beschreibung |
 |------------|--------|--------------|
-| ESP32 LED | < 1ms | Lokale Steuerung (v2.5.2) |
+| ESP32 LED | < 1ms | Lokale Steuerung |
 | Serial | ~5ms | USB-CDC Übertragung |
 | Server | ~1ms | asyncio.gather |
 | WebSocket | ~5ms | Netzwerk |
 | Dashboard | < 50ms | Aus Cache (Preloading) |
-| **Gesamt** | **< 70ms** | Tastendruck → Wiedergabe |
+| **Gesamt** | **< 70ms** | entprellter Tastendruck → Wiedergabe |
 
 ---
 
@@ -281,7 +286,7 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 | Debounce | Nur ein Event pro Tastendruck | ✅ |
 | Zuordnung | Taster 1 → Medien 001 | ✅ |
 | Alle Taster | 10/10 erkannt (Prototyp) | ✅ |
-| LED-Latenz | < 1ms | ✅ |
+| LED-Latenz nach Entprellung | < 1ms | ✅ |
 | Dashboard-Latenz | < 50ms | ✅ |
 
 ---
@@ -290,8 +295,8 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 
 | Komponente | Version | Änderung |
 |------------|---------|----------|
-| Firmware | 2.5.2 | FreeRTOS, Hardware-SPI, First-Bit-Rescue |
-| Server | 2.5.2 | by-id Pfad, asyncio, ESP32_SETS_LED_LOCALLY |
+| Firmware | 2.5.1 | FreeRTOS, Hardware-SPI, First-Bit-Rescue |
+| Server | 2.5.3 | `SERIAL_PORT`, asyncio, ESP32_SETS_LED_LOCALLY |
 | Dashboard | 2.5.1 | Preloading, Cache, Audio-Unlock |
 
 ---
@@ -302,12 +307,13 @@ Endpoint: `ws://raspberrypi.local:8080/ws`
 |---------|--------|--------|
 | ESP32-S3 USB-CDC fragmentiert | ✅ Behoben | `Serial.flush()` |
 | pyserial funktioniert nicht | ✅ Behoben | `os.open` + `stty` |
-| CD4021B braucht längere Pulse | ✅ Behoben | 2 µs Load, 1 µs Clock |
+| CD4021B braucht längere Pulse | ✅ Behoben | 5 µs Load, 1 µs Clock |
 | CD4021B First-Bit-Problem | ✅ Behoben | digitalRead() vor SPI |
 | LED-Latenz durch Roundtrip | ✅ Behoben | Lokale LED-Steuerung |
 | Dashboard-Latenz | ✅ Behoben | Medien-Preloading |
 | Serial-Pfad instabil | ✅ Behoben | by-id Pfad verwenden |
+| Server blieb nach gezogenem Kabel hängen | ✅ Behoben | `POLLHUP` auswerten, Reconnect nach 5 s |
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

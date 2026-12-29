@@ -1,6 +1,6 @@
 # Glossar
 
-Version 2.5.2 | Stand: 2026-01-08
+Version 2.5.3 | Stand: 2026-12-29
 
 * **JSON** = *Datenformat* (Text-Notation für Schlüssel/Wert und Listen)
 * **WebSocket / UART / SPI** = *Transportwege* (Kommunikationsprotokolle für Datenübertragung)
@@ -190,23 +190,23 @@ Das ist "SPI-ähnlich", weil du Clock + Data nutzt, aber zusätzlich **Latch/Loa
 
 Die Taster sind so verdrahtet, dass BTN 1 an PI-8 (Pin 1) liegt:
 
-| Taster | CD4021B Pin | PI-Eingang | Bit im Datenstrom |
-|--------|-------------|------------|-------------------|
-| BTN 1 | Pin 1 | PI-8 | Bit 0 |
-| BTN 2 | Pin 15 | PI-7 | Bit 1 |
-| BTN 3 | Pin 14 | PI-6 | Bit 2 |
-| BTN 4 | Pin 13 | PI-5 | Bit 3 |
-| BTN 5 | Pin 4 | PI-4 | Bit 4 |
-| BTN 6 | Pin 5 | PI-3 | Bit 5 |
-| BTN 7 | Pin 6 | PI-2 | Bit 6 |
-| BTN 8 | Pin 7 | PI-1 | Bit 7 |
+| Taster | CD4021B Pin | PI-Eingang | Bit im Byte |
+|--------|-------------|------------|-------------|
+| BTN 1 | Pin 1 | PI-8 | Bit 7 |
+| BTN 2 | Pin 15 | PI-7 | Bit 6 |
+| BTN 3 | Pin 14 | PI-6 | Bit 5 |
+| BTN 4 | Pin 13 | PI-5 | Bit 4 |
+| BTN 5 | Pin 4 | PI-4 | Bit 3 |
+| BTN 6 | Pin 5 | PI-3 | Bit 2 |
+| BTN 7 | Pin 6 | PI-2 | Bit 1 |
+| BTN 8 | Pin 7 | PI-1 | Bit 0 |
 
-**Formel:** `btn_bit(id) = (id - 1) % 8`
+**Formel:** `btn_bit(id) = 7 - ((id - 1) % 8)`
 
 ### LED-Verdrahtung (74HC595)
 
-| LED | 74HC595 Pin | Ausgang | Bit im Datenstrom |
-|-----|-------------|---------|-------------------|
+| LED | 74HC595 Pin | Ausgang | Bit im Byte |
+|-----|-------------|---------|-------------|
 | LED 1 | Pin 15 | QA | Bit 0 |
 | LED 2 | Pin 1 | QB | Bit 1 |
 | LED 3 | Pin 2 | QC | Bit 2 |
@@ -228,18 +228,18 @@ Die Taster sind so verdrahtet, dass BTN 1 an PI-8 (Pin 1) liegt:
 
 ```text
 Bit:    7    6    5    4    3    2    1    0
-BTN:    8    7    6    5    4    3    2    1
-Wert:   1    1    1    0    1    1    1    1
-                     ↑
-               BTN 5 gedrückt (Bit 4 = 0)
+BTN:    1    2    3    4    5    6    7    8
+Wert:   1    1    1    1    0    1    1    1
+                            ↑
+                      BTN 5 gedrückt (Bit 3 = 0)
 ```
 
-**Hex:** `0xEF` (1110 1111)
+**Hex:** `0xF7` (1111 0111)
 
 **Code:**
 
 ```cpp
-bool isPressed = !((stream >> btn_bit(5)) & 1);  // btn_bit(5) = 4
+bool isPressed = !((stream >> btn_bit(5)) & 1);  // btn_bit(5) = 3
 ```
 
 ---
@@ -345,4 +345,4 @@ Core 0 bleibt für WiFi/BLE reserviert (falls später benötigt).
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

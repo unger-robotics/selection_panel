@@ -11,7 +11,7 @@ git clone git@github.com:unger-robotics/selection_panel.git
 cd selection_panel
 ```
 
-> **Voraussetzung:** SSH-Key für GitHub eingerichtet → [SSH.md](SSH.md#4-github-optional)
+> **Voraussetzung:** SSH-Key für GitHub eingerichtet → [SSH.md](SSH.md#4-github)
 
 ---
 
@@ -96,7 +96,7 @@ git branch -d feature/led-animation
 # Option 1: rsync
 rsync -avz --delete \
   --exclude='firmware' \
-  --exclude='hardwaretest_firmware' \
+  --exclude='hardwaretest' \
   --exclude='venv' \
   --exclude='.git' \
   --exclude='__pycache__' \
@@ -105,7 +105,7 @@ rsync -avz --delete \
 ssh raspberrypi 'sudo systemctl restart selection-panel'
 
 # Option 2: Git (empfohlen)
-ssh raspberrypi 'cd ~/selection_panel && git pull && sudo systemctl restart selection-panel'
+ssh raspberrypi 'cd ~/selection_panel && git pull --ff-only && sudo systemctl restart selection-panel'
 ```
 
 ---
@@ -123,6 +123,8 @@ docs/html/_site/
 *.synctex.gz
 docs/latex/build/
 docs/latex/main/out/
+docs/handbuch/*.pdf
+docs/handbuch/images/*.pdf
 CLAUDE.local.md
 .claude/settings.local.json
 .env
@@ -163,4 +165,4 @@ Esc → :q!        → Commit abbrechen
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

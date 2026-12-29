@@ -2,9 +2,9 @@
 
 Hardware und Software für das Selection-Panel-Projekt.
 
-| Version | 2.5.2 |
+| Version | 2.5.3 |
 |---------|-------|
-| Stand | 2026-01-08 |
+| Stand | 2026-12-29 |
 
 ---
 
@@ -73,9 +73,9 @@ sudo apt update && sudo apt install python3 python3-pip python3-venv git vim
 | Pi OS | Debian 13 (trixie), Build 2025-12-04 |
 | Python | 3.13+ |
 | aiohttp | 3.9+ |
-| PlatformIO | 6.x |
-| Firmware | 2.5.2 |
-| Server | 2.5.2 |
+| PlatformIO | 6.x, Plattform `espressif32@6.13.0` |
+| Firmware | 2.5.1 |
+| Server | 2.5.3 |
 | Dashboard | 2.5.1 |
 
 ---
@@ -107,7 +107,9 @@ sudo apt update && sudo apt install python3 python3-pip python3-venv git vim
 | Repository klonen | → [GIT.md](GIT.md) |
 | Server starten | → [QUICKSTART.md](QUICKSTART.md) |
 | Löten | → [LOETEN.md](LOETEN.md) |
+| Bedienen | → [Anwenderdoku](../handbuch/anwenderdoku.md) |
+| Weiterentwickeln | → [Entwicklerdoku](../handbuch/entwicklerdoku.md) |
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

@@ -1,7 +1,7 @@
 % =============================================================================
 % SPEC.tex – Spezifikation Auswahlpanel (Single Source of Truth)
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Spezifikation (SPEC)}
@@ -17,8 +17,8 @@ Dieses Kapitel bildet die \textbf{Single Source of Truth} für Protokolle, Pinbe
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Version & 2.5.2 \\
-    Datum & 2026-01-08 \\
+    Version & 2.5.3 \\
+    Datum & 2026-12-29 \\
     Status & ✓ Prototyp funktionsfähig (10×) \\
     \bottomrule
   \end{tabularx}
@@ -80,10 +80,10 @@ Zu jedem Zeitpunkt leuchtet \textbf{maximal eine LED}. Diese Einschränkung hat 
 
 \subsubsection{Preempt („Umschalten gewinnt")}
 
-Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe. Der Ablauf mit ESP32 v2.5.2 (lokale LED-Steuerung):
+Jeder neue Tastendruck unterbricht sofort die aktuelle Wiedergabe. Der Ablauf mit lokaler LED-Steuerung:
 
 \begin{enumerate}
-  \item ESP32 setzt LED sofort (< \SI{1}{\milli\second})
+  \item ESP32 setzt die LED sofort nach der Entprellung (\SI{30}{\milli\second})
   \item ESP32 → Pi: \texttt{PRESS 005}
   \item Pi → Browser: \texttt{\{"type":"stop"\}} + \texttt{\{"type":"play","id":5\}} (parallel)
   \item Browser spielt aus Cache (< \SI{50}{\milli\second})
@@ -165,7 +165,7 @@ Warum nutzen wir den CD4021B statt des häufiger verwendeten 74HC165? \Cref{tab:
     Load-Signal & LOW-aktiv & \textbf{HIGH-aktiv} \\
     Shift-Signal & HIGH-aktiv & LOW-aktiv \\
     DIP-Verfügbarkeit & Schwer & Gut \\
-    Load-Puls & \SI{1}{\micro\second} & \textbf{\SI{2}{\micro\second}} (CMOS) \\
+    Load-Puls & \SI{1}{\micro\second} & \textbf{\SI{5}{\micro\second}} (Firmware) \\
     Clock-Puls & \SI{1}{\micro\second} & \SI{1}{\micro\second} \\
     \bottomrule
   \end{tabularx}
@@ -205,8 +205,10 @@ Die Hardware-Verdrahtung bestimmt, welcher Taster welchem Bit entspricht.
 \textbf{CD4021B (Eingabe):} BTN 1 → PI-8 (Pin 1), BTN 8 → PI-1 (Pin 7)
 
 \begin{equation}
-  \text{btn\_bit}(id) = (id - 1) \mod 8
+  \text{btn\_bit}(id) = 7 - \bigl((id - 1) \bmod 8\bigr)
 \end{equation}
+
+Taster 1 liegt damit auf Bit 7 und kommt zuerst aus dem Register.
 
 \textbf{74HC595 (Ausgabe):} LED 1 → QA, LED 8 → QH
 
@@ -238,10 +240,10 @@ Die Kommunikation erfolgt mit \SI{115200}{\baud}, ASCII-kodiert und Newline-term
     \texttt{READY} & Controller bereit \\
     \texttt{FW selection-panel v2.5.1} & Firmware-Version \\
     \texttt{PRESS 001} & Taster 1 gedrückt (001–100) \\
-    \texttt{RELEASE 001} & Taster 1 losgelassen \\
-    \texttt{OK} & Befehl erfolgreich \\
+    \texttt{RELEASE 001} & Auswahl beendet, nur mit \texttt{LATCH\_SELECTION = false} \\
+    \texttt{OK} & Befehl angenommen \\
     \texttt{PONG} & Antwort auf PING \\
-    \texttt{ERROR msg} & Fehlermeldung \\
+    \texttt{ERROR INVALID\_ID}, \texttt{ERROR UNKNOWN\_CMD} & Fehlermeldung \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -335,11 +337,11 @@ Endpoint: \texttt{ws://raspberrypi.local:8080/ws}
   \end{tabularx}
 \end{table}
 
-\subsubsection{Status-Response (v2.5.2)}
+\subsubsection{Status-Response (v2.5.3)}
 
 \begin{lstlisting}[style=json]
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 5,
@@ -347,6 +349,7 @@ Endpoint: \texttt{ws://raspberrypi.local:8080/ws}
   "serial_connected": true,
   "serial_port": "/dev/serial/by-id/usb-Espressif...",
   "media_missing": 0,
+  "missing_files": [],
   "esp32_local_led": true
 }
 \end{lstlisting}
@@ -363,10 +366,10 @@ Endpoint: \texttt{ws://raspberrypi.local:8080/ws}
     \toprule
     \textbf{ID} & \textbf{Bild} & \textbf{Audio} \\
     \midrule
-    1 & \filep{media/001.jpg} & \filep{media/001.mp3} \\
-    5 & \filep{media/005.jpg} & \filep{media/005.mp3} \\
-    10 & \filep{media/010.jpg} & \filep{media/010.mp3} \\
-    100 & \filep{media/100.jpg} & \filep{media/100.mp3} \\
+    1 & \filep{server/media/001.jpg} & \filep{server/media/001.mp3} \\
+    5 & \filep{server/media/005.jpg} & \filep{server/media/005.mp3} \\
+    10 & \filep{server/media/010.jpg} & \filep{server/media/010.mp3} \\
+    100 & \filep{server/media/100.jpg} & \filep{server/media/100.mp3} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -389,13 +392,13 @@ Wie schnell reagiert das System auf einen Tastendruck? \Cref{tab:spec-latenz} sc
     \toprule
     \textbf{Komponente} & \textbf{Latenz} & \textbf{Beschreibung} \\
     \midrule
-    ESP32 LED & < \SI{1}{\milli\second} & Lokale Steuerung (v2.5.2) \\
+    ESP32 LED & < \SI{1}{\milli\second} & ab Ende der Entprellung (\SI{30}{\milli\second}) \\
     Serial & $\sim$\SI{5}{\milli\second} & USB-CDC Übertragung \\
     Server & $\sim$\SI{1}{\milli\second} & asyncio.gather \\
     WebSocket & $\sim$\SI{5}{\milli\second} & Netzwerk \\
     Dashboard & < \SI{50}{\milli\second} & Aus Cache (Preloading) \\
     \midrule
-    \textbf{Gesamt} & \textbf{< \SI{70}{\milli\second}} & Tastendruck → Wiedergabe \\
+    \textbf{Gesamt} & \textbf{< \SI{70}{\milli\second}} & entprellter Tastendruck → Wiedergabe \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -419,7 +422,7 @@ Wie schnell reagiert das System auf einen Tastendruck? \Cref{tab:spec-latenz} sc
     Debounce & Nur ein Event pro Tastendruck & ✓ \\
     Zuordnung & Taster 1 → Medien 001 & ✓ \\
     Alle Taster & 10/10 erkannt (Prototyp) & ✓ \\
-    LED-Latenz & < \SI{1}{\milli\second} & ✓ \\
+    LED-Latenz nach Entprellung & < \SI{1}{\milli\second} & ✓ \\
     Dashboard-Latenz & < \SI{50}{\milli\second} & ✓ \\
     \bottomrule
   \end{tabularx}
@@ -437,8 +440,8 @@ Wie schnell reagiert das System auf einen Tastendruck? \Cref{tab:spec-latenz} sc
     \toprule
     \textbf{Komponente} & \textbf{Version} & \textbf{Änderung} \\
     \midrule
-    Firmware & 2.5.2 & FreeRTOS, Hardware-SPI, First-Bit-Rescue \\
-    Server & 2.5.2 & by-id Pfad, asyncio, ESP32\_SETS\_LED\_LOCALLY \\
+    Firmware & 2.5.1 & FreeRTOS, Hardware-SPI, First-Bit-Rescue \\
+    Server & 2.5.3 & \code{SERIAL\_PORT}, asyncio, ESP32\_SETS\_LED\_LOCALLY \\
     Dashboard & 2.5.1 & Preloading, Cache, Audio-Unlock \\
     \bottomrule
   \end{tabularx}
@@ -460,11 +463,12 @@ Wie schnell reagiert das System auf einen Tastendruck? \Cref{tab:spec-latenz} sc
     \midrule
     ESP32-S3 USB-CDC fragmentiert & ✓ & \texttt{Serial.flush()} \\
     pyserial funktioniert nicht & ✓ & \texttt{os.open} + \texttt{stty} \\
-    CD4021B braucht längere Pulse & ✓ & \SI{2}{\micro\second} Load, \SI{1}{\micro\second} Clock \\
+    CD4021B braucht längere Pulse & ✓ & \SI{5}{\micro\second} Load, \SI{1}{\micro\second} Clock \\
     CD4021B First-Bit-Problem & ✓ & \texttt{digitalRead()} vor SPI \\
     LED-Latenz durch Roundtrip & ✓ & Lokale LED-Steuerung \\
     Dashboard-Latenz & ✓ & Medien-Preloading \\
     Serial-Pfad instabil & ✓ & by-id Pfad verwenden \\
+    Server blieb nach gezogenem Kabel hängen & ✓ & Reconnect nach \SI{5}{\second} \\
     \bottomrule
   \end{tabularx}
 \end{table}

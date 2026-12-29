@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" font-family="TeX Gyre Pagella">
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3A4A5E"/></marker>
+  </defs>
+  <rect width="1000" height="400" fill="#FFFFFF"/>
+
+  <rect x="20" y="60" width="250" height="170" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2.5"/>
+  <text x="145" y="96" text-anchor="middle" font-size="25" font-weight="bold" fill="#1A2533">Panel</text>
+  <g fill="#FFF3E0" stroke="#E65100" stroke-width="2"><circle cx="55" cy="130" r="9"/><circle cx="100" cy="130" r="9" fill="#E65100"/><circle cx="145" cy="130" r="9"/><circle cx="190" cy="130" r="9"/><circle cx="235" cy="130" r="9"/></g>
+  <g fill="#3A4A5E"><rect x="41" y="152" width="28" height="28" rx="5"/><rect x="86" y="152" width="28" height="28" rx="5"/><rect x="131" y="152" width="28" height="28" rx="5"/><rect x="176" y="152" width="28" height="28" rx="5"/><rect x="221" y="152" width="28" height="28" rx="5"/></g>
+  <text x="145" y="213" text-anchor="middle" font-size="21" fill="#5C6E82">Taster mit LED</text>
+
+  <rect x="410" y="60" width="210" height="170" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+  <text x="515" y="118" text-anchor="middle" font-size="25" font-weight="bold" fill="#1A2533">Raspberry Pi 5</text>
+  <text x="515" y="154" text-anchor="middle" font-size="21" fill="#5C6E82">Server mit</text>
+  <text x="515" y="182" text-anchor="middle" font-size="21" fill="#5C6E82">Bildern und Tönen</text>
+
+  <rect x="760" y="60" width="220" height="170" rx="12" fill="#FFF3E0" stroke="#E65100" stroke-width="2.5"/>
+  <text x="870" y="118" text-anchor="middle" font-size="25" font-weight="bold" fill="#1A2533">Browser</text>
+  <text x="870" y="154" text-anchor="middle" font-size="21" fill="#5C6E82">Computer, Tablet</text>
+  <text x="870" y="182" text-anchor="middle" font-size="21" fill="#5C6E82">oder Fernseher</text>
+
+  <g stroke="#3A4A5E" stroke-width="3" marker-start="url(#pfeil)" marker-end="url(#pfeil)">
+    <line x1="274" y1="145" x2="406" y2="145"/><line x1="624" y1="145" x2="756" y2="145"/>
+  </g>
+  <text x="340" y="104" text-anchor="middle" font-size="21" fill="#1A2533">USB-C-</text>
+  <text x="340" y="130" text-anchor="middle" font-size="21" font-weight="bold" fill="#1A2533">Datenkabel</text>
+  <text x="690" y="104" text-anchor="middle" font-size="21" fill="#1A2533">WLAN</text>
+  <text x="690" y="130" text-anchor="middle" font-size="21" fill="#1A2533">oder LAN</text>
+
+  <rect x="410" y="310" width="210" height="62" rx="12" fill="#FFFFFF" stroke="#3A4A5E" stroke-width="2.5"/>
+  <text x="515" y="349" text-anchor="middle" font-size="22" fill="#1A2533">Netzteil 27 W</text>
+  <line x1="515" y1="308" x2="515" y2="234" stroke="#3A4A5E" stroke-width="3" marker-end="url(#pfeil)"/>
+</svg>

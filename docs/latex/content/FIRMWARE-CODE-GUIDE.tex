@@ -1,7 +1,7 @@
 % =============================================================================
 % FIRMWARE-CODE-GUIDE.tex – Firmware-Architektur und Modul-Referenz
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-08 | Version: 2.5.2
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Firmware Code Guide}
@@ -107,9 +107,9 @@ Dieses Modul abstrahiert die Hardware-Verdrahtung der Schieberegister.
 \begin{lstlisting}[style=arduino,caption={Bit-Adressierung für Taster und LEDs}]
 // CD4021B Button Bit-Mapping
 // Hardware-Verdrahtung: BTN 1 -> PI-8 (Pin 1), BTN 8 -> PI-1 (Pin 7)
-// Formel: btn_bit(id) = (id - 1) % 8
+// Formel: btn_bit(id) = 7 - ((id - 1) % 8), Taster 1 = Bit 7
 static inline uint8_t btn_byte(uint8_t id) { return (id - 1) / 8; }
-static inline uint8_t btn_bit(uint8_t id)  { return (id - 1) % 8; }
+static inline uint8_t btn_bit(uint8_t id)  { return 7 - ((id - 1) % 8); }
 
 // 74HC595 LED Bit-Mapping
 // Hardware-Verdrahtung: LED 1 -> QA (Bit 0), LED 8 -> QH (Bit 7)
@@ -133,14 +133,14 @@ static inline void led_set(uint8_t* arr, uint8_t id, bool on) {
 
 \begin{lstlisting}[style=arduino,caption={LogEvent-Struktur für die Queue}]
 struct LogEvent {
-    uint32_t ms;                // Zeitstempel
+    uint32_t timestamp_ms;      // Zeit seit Start in ms
     uint8_t raw[BTN_BYTES];     // Rohzustand der Taster
     uint8_t deb[BTN_BYTES];     // Entprellter Zustand
     uint8_t led[LED_BYTES];     // LED-Ausgabezustand
-    uint8_t activeId;           // Aktive Auswahl (0 = keine, 1-10 = ID)
-    bool rawChanged;            // Flag: Raw hat sich geaendert
-    bool debChanged;            // Flag: Debounced hat sich geaendert
-    bool activeChanged;         // Flag: Auswahl hat sich geaendert
+    uint8_t active_id;          // Aktive Auswahl (0 = keine)
+    bool raw_changed;           // Flag: Raw hat sich geaendert
+    bool deb_changed;           // Flag: Debounced hat sich geaendert
+    bool active_changed;        // Flag: Auswahl hat sich geaendert
 };
 \end{lstlisting}
 
@@ -170,24 +170,30 @@ public:
 void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
-    delayMicroseconds(2);
+    delayMicroseconds(5);
     digitalWrite(PIN_BTN_PS, LOW);
-    delayMicroseconds(2);
+    delayMicroseconds(1);
 
-    // 2. First Bit Rescue: PI-1 liegt bereits an Q8!
-    uint8_t firstBit = digitalRead(PIN_BTN_MISO);
+    // 2. First Bit Rescue: PI-8 (Taster 1) liegt bereits an Q8!
+    const uint8_t first_bit = digitalRead(PIN_BTN_MISO) ? 1u : 0u;
 
-    // 3. SPI Transfer (restliche Bits)
-    SpiGuard g(bus, spi_);
-    SPI.transfer(out, BTN_BYTES);
+    // 3. SPI-Transfer: liefert alles um ein Bit verschoben
+    uint8_t rx[BTN_BYTES] = {0};
+    {
+        SpiGuard guard(bus, spi_settings_);
+        for (size_t i = 0; i < BTN_BYTES; ++i) rx[i] = SPI.transfer(0x00);
+    }
 
-    // 4. First Bit einsetzen (MSB von Byte 0)
-    out[0] = (out[0] >> 1) | (firstBit << 7);
+    // 4. Um ein Bit zurueckschieben, first_bit wird MSB von Byte 0
+    out[0] = (first_bit << 7) | (rx[0] >> 1);
+    for (size_t i = 1; i < BTN_BYTES; ++i) {
+        out[i] = ((rx[i - 1] & 0x01) << 7) | (rx[i] >> 1);
+    }
 }
 \end{lstlisting}
 
 \begin{infobox}[First-Bit-Problem]
-  Nach dem Parallel-Load (P/S HIGH→LOW) liegt das erste Bit (PI-1) bereits an Q8 an – bevor der erste Clock kommt. Die Lösung: \texttt{digitalRead()} vor dem SPI-Transfer.
+  Nach dem Parallel-Load (P/S HIGH→LOW) liegt das erste Bit (PI-8, Taster 1) bereits an Q8 an – bevor der erste Clock kommt. Die Lösung: \texttt{digitalRead()} vor dem SPI-Transfer.
 \end{infobox}
 
 \subsubsection{debounce.h – Entprellung}
@@ -354,7 +360,6 @@ pio device monitor
 # READY
 # FW selection-panel v2.5.1
 # PRESS 001
-# RELEASE 001
 \end{lstlisting}
 
 % -----------------------------------------------------------------------------

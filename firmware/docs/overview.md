@@ -68,7 +68,7 @@ Kurzreferenz fuer das Selection Panel Firmware.
 
 ### Serial-Task
 
-- Liest Log-Events aus Queue → sendet `PRESS`/`RELEASE`
+- Liest Log-Events aus Queue → sendet `PRESS` (`RELEASE` nur mit `LATCH_SELECTION=false`)
 - Empfaengt Befehle vom Pi → steuert LEDs via Callback
 - Einzige Stelle mit `Serial.*`
 
@@ -85,8 +85,8 @@ setup()
   └── Serial-Task starten
         │
         ▼
-    "READY"        ◄── Host darf erst jetzt Befehle senden
-    "FW v2.5.1"
+    "READY"        ◄── nur nach Neustart; laeuft der ESP32 schon: PING
+    "FW selection-panel v2.5.1"
 ```
 
 ## Protokoll
@@ -98,10 +98,10 @@ setup()
 | `READY` | Boot abgeschlossen, bereit fuer Befehle |
 | `FW <version>` | Firmware-Version |
 | `PRESS 001` | Taster 1 gedrueckt |
-| `RELEASE 001` | Taster 1 losgelassen |
+| `RELEASE 001` | Auswahl beendet, nur mit `LATCH_SELECTION=false` |
 | `PONG` | Antwort auf PING |
-| `OK` | Befehl ausgefuehrt |
-| `ERROR <msg>` | Fehler |
+| `OK` | Befehl angenommen |
+| `ERROR <msg>` | `INVALID_ID` oder `UNKNOWN_CMD` |
 
 ### Pi → ESP32
 

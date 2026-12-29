@@ -134,7 +134,7 @@ Parallel-In / Serial-Out Schieberegister fuer Taster-Einlesen.
 - Frequenz: 500 kHz
 - Mode: SPI_MODE1 (CPOL=0, CPHA=1)
 
-**Kaskadierung:** Q8 von Chip N → DS von Chip N+1
+**Kaskadierung:** Q8 von Chip N+1 → DS von Chip N. Chip 0 (Taster 1-8) haengt mit Q8 an D9, DS des letzten Chips an 3,3 V.
 
 ### 74HC595 (LED-Output)
 
@@ -168,12 +168,14 @@ Serial-In / Parallel-Out Schieberegister fuer LED-Ansteuerung.
 ### Taster
 
 ```
-3.3V ──┬── 10kΩ ──┬── CD4021B P1
-       │          │
-       └── Taster ┴── GND
+3.3V ── 10kΩ ──┬── CD4021B PI-8 (Taster 1)
+               │
+             Taster
+               │
+              GND
 ```
 
-- Pull-Up: 10 kOhm extern (oder interner Pull-Up)
+- Pull-Up: 10 kOhm extern, der CD4021B hat keinen eigenen
 - Active-Low: 0 = gedrueckt, 1 = losgelassen
 
 ### LEDs
@@ -260,13 +262,9 @@ USB-C Connector
 ### Verdrahtung (Daisy-Chain)
 
 ```
-CD4021B:  [IC0] Q8 → DS [IC1] Q8 → DS [IC2] ... → DS [IC12]
-                                                      ↓
-                                                 D9 (MISO)
+CD4021B:  D9 (MISO) ← Q8 [IC0] DS ← Q8 [IC1] DS ← ... ← Q8 [IC12] DS ← 3V3
 
-74HC595:  [IC12] ← SER [IC11] ← SER ... ← SER [IC1] ← SER [IC0]
-                                                           ↑
-                                                      D10 (MOSI)
+74HC595:  D10 (MOSI) → SER [IC0] Q7' → SER [IC1] Q7' → ... → SER [IC12]
 ```
 
 ### Stromverbrauch (100 Taster)

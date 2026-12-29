@@ -15,6 +15,7 @@ pio run -e debug              # Debug-Build (CORE_DEBUG_LEVEL=4)
 
 ./tools/format.sh             # Code formatieren (clang-format)
 ./tools/lint.sh               # Statische Analyse (cppcheck)
+./tools/naming.sh             # Bezeichner pruefen (clang-tidy)
 ```
 
 ## Architektur
@@ -33,7 +34,7 @@ pio run -e debug              # Debug-Build (CORE_DEBUG_LEVEL=4)
 
 **Gemeinsamer SPI-Bus**: CD4021B (MODE1, 500kHz) und 74HC595 (MODE0, 1MHz) teilen SCK. `SpiGuard` (RAII) stellt korrekte Transaktionsbehandlung mit Mode-Wechsel sicher.
 
-**First-Bit-Problem**: CD4021B gibt PI-1 sofort nach Parallel-Load aus, vor dem ersten Takt. Loesung: `digitalRead()` erfasst es vor dem SPI-Transfer in `cd4021.cpp`.
+**First-Bit-Problem**: CD4021B gibt PI-8 (Taster 1) sofort nach Parallel-Load an Q8 aus, vor dem ersten Takt. Loesung: `digitalRead()` erfasst es vor dem SPI-Transfer in `cd4021.cpp`.
 
 **Queue-Entkopplung**: io_task blockiert nie; serial_task kann langsam sein. LogEvent-Queue liefert atomare Snapshots.
 
@@ -49,10 +50,10 @@ pio run -e debug              # Debug-Build (CORE_DEBUG_LEVEL=4)
 - `READY` - Boot abgeschlossen
 - `FW <version>` - Firmware-Version
 - `PRESS 001` - Taster gedrueckt
-- `RELEASE 001` - Taster losgelassen
+- `RELEASE 001` - nur mit `LATCH_SELECTION = false`. Im Auslieferungszustand meldet die Firmware das Loslassen nicht; derselbe Taster sendet erst nach `LEDCLR` oder einem anderen Taster wieder `PRESS`
 - `PONG` - Antwort auf PING
-- `OK` - Befehl ausgefuehrt
-- `ERROR <msg>` - Fehler
+- `OK` - Befehl angenommen (LED-Queue, bei voller Queue verworfen)
+- `ERROR <msg>` - Fehler (`INVALID_ID`, `UNKNOWN_CMD`)
 
 ### Pi -> ESP32
 - `LEDSET 001` - One-Hot: nur diese LED an
@@ -179,7 +180,7 @@ Bei 100 Tastern: ~600 us (12% des Budgets).
 setup() -> Queues erstellen -> Tasks starten -> READY senden
 ```
 
-**WICHTIG:** Host darf erst nach Empfang von `READY` Befehle senden.
+`READY` kommt nur nach einem Neustart. Wer den ESP32 selbst neu startet, wartet darauf; sonst Verbindung mit `PING` pruefen. `server.py` wartet nicht auf `READY`.
 
 ## Dokumentation
 

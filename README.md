@@ -16,7 +16,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 │                   │   115200 Baud    │                   │
 │  • Media Server   │                  │  • 200 Hz I/O     │
 │  • Web Dashboard  │   PRESS 001      │  • Entprellung    │
-│  • HTTP/WebSocket │   LEDSET 001     │  • LED-PWM        │
+│  • HTTP/WebSocket │   LEDCLR         │  • LED-PWM        │
 └─────────┬─────────┘                  └─────────┬─────────┘
           │ WebSocket                            │ SPI (gemeinsamer SCK)
           ▼                   ┌──────────────────┴──────────────────┐
@@ -27,7 +27,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
                         └───────────┘                         └───────────┘
 ```
 
-> **Firmware und Server gehören zusammen.** `firmware/` und `server/` dieses Repositorys sprechen das Textprotokoll unten (`PRESS 001`, `LEDSET 001`, 115200 Baud) und werden nur gemeinsam aktualisiert; die Firmware meldet ihre Version mit `FW <version>`. Das 10-Kanal-Panel im Repository [embedded_projekt](https://github.com/unger-robotics/embedded_projekt) heißt ebenfalls Selection-Panel, nutzt aber ein binäres Protokoll (COBS, CRC16) mit Python-Bridge. Firmware und Gegenstelle der beiden Projekte passen nicht zueinander.
+> **Firmware und Server gehören zusammen.** `firmware/` und `server/` dieses Repositorys sprechen das Textprotokoll unten (`PRESS 001`, `LEDCLR`, 115200 Baud) und werden nur gemeinsam aktualisiert; die Firmware meldet ihre Version mit `FW <version>`. Das 10-Kanal-Panel im Repository [embedded_projekt](https://github.com/unger-robotics/embedded_projekt) heißt ebenfalls Selection-Panel, nutzt aber ein binäres Protokoll (COBS, CRC16) mit Python-Bridge. Firmware und Gegenstelle der beiden Projekte passen nicht zueinander.
 
 ## Features
 
@@ -37,6 +37,8 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 - **Zeilenbasiertes Serial-Protokoll** (USB-CDC), robust gegen Fragmentierung
 - **Web-Dashboard** mit Bild- und Audiowiedergabe, automatischem Reconnect
 - **Preempt-Policy**: Ein neuer Tastendruck stoppt sofort die laufende Wiedergabe
+- **Reconnect am USB-Kabel**: Nach dem Einstecken verbindet sich der Server innerhalb von etwa 5 s von selbst
+- Läuft auf dem Raspberry Pi und zum Ausprobieren auf dem Mac
 - Skalierung auf 100 Taster über [vier Stellen](#skalierung-auf-100-taster) in Firmware, Server, Dashboard und Medien
 
 ## Projektstruktur
@@ -46,7 +48,7 @@ selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
-├── docs/           # Dokumentation (md/, latex/, html/, konventionen/)
+├── docs/           # Dokumentation (handbuch/, md/, latex/, html/, konventionen/)
 ├── scripts/        # Hilfsskripte (Testmedien, Bild-/Audio-Konvertierung)
 ├── hardwaretest/   # Hardware-Testphasen 1–7
 └── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -97,6 +99,8 @@ READY
 FW selection-panel v2.5.1
 ```
 
+Die Firmware hat eine eigene Versionsnummer, v2.5.1 gehört zu Projektversion 2.5.3.
+
 ### 2. Server auf dem Raspberry Pi einrichten
 
 ```bash
@@ -142,35 +146,40 @@ source ../venv/bin/activate
 python server.py
 ```
 
-Dashboard im Browser öffnen: `http://<pi-hostname>:8080/` (z. B. `http://raspberrypi.local:8080/`)
+Dashboard im Browser öffnen: `http://<pi-hostname>:8080/` (z. B. `http://raspberrypi.local:8080/`). Dort zuerst „Sound aktivieren“ anklicken, vorher zeigt es weder Bild noch Ton. Bedienung und Störungen beschreibt die [Anwenderdoku](docs/handbuch/anwenderdoku.md).
 
 Für den Dauerbetrieb als systemd-Service (mit `Environment=SERIAL_PORT=…`) siehe [docs/md/PI-INTEGRATION.md](docs/md/PI-INTEGRATION.md).
 
 ### Minimales Python-Beispiel
 
-Ohne Server direkt mit dem ESP32 sprechen (benötigt `pip install pyserial`):
+Ohne Server direkt mit dem ESP32 sprechen (benötigt `pip install pyserial`, der Server darf nicht laufen):
 
 ```python
+import time
+
 import serial
 
 PORT = "/dev/serial/by-id/usb-Espressif_..."  # eigenen Pfad eintragen
 
-with serial.Serial(PORT, 115200, timeout=5) as ser:
-    # Erst nach READY Befehle senden
-    while ser.readline().decode().strip() != "READY":
-        pass
+with serial.Serial(PORT, 115200, timeout=2) as ser:
+    # READY kommt nur nach einem Neustart, deshalb die Verbindung mit PING prüfen
+    ser.reset_input_buffer()
+    ser.write(b"PING\n")
+    while (line := ser.readline().decode().strip()) != "PONG":
+        if not line:
+            raise SystemExit("Keine Antwort vom ESP32")
 
     while True:
         line = ser.readline().decode().strip()
         if line.startswith("PRESS"):
-            btn_id = line.split()[1]
-            print(f"Taster {btn_id} gedrückt")
-            ser.write(f"LEDSET {btn_id}\n".encode())
+            print(f"Taster {line.split()[1]} gedrückt")  # LED leuchtet schon
+            time.sleep(1)
+            ser.write(b"LEDCLR\n")  # LED aus, derselbe Taster löst wieder aus
 ```
 
 ## Protokoll
 
-**Wichtig:** Alle IDs sind 1-basiert und dreistellig formatiert (`001`–`100`). Der Host sendet erst nach `READY` Befehle.
+**Wichtig:** Alle IDs sind 1-basiert und dreistellig formatiert (`001`–`100`). `READY` kommt nur nach einem Neustart des ESP32, sonst die Verbindung mit `PING` prüfen.
 
 ### Serial: ESP32 → Pi
 
@@ -178,11 +187,13 @@ with serial.Serial(PORT, 115200, timeout=5) as ser:
 |----------------|------------------------------------------------|
 | `READY`        | Boot abgeschlossen                             |
 | `FW <version>` | Firmware-Version                               |
-| `PRESS <id>`   | Taster gedrückt                                |
-| `RELEASE <id>` | Taster losgelassen                             |
+| `PRESS <id>`   | Taster gedrückt (neue Auswahl)                 |
+| `RELEASE <id>` | nur mit `LATCH_SELECTION = false`              |
 | `PONG`         | Antwort auf `PING`                             |
-| `OK`           | Befehl ausgeführt                              |
+| `OK`           | Befehl angenommen                              |
 | `ERROR <msg>`  | Fehler (`INVALID_ID`, `UNKNOWN_CMD`)           |
+
+Nach dem Loslassen bleibt der Taster ausgewählt. Er sendet erst wieder `PRESS`, wenn der Pi `LEDCLR` geschickt hat (der Server tut das am Tonende) oder ein anderer Taster gedrückt wurde.
 
 ### Serial: Pi → ESP32
 
@@ -257,6 +268,13 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 ohne Warn
 
 ## Dokumentation
 
+| Handbuch | Für wen |
+|----------|---------|
+| [Anwenderdoku](docs/handbuch/anwenderdoku.md) | Panel anschließen, bedienen, Bilder und Töne austauschen, Störungen beheben |
+| [Entwicklerdoku](docs/handbuch/entwicklerdoku.md) | Firmware, Protokoll, Server und Dashboard ändern, testen und ausliefern |
+
+Nachschlagen:
+
 | Dokument                                                                 | Beschreibung                    |
 |--------------------------------------------------------------------------|---------------------------------|
 | [QUICKSTART.md](docs/md/QUICKSTART.md)                                   | Schnelleinstieg                 |
@@ -284,7 +302,7 @@ Steht der Server noch auf 10 Medien, verwirft er die Taster 11 bis 100 ohne Warn
 
 Die KiCad-Projekte sind mit KiCad 10 erstellt. Einstieg und Prüfstatus stehen jeweils in der README des Ordners.
 
-Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (Build mit `make`, XeLaTeX + latexmk, Schriften liegen bei).
+PDFs baut `make`, die Schriften liegen bei: die beiden Handbücher in [`docs/handbuch/`](docs/handbuch/README.md) (pandoc, XeLaTeX, `rsvg-convert`), die ausführliche Projektdokumentation und die Präsentation in [`docs/latex/`](docs/latex/) (XeLaTeX, latexmk).
 
 ## Entwicklungsphasen
 
@@ -298,7 +316,7 @@ Die LaTeX-Quellen der PDF-Dokumentation liegen in [`docs/latex/`](docs/latex/) (
 
 [MIT License](LICENSE) – © 2026 Unger Robotics
 
-Die Schriften in `docs/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben.
+Ausnahmen: Die Schriften in `docs/latex/fonts/` und `docs/handbuch/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben. Logo und QR-Code in `docs/handbuch/latex/` stehen nicht unter der MIT-Lizenz ([Details](docs/handbuch/latex/LICENSE)).
 
 ## Autor
 

@@ -89,7 +89,7 @@ VERBOTEN:
 | Datei | Verantwortung |
 |-------|---------------|
 | `io_task.cpp` | 200 Hz Hauptschleife, koordiniert alle Module |
-| `serial_task.cpp` | USB-CDC Protokoll, PRESS/RELEASE senden |
+| `serial_task.cpp` | USB-CDC Protokoll, PRESS senden (RELEASE nur mit `LATCH_SELECTION=false`) |
 
 ### Logic Layer
 
@@ -159,7 +159,7 @@ s_btn_debounced[] ──► Selection ──► active_changed?
                                    Serial-Task
                                          │
                                          ▼
-                                 "PRESS 001" / "RELEASE 001"
+                                 "PRESS 001"
                                          │
                                          ▼
                                       USB-CDC

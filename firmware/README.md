@@ -2,7 +2,7 @@
 
 **ESP32-S3 Firmware fuer 10-100 Taster mit LED-Feedback**
 
-Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen)
+Firmware 2.5.1 | Phase 7 (Pi-Integration abgeschlossen)
 
 ## Ueberblick
 
@@ -17,7 +17,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 │  • Web Dashboard  │   LEDSET 001     │  • LED-PWM        │
 └───────────────────┘                  └─────────┬─────────┘
         │                                        │ SPI
-        ▼ http://raspberrypi.local:8080              ┌───────┴───────┐
+        ▼ Port 8080                      ┌───────┴───────┐
    ┌─────────┐                           │               │
    │ Browser │                     ┌─────┴─────┐   ┌─────┴─────┐
    │Dashboard│                     │  CD4021B  │   │  74HC595  │
@@ -60,12 +60,14 @@ READY
 FW selection-panel v2.5.1
 ```
 
+Die Zeilen kommen nur nach einem Neustart. Läuft der ESP32 schon, liefert `VERSION` die Version.
+
 ### Entwicklung
 
 ```bash
 ./tools/format.sh             # Code formatieren (clang-format)
 ./tools/lint.sh               # Statische Analyse (cppcheck)
-pio check                     # PlatformIO Check
+./tools/naming.sh             # Bezeichner pruefen (clang-tidy)
 ```
 
 ## Architektur
@@ -111,7 +113,8 @@ firmware/
 │   └── CODING_STANDARD.md# Code-Stil
 ├── tools/                # Hilfsskripte
 │   ├── format.sh         # clang-format
-│   └── lint.sh           # cppcheck
+│   ├── lint.sh           # cppcheck
+│   └── naming.sh         # clang-tidy, Bezeichner
 ├── platformio.ini
 ├── CLAUDE.md             # KI-Assistenz Kontext
 ├── CONTRIBUTING.md       # Beitragsrichtlinien
@@ -149,10 +152,10 @@ constexpr uint8_t LED_COUNT = 100;
 | `READY` | System bereit |
 | `FW <version>` | Firmware-Version |
 | `PRESS <id>` | Taster gedrueckt (001-100) |
-| `RELEASE <id>` | Taster losgelassen |
+| `RELEASE <id>` | Auswahl beendet, nur mit `LATCH_SELECTION = false` |
 | `PONG` | Antwort auf PING |
-| `OK` | Befehl ausgefuehrt |
-| `ERROR <msg>` | Fehler |
+| `OK` | Befehl angenommen |
+| `ERROR <msg>` | `INVALID_ID` oder `UNKNOWN_CMD` |
 
 ### Pi → ESP32
 
@@ -169,6 +172,8 @@ constexpr uint8_t LED_COUNT = 100;
 | `HELP` | Hilfe anzeigen |
 
 **Wichtig:** Alle IDs sind 1-basiert und 3-stellig formatiert (001-100).
+
+Nach dem Loslassen bleibt der Taster ausgewählt (`LATCH_SELECTION = true`). Derselbe Taster sendet erst nach `LEDCLR` oder nach einem anderen Taster wieder `PRESS`.
 
 ## Hardware
 
@@ -192,7 +197,7 @@ constexpr uint8_t LED_COUNT = 100;
 | 74HC595 | Schieberegister (Output) | 2 |
 | Taster | 6×6 mm Tactile | 10 |
 | LED | 5 mm | 10 |
-| Widerstand | 330Ω-3kΩ (LED) | 10 |
+| Widerstand | 220-330 Ω (LED, je Farbe) | 10 |
 | Widerstand | 10kΩ (Pull-up) | 10 |
 | Kondensator | 100nF (Abblockkondensator) | 4 |
 
@@ -207,6 +212,8 @@ constexpr bool SERIAL_PROTOCOL_ONLY = false;
 ```
 
 ## Dokumentation
+
+Einstieg in Aufbau, Test und Betrieb des ganzen Systems: [Entwicklerdoku](../docs/handbuch/entwicklerdoku.md).
 
 | Dokument | Inhalt |
 |----------|--------|

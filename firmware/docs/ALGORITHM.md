@@ -124,7 +124,7 @@ Aktive LED:     0       1       2       3       3       3*
 
 | LATCH_SELECTION | Alle losgelassen | Verhalten |
 |-----------------|------------------|-----------|
-| true | active_id bleibt | LED bleibt an |
+| true | active_id bleibt | LED bleibt an, bis `LEDCLR` kommt oder ein anderer Taster gedrueckt wird. Derselbe Taster loest so lange nicht erneut aus |
 | false | active_id = 0 | LED geht aus |
 
 ## Bit-Mapping
@@ -135,10 +135,10 @@ CD4021B (Input) und 74HC595 (Output) haben unterschiedliche Bit-Reihenfolgen.
 
 ### CD4021B: MSB-first
 
-Der CD4021B gibt Bit 7 (P1) zuerst aus, dann Bit 6 (P2), usw.
+Der CD4021B gibt PI-8 (Taster 1) zuerst aus, dann PI-7 (Taster 2) usw. Mit MSB-first landet das erste Bit in Bit 7.
 
 ```
-Physisch:     P1  P2  P3  P4  P5  P6  P7  P8
+Eingang PI-:  8   7   6   5   4   3   2   1
               │   │   │   │   │   │   │   │
 Byte 0:      [b7][b6][b5][b4][b3][b2][b1][b0]
               │
@@ -237,14 +237,14 @@ Taster mit Pull-Up-Widerstaenden sind Active-Low: 0 = gedrueckt, 1 = losgelassen
          │
         10k
          │
-         ├──── CD4021B P1
+         ├──── CD4021B PI-8
          │
        Taster
          │
         GND
 
-Offen:    P1 = HIGH (1) = losgelassen
-Gedrueckt: P1 = LOW (0)  = gedrueckt
+Offen:     PI-8 = HIGH (1) = losgelassen
+Gedrueckt: PI-8 = LOW (0)  = gedrueckt
 ```
 
 ### Loesung
@@ -305,7 +305,7 @@ Zeit:            0us                  100us                  150us
 
 ### CD4021B (Input)
 
-Daten fliessen von IC0 zu IC12. Das erste empfangene Byte enthaelt Taster 1-8.
+Daten fliessen von IC12 zu IC0, IC0 haengt mit Q8 am ESP32. Das erste empfangene Byte enthaelt Taster 1-8.
 
 ```
 MISO ◄── Q8 [IC0] ◄── DS ◄── Q8 [IC1] ◄── DS ◄── ... ◄── [IC12]

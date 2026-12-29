@@ -1,6 +1,6 @@
 # Selection Panel: Raspberry Pi Integration (Phase 7)
 
-Version 2.5.3 | Raspberry Pi 5 + ESP32-S3 | Stand: 2026-01-31
+Version 2.5.3 | Raspberry Pi 5 + ESP32-S3 | Stand: 2026-12-29
 
 ## Übersicht
 
@@ -33,7 +33,7 @@ In Phase 7 wird der ESP32-S3 zum reinen I/O-Controller. Der Raspberry Pi 5 über
 ┌─────────────────────────────────────────┴───────────────────────────────────┐
 │                           ESP32-S3 (XIAO)                                   │
 │                                                                             │
-│   PRESS/RELEASE Events ──────────────▶ Serial TX                            │
+│   PRESS-Events ──────────────────────▶ Serial TX                            │
 │   LED-Steuerung ◀──────────────────── Serial RX (LEDSET, optional)          │
 │                                                                             │
 │   Hinweis: ESP32 setzt LED bei Tastendruck selbst (ESP32_SETS_LED_LOCALLY)  │
@@ -59,7 +59,8 @@ Der Server liest den Port aus der Umgebungsvariable `SERIAL_PORT`. Ist sie nicht
 
 ```bash
 # Manueller Start mit festem Port
-SERIAL_PORT="/dev/serial/by-id/usb-Espressif_..." python server.py
+cd ~/selection_panel
+SERIAL_PORT="/dev/serial/by-id/usb-Espressif_..." venv/bin/python server/server.py
 ```
 
 ### Berechtigungen
@@ -71,8 +72,8 @@ sudo usermod -aG dialout $USER
 
 # Verbindung testen
 screen $SERIAL_PORT 115200
-# → READY
-# → FW selection-panel v2.5.1
+# PING eingeben → PONG
+# READY und FW … erscheinen nur nach einem Neustart des ESP32
 ```
 
 ## Server-Architektur
@@ -159,9 +160,10 @@ Die Kommunikation zwischen Server und Browser erfolgt über WebSocket:
 | `READY` | ESP32 bereit | `READY` |
 | `FW <version>` | Firmware-Version | `FW selection-panel v2.5.1` |
 | `PRESS <id>` | Taster gedrückt | `PRESS 001` |
-| `RELEASE <id>` | Taster losgelassen | `RELEASE 001` |
+| `RELEASE <id>` | Auswahl beendet, nur mit `LATCH_SELECTION = false` | `RELEASE 001` |
 | `PONG` | Antwort auf PING | `PONG` |
-| `OK` | Befehl ausgeführt | `OK` |
+| `OK` | Befehl angenommen | `OK` |
+| `ERROR <msg>` | Fehler | `ERROR INVALID_ID`, `ERROR UNKNOWN_CMD` |
 
 ### Pi → ESP32
 
@@ -171,7 +173,7 @@ Die Kommunikation zwischen Server und Browser erfolgt über WebSocket:
 | `LEDCLR` | Alle LEDs aus | Nach Audio-Ende |
 | `PING` | Verbindungstest | Bei Bedarf |
 
-**Wichtig:** Mit `ESP32_SETS_LED_LOCALLY=True` setzt der ESP32 die LED bei Tastendruck selbst. Der Server muss dann nur noch `LEDCLR` nach Audio-Ende senden.
+**Wichtig:** Mit `ESP32_SETS_LED_LOCALLY=True` setzt der ESP32 die LED bei Tastendruck selbst. Der Server muss dann nur noch `LEDCLR` nach Audio-Ende senden. Erst danach (oder nach einem anderen Taster) meldet sich derselbe Taster wieder.
 
 ## Datenfluss
 
@@ -242,8 +244,8 @@ Das Dashboard (`index.html` + `app.js`) bietet:
 
 ```bash
 # Server starten
-cd /home/pi/selection_panel/server
-python3 server.py
+cd /home/pi/selection_panel
+venv/bin/python server/server.py
 
 # Browser öffnen
 # Lokal:   http://localhost:8080/
@@ -258,7 +260,7 @@ python3 server.py
 curl http://raspberrypi.local:8080/status | jq
 
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": null,
@@ -266,13 +268,14 @@ curl http://raspberrypi.local:8080/status | jq
   "serial_connected": true,
   "serial_port": "/dev/serial/by-id/...",
   "media_missing": 0,
+  "missing_files": [],
   "esp32_local_led": true
 }
 ```
 
 ## USB-Port-Verwaltung (AMR-Koexistenz)
 
-Auf dem Pi läuft auch das AMR-Projekt, das denselben ESP32-Port nutzen kann. Ein **flock-basiertes Locking** verhindert Konflikte:
+Laufen auf demselben Pi weitere Projekte mit ESP32, etwa ein Roboter (AMR), darf jeden Port nur ein Programm öffnen. Ein **flock-basiertes Locking** verhindert Konflikte:
 
 ### Lock-Mechanismus
 
@@ -281,7 +284,7 @@ Auf dem Pi läuft auch das AMR-Projekt, das denselben ESP32-Port nutzen kann. Ei
 /var/lock/esp32-serial.lock
 
 # Selection Panel: Non-blocking (startet nicht wenn belegt)
-flock -n /var/lock/esp32-serial.lock python3 server.py
+flock -n /var/lock/esp32-serial.lock venv/bin/python server/server.py
 
 # AMR Agent: Blocking (wartet bis frei)
 flock /var/lock/esp32-serial.lock micro_ros_agent ...
@@ -291,7 +294,7 @@ flock /var/lock/esp32-serial.lock micro_ros_agent ...
 
 ```bash
 # → Selection Panel Modus
-sudo systemctl stop selection-panel.service  # Falls AMR läuft
+cd /home/pi/amr/docker && sudo docker compose -p docker stop microros_agent  # Falls AMR läuft
 sudo systemctl start selection-panel.service
 sudo journalctl -u selection-panel.service -f
 
@@ -337,6 +340,12 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
+### Verhalten im Betrieb
+
+- **USB-Kabel gezogen:** Der Server meldet `Serial-Lesefehler: Verbindung getrennt` und versucht es alle 5 s erneut. Ein Neustart ist nicht nötig.
+- **Panel oder ESP32 getauscht:** Der by-id-Pfad enthält die Kennung des ESP32. Den neuen Pfad in `SERIAL_PORT` eintragen, dann `sudo systemctl daemon-reload` und den Dienst neu starten.
+- **Sperre belegt:** `flock -n` beendet sich sofort, systemd startet den Dienst alle 5 s neu, bis die Sperre frei ist.
+
 ### Aktivierung
 
 ```bash
@@ -374,7 +383,7 @@ server/media/
 Der Server prüft beim Start ob alle erwarteten Medien vorhanden sind:
 
 ```
-2026-01-08 [INFO] Medien-Validierung: 10/10 vollständig
+2026-01-08 [INFO] Medien-Validierung: 10/10 vollstaendig
 
 # Oder bei fehlenden Dateien:
 2026-01-08 [WARNING] Fehlende Medien: 2 Dateien
@@ -406,16 +415,19 @@ lsusb | grep Espressif
 ls -la /dev/serial/by-id/
 ls /dev/ttyACM*
 
-# Falls Pfad geändert: In server.py anpassen
+# Fehlt das Gerät: Datenkabel statt Ladekabel verwenden
+# Pfad geändert: SERIAL_PORT in der systemd-Unit anpassen, dann
+# sudo systemctl daemon-reload && sudo systemctl restart selection-panel
 ```
 
 ### Keine READY-Nachricht
 
 ```bash
-# Serial direkt testen
-screen /dev/ttyACM0 115200
-# ESP32 per Reset-Taste neu starten
-# → READY sollte erscheinen
+# READY kommt nur nach einem Neustart des ESP32. Läuft er schon, mit PING prüfen:
+sudo systemctl stop selection-panel
+screen $SERIAL_PORT 115200
+# PING eingeben → PONG
+# oder ESP32 per Reset-Taste neu starten → READY
 ```
 
 ### WebSocket verbindet nicht
@@ -466,4 +478,4 @@ Das Medien-Preloading im Browser reduziert die Latenz erheblich.
 
 ---
 
-*Stand: 2026-01-31 | Version 2.5.3*
+*Stand: 2026-12-29 | Version 2.5.3*

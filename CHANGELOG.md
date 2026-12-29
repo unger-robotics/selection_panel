@@ -34,6 +34,8 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Hinzugefügt
 
+- **Handbücher** in `docs/handbuch/`: Anwenderdoku (anschließen, bedienen, Medien austauschen, Störungen beheben) und Entwicklerdoku (Aufbau, Protokoll, Server, Dashboard, Tests, Betrieb). `make` baut daraus PDFs mit den Werkzeugen aus `schreiben_md_pdf`.
+
 - **Server unter macOS**: `server.py` findet das Panel unter `/dev/cu.usbmodem*` und stellt den Port selbst ein. Taster, LEDs und Dashboard lassen sich damit ohne Raspberry Pi nutzen.
 
 - Leitfäden für Namen, Kommentare, lokale Tests und Git in `docs/konventionen/`.
@@ -51,7 +53,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 - **Server**: Serial-Port kommt aus der Umgebungsvariable `SERIAL_PORT` statt aus dem Code. Ohne Angabe sucht der Server bei jedem Verbindungsversuch nach `/dev/serial/by-id/usb-Espressif*` (Fallback `/dev/ttyACM0`) und warnt bei mehreren Treffern. `/status` zeigt den genutzten Port. Fehlt das Gerät, steht „Serial-Port nicht gefunden“ im Log statt eines stty-Fehlers.
 - **Konventionen**: Bezeichner und Schnittstellenkommentare in `firmware/`, Docstrings in `server/` und `scripts/` folgen `docs/konventionen/`. Das Verhalten ist unverändert, der Maschinencode bitgleich. Neu sind `firmware/tools/naming.sh`, `firmware/.clang-tidy` und `pyproject.toml` für die Prüfung.
 - **Projektstruktur**: `doc/` heißt jetzt `docs/`. Verweise, `.gitignore`, HTML-Konverter und LaTeX-Anleitung sind angepasst. Ältere Einträge nennen noch den alten Pfad.
-- **Dokumentation**: README und CLAUDE.md überarbeitet und mit Firmware und Server abgeglichen. systemd-Vorlage in PI-INTEGRATION mit `Environment=SERIAL_PORT=…`.
+- **Dokumentation**: README, CLAUDE.md, `docs/md/`, `docs/latex/` und `firmware/docs/` überarbeitet und mit Firmware und Server abgeglichen. systemd-Vorlage in PI-INTEGRATION mit `Environment=SERIAL_PORT=…`.
 
 ### Behoben
 
@@ -67,6 +69,13 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 - **Firmware-Build**: Plattform für `firmware/`, die F04-Firmware und die Hardware-Testphasen 2, 4, 5 und 6 auf `espressif32@6.13.0` festgelegt. Ohne feste Version nahm PlatformIO eine neuere Plattform mit Arduino-ESP32 ab 3.x, in der `ledcSetup` und `ledcAttachPin` fehlen.
 - **README**: Der Server verwirft Taster-IDs über `NUM_MEDIA` ohne Warnung im Log, die beschriebene Meldung erscheint nicht.
 - **Testmedien-Generator**: `scripts/generate_test_media.sh` löschte ohne Zielangabe alle `*.jpg` und `*.mp3` in `server/media/` vor der ersten Konvertierung; schlug diese fehl, waren die eingecheckten Medien verloren. Jetzt entstehen alle Dateien in einem Zwischenordner und werden geprüft (Bild lesbar, Audio mit Laufzeit), bevor sie übernommen werden. Standardziel ist `server/media-test/`; ein nicht leeres Ziel wird nur mit `--ersetzen` angefasst, und die bisherigen Medien wandern dann nach `<Ziel>.vorher-<Zeitstempel>/`. Schrift für ImageMagick 7 wird ausdrücklich gesetzt (`TESTMEDIEN_FONT`, sonst Systemschrift); ohne sie scheiterte die Bilderzeugung mit Homebrew-ImageMagick.
+- **Dokumentation**, Angaben, die nicht zum Code passten:
+  - `RELEASE` sendet die Firmware nur mit `LATCH_SELECTION = false`. Derselbe Taster löst erst nach `LEDCLR` oder einem anderen Taster wieder aus.
+  - Taster-Bit ist `7 - ((id - 1) % 8)`, Taster 1 liegt an PI-8 und kommt zuerst. Beim CD4021B geht Q8 des hinteren Chips an DS des vorderen.
+  - Fehlertexte heißen `ERROR INVALID_ID` und `ERROR UNKNOWN_CMD`.
+  - `READY` kommt nur nach einem Neustart des ESP32. Das Python-Beispiel im README wartete sonst endlos.
+  - Die LED leuchtet nach der Entprellung (30 ms), nicht nach unter 1 ms.
+  - Pfade, erwartete Ausgaben und Versionsnummern in QUICKSTART, RUNBOOK, COMMANDS und PI-INTEGRATION; tote Links in `docs/konventionen/`.
 - **Dokumentation**: Nicht existierende Serial-Befehle (`TEST`, `STOP`, `QRESET`, `HELLO`) entfernt. STATUS-Ausgabe (`CURLED`, `BTNS`, `LEDS`, `HEAP`, `MODE`, `OK`), HELP-Ausgabe und Firmware-Versionsstring (`FW selection-panel v2.5.1`) an die Firmware angepasst. Bit-Mapping-Beispiel korrigiert (Taster 1 = IC0 Bit 7).
 
 ### Sicherheit

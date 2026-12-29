@@ -2,9 +2,9 @@
 
 > Phasen und Status. Details: siehe [SPEC.md](SPEC.md), Tests: siehe [RUNBOOK.md](RUNBOOK.md)
 
-| Version | 2.5.2 |
+| Version | 2.5.3 |
 |---------|-------|
-| Stand | 2026-01-08 |
+| Stand | 2026-12-29 |
 
 ---
 
@@ -74,7 +74,7 @@ Phase 9: Produktivbetrieb     ◯
 | Preempt (curl) | ✅ |
 | Ende → LEDCLR | ✅ |
 | WebSocket Broadcast | ✅ |
-| LED-Latenz < 1ms | ✅ |
+| LED-Latenz < 1ms nach Entprellung | ✅ |
 | Dashboard-Latenz < 50ms | ✅ |
 
 **Meilenstein M6:** ✅ Prototyp mit 10 Tastern voll funktionsfähig.
@@ -112,6 +112,8 @@ Phase 9: Produktivbetrieb     ◯
 | Medien-Validierung | ✅ |
 | Health-Check Endpoint | ✅ |
 | systemd-Service | ✅ |
+| Port über `SERIAL_PORT`, Betrieb unter macOS | ✅ |
+| Reconnect nach gezogenem USB-Kabel (am Pi mit Panel geprüft) | ✅ |
 
 ### Dokumentation
 
@@ -120,6 +122,7 @@ Phase 9: Produktivbetrieb     ◯
 | PI-INTEGRATION.md | ✅ |
 | PROTOCOL.md | ✅ |
 | SPEC.md aktualisiert | ✅ |
+| [Anwenderdoku](../handbuch/anwenderdoku.md) und [Entwicklerdoku](../handbuch/entwicklerdoku.md) | ✅ |
 
 **Meilenstein M7:** ✅ Pi-Integration mit Serial + WebSocket funktionsfähig.
 
@@ -135,14 +138,15 @@ Phase 9: Produktivbetrieb     ◯
 | 13× 74HC595 kaskadieren | ◯ |
 | 100 Taster verdrahten | ◯ |
 | 100 LEDs verdrahten | ◯ |
-| PCB-Design (KiCad) | ◯ |
+| PCB-Design (KiCad) | Entwurf [España 100 E3](../../stromlaufplan-leiterplatine/Espana100-E3/), ohne Fertigungsfreigabe |
 | Lineare Verdrahtung | ◯ |
 
 ### Software
 
 | Aufgabe | Status |
 |---------|--------|
-| `PROTOTYPE_MODE = False` | ◯ |
+| Server: `PROTOTYPE_MODE = False` | ◯ |
+| Dashboard: `CONFIG.numMedia = 100` | ◯ |
 | BTN_COUNT = 100, LED_COUNT = 100 | ◯ |
 | 100 Medien-Sets | ◯ |
 
@@ -176,15 +180,16 @@ Phase 9: Produktivbetrieb     ◯
 
 | Problem | Lösung | Version |
 |---------|--------|---------|
-| LED-Latenz durch Roundtrip | ESP32 setzt LED lokal (< 1ms) | FW 2.5.2 |
+| LED-Latenz durch Roundtrip | ESP32 setzt LED lokal | FW 2.5.2 |
 | Dashboard-Latenz | Medien-Preloading + Cache | Dashboard 2.5.1 |
 | Sequentielle Server-Aktionen | `asyncio.gather()` für Parallelität | Server 2.5.2 |
 | iOS Audio-Unlock fehlgeschlagen | AudioContext API + Fallback | Dashboard 2.5.1 |
 | ESP32-S3 USB-CDC fragmentiert | `Serial.flush()` nach jedem Event | FW 2.5.2 |
 | pyserial funktioniert nicht | `os.open` + `stty` statt pyserial | Server 2.5.2 |
 | CD4021B First-Bit-Problem | digitalRead() vor SPI | FW 2.5.2 |
-| CD4021B Timing-Probleme | Längere Load-Pulse (2µs) | FW 2.5.2 |
+| CD4021B Timing-Probleme | Längere Load-Pulse (heute 5 µs) | FW 2.5.2 |
 | Serial-Pfad instabil | by-id Pfad verwenden | Server 2.5.2 |
+| Server hängt nach gezogenem Kabel | `POLLHUP` auswerten, `O_NOCTTY`, Reconnect nach 5 s | nach 2.5.3 |
 
 ---
 
@@ -202,7 +207,7 @@ Phase 9: Produktivbetrieb     ◯
 
 ## Nächste Schritte
 
-1. [ ] Schaltplan (KiCad)
+1. [x] Schaltplan (KiCad), Freigabe der Platine offen
 2. [ ] Lineare Verdrahtung (kein Bit-Mapping nötig)
 3. [ ] 100 Medien-Sets erstellen
 4. [ ] End-to-End Tests (100×)
@@ -214,13 +219,13 @@ Phase 9: Produktivbetrieb     ◯
 
 | Komponente | Prototyp (aktuell) | Produktion (geplant) |
 |------------|----------|------------|
-| Firmware | 2.5.2 | 3.0.0 |
-| Server | 2.5.2 | 3.0.0 |
+| Firmware | 2.5.1 | 3.0.0 |
+| Server | 2.5.3 | 3.0.0 |
 | Dashboard | 2.5.1 | 3.0.0 |
-| Hardware | 2× ICs | 26× ICs |
+| Hardware | 4× ICs | 26× ICs |
 | Taster | 10 | 100 |
 | Medien | 001–010 | 001–100 |
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

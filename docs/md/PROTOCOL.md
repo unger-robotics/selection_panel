@@ -1,6 +1,6 @@
 # Selection Panel: Protokoll-Referenz
 
-Version 2.5.2 | Serial + WebSocket API | Stand: 2026-01-08
+Version 2.5.3 | Serial + WebSocket API | Stand: 2026-12-29
 
 ## Übersicht
 
@@ -32,7 +32,7 @@ READY
 FW selection-panel v2.5.1
 ```
 
-Der Server sollte auf `READY` warten, bevor er Befehle sendet. Empfohlener Timeout: 5 Sekunden.
+`READY` kommt genau einmal nach jedem Neustart des ESP32. Wer den ESP32 selbst neu startet, wartet mit Befehlen bis zu dieser Zeile (Timeout 5 Sekunden). Läuft der ESP32 schon, kommt `READY` nicht mehr; dann die Verbindung mit `PING` prüfen. `server.py` wartet nicht auf `READY`, sondern gilt als verbunden, sobald der Port offen ist.
 
 ### WebSocket (Server ↔ Browser)
 
@@ -64,14 +64,17 @@ FW selection-panel v2.5.1
 
 ### PRESS / RELEASE
 
-Taster-Events. Die ID ist 1-basiert (001-100).
+Taster-Events nach der Entprellung (30 ms). Die ID ist 1-basiert (001-100).
 
 ```
 PRESS 001
 RELEASE 001
 ```
 
-Die Events werden erst nach erfolgreicher Entprellung (30 ms) gesendet.
+Gemeldet wird eine Änderung der **Auswahl**, nicht jede Bewegung des Tasters:
+
+- `PRESS` kommt, wenn ein anderer Taster als der aktuell ausgewählte gedrückt wird. Derselbe Taster meldet sich erst nach `LEDCLR` oder nach einem anderen Taster wieder.
+- `RELEASE` kommt nur mit `LATCH_SELECTION = false`, sobald kein Taster mehr gedrückt ist. Im Auslieferungszustand (`true`) bleibt die Auswahl nach dem Loslassen bestehen, die Firmware sendet nichts.
 
 ### PONG
 
@@ -84,7 +87,7 @@ Antwort auf `PING`.
 
 ### OK
 
-Bestätigung nach erfolgreich ausgeführtem Befehl.
+Der Befehl ist gültig und an den IO-Task übergeben. Die LED folgt im nächsten Zyklus (5 ms).
 
 ```
 ← LEDSET 005
@@ -97,10 +100,10 @@ Fehlermeldung bei ungültigem Befehl oder Parameter.
 
 ```
 ← FOOBAR
-→ ERROR unknown command
+→ ERROR UNKNOWN_CMD
 
 ← LEDSET 999
-→ ERROR invalid id
+→ ERROR INVALID_ID
 ```
 
 ## Befehle Pi → ESP32
@@ -209,16 +212,15 @@ Schaltet alle LEDs an.
 
 | Fehlermeldung | Ursache | Lösung |
 |---------------|---------|--------|
-| `ERROR unknown command` | Unbekannter Befehl | Befehlsname prüfen |
-| `ERROR invalid id` | ID außerhalb 1-100 | ID-Bereich prüfen |
-| `ERROR missing id` | ID fehlt | `LEDSET <id>` mit ID |
+| `ERROR UNKNOWN_CMD` | Unbekannter Befehl, Kleinschreibung oder `LEDSET` ganz ohne ID | Befehl prüfen |
+| `ERROR INVALID_ID` | ID außerhalb 1 bis `LED_COUNT` (Prototyp: 10) oder keine Zahl | ID-Bereich prüfen |
 
 ## Timing
 
 | Parameter | Wert | Beschreibung |
 |-----------|------|--------------|
 | Baudrate | 115200 | 8N1 |
-| Event-Latenz | < 35 ms | Abtastung + Entprellung |
+| Event-Latenz | ca. 30-35 ms | nach dem letzten Prellen: Entprellung + Abtastung |
 | Befehl-Antwort | < 5 ms | Typische Antwortzeit |
 
 Die Event-Latenz setzt sich zusammen aus:
@@ -227,6 +229,8 @@ Die Event-Latenz setzt sich zusammen aus:
 - Serial: < 1 ms
 
 ## Protokoll-Muster
+
+Die Beispiele gelten für den Auslieferungszustand (`LATCH_SELECTION = true`). Der ESP32 schaltet bei jedem `PRESS` zuerst selbst auf die eine LED des Tasters um.
 
 ### Echo-Modus (LED folgt Taster)
 
@@ -240,7 +244,11 @@ while True:
 
 ### Toggle-Modus
 
+Nach jedem `PRESS` den ganzen LED-Zustand neu senden. `LEDCLR` löscht dabei die Auswahl, sonst meldet sich derselbe Taster nicht noch einmal. Die LED-Queue der Firmware fasst 8 Befehle und wird alle 5 ms geleert, deshalb die kurze Pause.
+
 ```python
+import time
+
 led_state = [False] * 10
 
 while True:
@@ -249,10 +257,11 @@ while True:
         btn_id = int(line.split()[1])
         led_state[btn_id - 1] = not led_state[btn_id - 1]
         
-        if led_state[btn_id - 1]:
-            ser.write(f"LEDON {btn_id:03d}\n".encode())
-        else:
-            ser.write(f"LEDOFF {btn_id:03d}\n".encode())
+        ser.write(b"LEDCLR\n")
+        for led_id, an in enumerate(led_state, start=1):
+            if an:
+                ser.write(f"LEDON {led_id:03d}\n".encode())
+                time.sleep(0.005)
 ```
 
 ### Sequenz-Modus
@@ -287,16 +296,19 @@ LEDSET 099
 
 ## Debug-Modus
 
-Mit `SERIAL_PROTOCOL_ONLY = false` in config.h werden zusätzliche Debug-Informationen ausgegeben. Diese sollten vom Parser ignoriert werden:
+Mit `SERIAL_PROTOCOL_ONLY = false` in config.h werden zusätzliche Debug-Informationen ausgegeben. Ereignisse beginnen dann mit `>>> `, danach folgen mehrere Debug-Zeilen:
 
 ```
-[IO] Raw: 0xFF 0xFF
-[IO] Debounced: 0xFE 0xFF
-PRESS 001
-[IO] LED: 0x01 0x00
+>>> PRESS 001
+---
+BTN RAW:    IC0: 01111111 (0x7F) | IC1: 11111111 (0xFF)
+BTN DEB:    IC0: 01111111 (0x7F) | IC1: 11111111 (0xFF)
+Active LED (One-Hot): 1
+LED STATE:  IC0: 00000001 (0x01) | IC1: 00000000 (0x00)
+Pressed: 1
 ```
 
-Für Produktivbetrieb: `SERIAL_PROTOCOL_ONLY = true` verwenden.
+Der Server versteht dieses Format nicht. Für den Betrieb mit `server.py` immer `SERIAL_PROTOCOL_ONLY = true` verwenden.
 
 ## Beispiel-Session
 
@@ -323,12 +335,11 @@ Vollständige Beispiel-Kommunikation:
 # Benutzer drückt Taster 3
 → PRESS 003
 
-# Pi schaltet LED 3 an
+# LED 3 leuchtet schon (vom ESP32 geschaltet), LEDSET ist möglich, aber unnötig
 ← LEDSET 003
 → OK
 
-# Benutzer lässt Taster 3 los
-→ RELEASE 003
+# Benutzer lässt Taster 3 los: keine Meldung (LATCH_SELECTION = true)
 
 # Benutzer drückt Taster 7
 → PRESS 007
@@ -351,7 +362,7 @@ Vollständige Beispiel-Kommunikation:
 
 # Ungültiger Befehl
 ← FOOBAR
-→ ERROR unknown command
+→ ERROR UNKNOWN_CMD
 ```
 
 ---
@@ -426,8 +437,8 @@ Der Server bietet zusätzliche HTTP-Endpoints:
 | Endpoint | Beschreibung | Beispiel-Antwort |
 |----------|--------------|------------------|
 | `GET /` | Dashboard (index.html) | HTML |
-| `GET /status` | Server-Status | `{"version":"2.5.2","serial_connected":true,...}` |
-| `GET /health` | Health-Check | `{"status":"healthy"}` |
+| `GET /status` | Server-Status | `{"version":"2.5.3","serial_connected":true,...}` |
+| `GET /health` | Health-Check (200/503) | `{"status":"healthy","serial":true,"media_complete":true}` |
 | `GET /test/play/{id}` | Simuliert Tastendruck | `OK: play 3` |
 | `GET /test/stop` | Stoppt Wiedergabe | `OK: stopped` |
 | `GET /static/` | Statische Dateien | JS, CSS, Favicon |
@@ -441,7 +452,7 @@ curl http://raspberrypi.local:8080/status | jq
 
 ```json
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "mode": "prototype",
   "num_media": 10,
   "current_button": 3,
@@ -449,16 +460,17 @@ curl http://raspberrypi.local:8080/status | jq
   "serial_connected": true,
   "serial_port": "/dev/serial/by-id/...",
   "media_missing": 0,
+  "missing_files": [],
   "esp32_local_led": true
 }
 ```
 
 ## Besonderheit: ESP32 setzt LED lokal
 
-Mit `ESP32_SETS_LED_LOCALLY = true` (Standard) setzt der ESP32 bei Tastendruck die LED selbst. Der Server muss dann nicht `LEDSET` senden – er sendet nur `LEDCLR` wenn das Audio beendet ist.
+Mit `ESP32_SETS_LED_LOCALLY = True` (Standard) setzt der ESP32 bei Tastendruck die LED selbst. Der Server muss dann nicht `LEDSET` senden – er sendet nur `LEDCLR` wenn das Audio beendet ist.
 
-Dies reduziert die Latenz zwischen Tastendruck und LED-Reaktion auf unter 5 ms.
+Die LED leuchtet damit im selben Zyklus, in dem die Entprellung endet, ohne Umweg über den Pi. Meldet kein Browser `ended`, etwa weil „Sound aktivieren“ fehlt, bleibt sie an.
 
 ---
 
-*Stand: 2026-01-08 | Version 2.5.2*
+*Stand: 2026-12-29 | Version 2.5.3*

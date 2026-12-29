@@ -1,7 +1,7 @@
 % =============================================================================
 % RUNBOOK.tex – Betrieb und Troubleshooting
 % Modulares Fragment (kein \documentclass, kein \begin{document})
-% Stand: 2026-01-31 | Version: 2.5.3
+% Stand: 2026-12-29 | Version: 2.5.3
 % =============================================================================
 
 \section{Runbook – Betrieb und Troubleshooting}
@@ -17,7 +17,7 @@ Debugging-Checklisten und Testprozeduren. Befehle: siehe \Cref{sec:commands}.
     \toprule
     \textbf{Metadaten} & \textbf{Wert} \\
     \midrule
-    Stand & 2026-01-31 \\
+    Stand & 2026-12-29 \\
     Version & 2.5.3 \\
     \bottomrule
   \end{tabularx}
@@ -88,7 +88,7 @@ curl http://raspberrypi.local:8080/test/play/5   # Test (1-basiert!)
     Keine Antwort & USB-Port belegt & Server stoppen: \texttt{sudo systemctl stop selection-panel} \\
     Kein Upload & Falscher Port & \texttt{ls /dev/serial/by-id/usb-Espressif*} \\
     Reboot-Schleife & Watchdog & Firmware prüfen \\
-    Fragmentierte Serial-Daten & USB-CDC Timing & Firmware v2.5.3 mit \texttt{Serial.flush()} \\
+    Fragmentierte Serial-Daten & USB-CDC Timing & Firmware ab v2.5.1 mit \texttt{Serial.flush()} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -100,9 +100,12 @@ curl http://raspberrypi.local:8080/test/play/5   # Test (1-basiert!)
 \subsubsection{Port ermitteln (stabil)}
 
 \begin{lstlisting}[style=shell]
-# Stabilen by-id Pfad verwenden (empfohlen)
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* 2>/dev/null | head -1)
-echo "Port: $SERIAL_PORT"
+# Server beenden, der Port vertraegt nur ein Programm
+sudo systemctl stop selection-panel
+
+# Eigenen Pfad ablesen und einsetzen (bei mehreren ESP32 nicht den ersten nehmen)
+ls /dev/serial/by-id/
+SERIAL_PORT=/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00
 
 # Port konfigurieren
 stty -F $SERIAL_PORT 115200 raw -echo
@@ -112,7 +115,7 @@ cat $SERIAL_PORT
 
 # Erwartete Ausgabe bei Tastendruck:
 # PRESS 001
-# RELEASE 001
+# Loslassen meldet die Firmware nicht (LATCH_SELECTION = true)
 \end{lstlisting}
 
 \subsubsection{Befehle senden}
@@ -148,7 +151,7 @@ OK
     \midrule
     \texttt{Permission denied} & Fehlende Rechte & \texttt{sudo usermod -aG dialout \$USER} → Neu einloggen \\
     \texttt{Device busy} & Port belegt & \texttt{sudo fuser /dev/ttyACM0} → Prozess beenden \\
-    Fragmentierte Daten & USB-CDC & Firmware v2.5.3 verwenden \\
+    Fragmentierte Daten & USB-CDC & Firmware ab v2.5.1 verwenden \\
     Keine Daten & Falscher Port & \texttt{ls /dev/serial/by-id/usb-Espressif*} prüfen \\
     Port ändert sich & Instabiler Pfad & by-id Pfad verwenden \\
     \bottomrule
@@ -217,9 +220,9 @@ journalctl -u selection-panel --since "10 min ago"
 sudo systemctl status selection-panel
 
 # Server manuell starten (fuer Debugging)
+sudo systemctl stop selection-panel
 cd ~/selection_panel
-source venv/bin/activate
-python server.py
+venv/bin/python server/server.py
 \end{lstlisting}
 
 \subsubsection{Häufige Server-Probleme}
@@ -232,9 +235,10 @@ python server.py
     \toprule
     \textbf{Symptom} & \textbf{Ursache} & \textbf{Lösung} \\
     \midrule
-    \glqq Serial verbinde...\grqq{} hängt & Port belegt & \texttt{sudo fuser /dev/ttyACM0} \\
-    Taster nicht erkannt & Serial-Fragment & Parser prüfen, Firmware v2.5.3 \\
-    Medien fehlen & Falscher Pfad & \texttt{ls media/} (001.jpg - 010.jpg) \\
+    \glqq Serial-Port nicht gefunden\grqq{} & Kabel oder Kennung falsch & \code{SERIAL\_PORT} in der Unit prüfen \\
+    \glqq Verbindung getrennt\grqq{} & USB-Kabel gezogen & einstecken, Reconnect nach \SI{5}{\second} \\
+    Taster löst nur einmal aus & Tonende nicht gemeldet & \glqq Sound aktivieren\grqq{} klicken oder \texttt{/test/stop} \\
+    Medien fehlen & Falscher Pfad & \texttt{ls server/media/} (001.jpg - 010.jpg) \\
     WebSocket-Fehler & Client-Absturz & Browser neu laden \\
     Health 503 & Serial getrennt & ESP32 Verbindung prüfen \\
     \bottomrule
@@ -249,9 +253,9 @@ python server.py
 
 \begin{enumerate}
   \item Button drücken
-  \item \textbf{LED-Reaktion:} < \SI{1}{\milli\second} (lokal auf ESP32)
+  \item \textbf{LED-Reaktion:} direkt nach der Entprellung (\SI{30}{\milli\second}), ohne Umweg über den Pi
   \item \textbf{Dashboard-Wiedergabe:} < \SI{50}{\milli\second} (aus Cache)
-  \item \textbf{Gesamt:} < \SI{70}{\milli\second}
+  \item \textbf{Gesamt:} < \SI{70}{\milli\second} ab Ende der Entprellung
 \end{enumerate}
 
 \subsubsection{Preempt-Test}
@@ -264,11 +268,12 @@ python server.py
 
 \subsubsection{One-hot Test}
 
-\begin{lstlisting}[style=shell]
-curl http://raspberrypi.local:8080/test/play/5
-curl http://raspberrypi.local:8080/test/play/3
-# Erwartet: Nur LED 3 leuchtet
-\end{lstlisting}
+\begin{enumerate}
+  \item Taster 5 drücken, dann Taster 3
+  \item \textbf{Erwartet:} Nur LED 3 leuchtet
+\end{enumerate}
+
+\texttt{/test/play/<id>} startet nur Bild und Ton. Die LED schaltet der ESP32 beim echten Tastendruck.
 
 \subsubsection{Ende-Test}
 
@@ -303,7 +308,7 @@ done
 \subsubsection{Hardware}
 
 \begin{itemize}
-  \item[$\square$] ESP32 mit Firmware v2.5.3 geflasht
+  \item[$\square$] ESP32 geflasht (\texttt{VERSION} → \texttt{FW selection-panel v2.5.1})
   \item[$\square$] 10 Taster verdrahtet und funktionsfähig
   \item[$\square$] 10 LEDs verdrahtet und funktionsfähig
   \item[$\square$] USB-Kabel ESP32 ↔ Pi verbunden (Daten, nicht nur Laden!)
@@ -314,28 +319,28 @@ done
 \begin{itemize}
   \item[$\square$] Repository auf Pi geklont
   \item[$\square$] venv erstellt: \texttt{python3 -m venv venv}
-  \item[$\square$] Pakete installiert: \texttt{pip install aiohttp}
-  \item[$\square$] server.py vorhanden (v2.5.3)
+  \item[$\square$] Pakete installiert: \texttt{venv/bin/pip install -r server/requirements.txt}
+  \item[$\square$] \filep{server/server.py} vorhanden (v2.5.3)
 \end{itemize}
 
 \subsubsection{Medien}
 
 \begin{itemize}
-  \item[$\square$] 10 Bilder: \texttt{media/001.jpg} - \texttt{media/010.jpg}
-  \item[$\square$] 10 Audio: \texttt{media/001.mp3} - \texttt{media/010.mp3}
+  \item[$\square$] 10 Bilder: \texttt{server/media/001.jpg} - \texttt{010.jpg}
+  \item[$\square$] 10 Audio: \texttt{server/media/001.mp3} - \texttt{010.mp3}
 \end{itemize}
 
 \subsubsection{Tests}
 
 \begin{itemize}
-  \item[$\square$] Serial-Test: \texttt{cat /dev/serial/by-id/usb-Espressif*} zeigt PRESS/RELEASE
+  \item[$\square$] Serial-Test: \texttt{cat /dev/serial/by-id/usb-Espressif*} zeigt PRESS
   \item[$\square$] Server startet ohne Fehler
   \item[$\square$] Dashboard öffnet sich
   \item[$\square$] \glqq Sound aktivieren\grqq{} funktioniert
   \item[$\square$] Preload abgeschlossen (\glqq 10/10 OK\grqq)
   \item[$\square$] Alle 10 Taster erkannt
   \item[$\square$] Zuordnung Taster → Medien korrekt
-  \item[$\square$] LED-Reaktion < \SI{1}{\milli\second} ✓
+  \item[$\square$] LED leuchtet beim Drücken ohne sichtbare Verzögerung
   \item[$\square$] Dashboard-Latenz < \SI{50}{\milli\second} ✓
   \item[$\square$] Preempt-Test bestanden
 \end{itemize}
@@ -354,8 +359,8 @@ done
 
 \begin{lstlisting}[style=shell]
 # Medien zaehlen
-ls ~/selection_panel/media/*.jpg 2>/dev/null | wc -l
-ls ~/selection_panel/media/*.mp3 2>/dev/null | wc -l
+ls ~/selection_panel/server/media/*.jpg 2>/dev/null | wc -l
+ls ~/selection_panel/server/media/*.mp3 2>/dev/null | wc -l
 
 # Service-Status
 systemctl is-active selection-panel
@@ -370,17 +375,16 @@ sudo fuser /dev/ttyACM0
 lsusb | grep -i espressif
 
 # Serial-Port finden (stabil)
-ls /dev/serial/by-id/usb-Espressif*
+ls /dev/serial/by-id/
 
 # Firewall oeffnen (falls noetig)
 sudo ufw allow 8080/tcp
 
 # Server-Version
-grep -m1 "VERSION" ~/selection_panel/server.py
+grep -m1 "^VERSION" ~/selection_panel/server/server.py
 
-# Firmware-Version (ueber Serial)
-SERIAL_PORT=$(ls /dev/serial/by-id/usb-Espressif* | head -1)
-echo "VERSION" > $SERIAL_PORT && sleep 0.5 && cat $SERIAL_PORT
+# Firmware-Version (steht nach einem Neustart des ESP32 im Log)
+journalctl -u selection-panel | grep "Firmware" | tail -1
 \end{lstlisting}
 
 % -----------------------------------------------------------------------------
@@ -396,12 +400,12 @@ echo "VERSION" > $SERIAL_PORT && sleep 0.5 && cat $SERIAL_PORT
     \textbf{Problem} & \textbf{Status} & \textbf{Lösung} \\
     \midrule
     iOS Audio-Unlock fehlgeschlagen & ✓ & Dashboard v2.5.1 mit AudioContext API \\
-    ESP32-S3 USB-CDC fragmentiert & ✓ & Firmware v2.5.3 mit \texttt{Serial.flush()} \\
+    ESP32-S3 USB-CDC fragmentiert & ✓ & Firmware ab v2.5.1 mit \texttt{Serial.flush()} \\
     pyserial funktioniert nicht & ✓ & Server v2.5.3 mit \texttt{os.open} \\
     CD4021B First-Bit-Problem & ✓ & First-Bit-Rescue in Firmware \\
-    CD4021B Timing & ✓ & \SI{2}{\micro\second} Load-Pulse \\
+    CD4021B Timing & ✓ & \SI{5}{\micro\second} Load-Puls \\
     0-basiert vs 1-basiert & ✓ & Durchgängig 1-basiert \\
-    LED-Latenz durch Roundtrip & ✓ & Firmware v2.5.3 (lokal < \SI{1}{\milli\second}) \\
+    LED-Latenz durch Roundtrip & ✓ & ESP32 schaltet die LED selbst \\
     Dashboard-Latenz & ✓ & Dashboard v2.5.1 (Preload < \SI{50}{\milli\second}) \\
     Serial-Pfad instabil & ✓ & by-id Pfad verwenden \\
     \bottomrule
