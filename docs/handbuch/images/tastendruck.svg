@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" font-family="TeX Gyre Pagella">
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3A4A5E"/></marker>
+  </defs>
+  <rect width="1000" height="700" fill="#FFFFFF"/>
+  <g stroke="#9AA8B8" stroke-width="2" stroke-dasharray="7 6"><line x1="150" y1="76" x2="150" y2="680"/><line x1="500" y1="76" x2="500" y2="680"/><line x1="850" y1="76" x2="850" y2="680"/></g>
+  <g stroke-width="2.5"><rect x="50" y="18" width="200" height="58" rx="10" fill="#E0F7FA" stroke="#00838F"/><rect x="400" y="18" width="200" height="58" rx="10" fill="#E8F5E9" stroke="#2E7D32"/><rect x="750" y="18" width="200" height="58" rx="10" fill="#FFF3E0" stroke="#E65100"/></g>
+  <g font-size="24" font-weight="bold" fill="#1A2533" text-anchor="middle"><text x="150" y="55">ESP32-S3</text><text x="500" y="55">Server</text><text x="850" y="55">Browser</text></g>
+
+  <g stroke-width="2"><rect x="30" y="104" width="240" height="98" rx="8" fill="#E0F7FA" stroke="#00838F"/><rect x="380" y="232" width="240" height="68" rx="8" fill="#E8F5E9" stroke="#2E7D32"/><rect x="730" y="380" width="240" height="98" rx="8" fill="#FFF3E0" stroke="#E65100"/><rect x="380" y="530" width="240" height="68" rx="8" fill="#E8F5E9" stroke="#2E7D32"/><rect x="30" y="620" width="240" height="62" rx="8" fill="#E0F7FA" stroke="#00838F"/></g>
+  <g font-size="20" fill="#1A2533" text-anchor="middle">
+    <text x="150" y="132">Taster 3 gedrückt,</text><text x="150" y="160">30 ms entprellt,</text><text x="150" y="188">LED 3 an</text>
+    <text x="500" y="260">merkt sich</text><text x="500" y="287" font-family="JetBrains Mono" font-size="18">current_id = 3</text>
+    <text x="850" y="408">zeigt 003.jpg,</text><text x="850" y="436">spielt 003.mp3</text><text x="850" y="464">bis zum Ende</text>
+    <text x="500" y="558">ID noch aktuell?</text><text x="500" y="585">Dann LED löschen</text>
+    <text x="150" y="646">alle LEDs aus,</text><text x="150" y="672">Auswahl gelöscht</text>
+  </g>
+  <g stroke="#3A4A5E" stroke-width="3" marker-end="url(#pfeil)">
+    <line x1="154" y1="226" x2="374" y2="258"/><line x1="504" y1="326" x2="844" y2="326"/><line x1="504" y1="366" x2="724" y2="404"/><line x1="846" y1="502" x2="626" y2="552"/><line x1="496" y1="612" x2="276" y2="646"/>
+  </g>
+  <g font-size="18" font-family="JetBrains Mono" fill="#00838F">
+    <text x="284" y="226">PRESS 003</text>
+    <text x="640" y="316">{"type":"stop"}</text><text x="522" y="358">{"type":"play","id":3}</text>
+    <text x="572" y="498">{"type":"ended","id":3}</text><text x="396" y="652">LEDCLR</text>
+  </g>
+</svg>

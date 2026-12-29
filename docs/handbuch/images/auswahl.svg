@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" font-family="TeX Gyre Pagella">
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3A4A5E"/></marker>
+  </defs>
+  <rect width="1000" height="400" fill="#FFFFFF"/>
+  <g stroke-width="2.5"><rect x="20" y="130" width="250" height="110" rx="55" fill="#FFFFFF" stroke="#3A4A5E"/><rect x="600" y="130" width="250" height="110" rx="55" fill="#E0F7FA" stroke="#00838F"/></g>
+  <g text-anchor="middle" fill="#1A2533"><text x="145" y="180" font-size="24" font-weight="bold">keine Auswahl</text><text x="145" y="210" font-size="20" fill="#5C6E82">alle LEDs aus</text><text x="725" y="180" font-size="24" font-weight="bold">Auswahl n</text><text x="725" y="210" font-size="20" fill="#5C6E82">LED n leuchtet</text></g>
+  <g fill="none" stroke="#3A4A5E" stroke-width="3" marker-end="url(#pfeil)">
+    <path d="M250,142 C 350,92 520,92 616,140"/><path d="M616,230 C 520,280 350,280 252,230"/>
+    <path d="M690,128 C 670,62 780,62 762,126"/><path d="M690,242 C 670,310 780,310 762,246"/>
+  </g>
+  <g font-size="20" fill="#1A2533" text-anchor="middle">
+    <text x="433" y="56">Taster n gedrückt</text><text x="433" y="84" font-family="JetBrains Mono" font-size="18" fill="#00838F">PRESS n</text>
+    <text x="433" y="300" font-family="JetBrains Mono" font-size="18" fill="#00838F">LEDCLR</text><text x="410" y="328">vom Server nach dem Tonende</text>
+    <text x="725" y="30">anderer Taster m: Auswahl wird m, <tspan font-family="JetBrains Mono" font-size="18" fill="#00838F">PRESS m</tspan></text>
+    <text x="725" y="344">Taster n erneut oder losgelassen:</text><text x="725" y="372">keine Meldung</text>
+  </g>
+</svg>

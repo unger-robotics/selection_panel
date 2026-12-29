@@ -1,8 +1,9 @@
 # Prüft Namen (N) und Docstrings (D) nach docs/konventionen: ruff check .
 # Bewusst select statt extend-select: weitere Ruff-Regeln sind noch nicht vereinbart.
 [tool.ruff]
-# Platinen-Software gehört zu geprüften Lieferständen.
-extend-exclude = ["stromlaufplan-leiterplatine"]
+# Platinen-Software gehört zu geprüften Lieferständen, docs/handbuch/latex ist
+# eine unveränderte Kopie aus schreiben_md_pdf.
+extend-exclude = ["stromlaufplan-leiterplatine", "docs/handbuch/latex"]
 
 [tool.ruff.lint]
 select = ["N", "D"]

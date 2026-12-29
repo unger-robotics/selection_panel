@@ -27,3 +27,7 @@ CLAUDE.local.md
 # LaTeX-Build (PDFs lokal mit make in docs/latex bauen)
 docs/latex/build/
 docs/latex/main/out/
+
+# Handbuch-PDFs (lokal mit make in docs/handbuch bauen)
+docs/handbuch/*.pdf
+docs/handbuch/images/*.pdf
