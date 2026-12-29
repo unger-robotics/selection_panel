@@ -36,7 +36,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 - **Handbücher** in `docs/handbuch/`: Kurzübersicht auf einer DIN-A4-Seite (was das Projekt macht, wie es startet), Anwenderdoku (anschließen, bedienen, Medien austauschen, Störungen beheben) und Entwicklerdoku (Aufbau, Protokoll, Server, Dashboard, Tests, Betrieb). `make` baut daraus PDFs mit den Werkzeugen aus `schreiben_md_pdf`.
 
-- **Bilder und Demo-Video** in `docs/images/`: Foto des Prototyps, Video mit Panel und Dashboard (24 s, ohne Ton) und Dashboard-Screenshot, eingebunden in der README.
+- **Bilder und Demo-Video** in `docs/images/`: Foto des Prototyps, Video mit Panel und Dashboard (24 s, ohne Ton), kurze Animation daraus (WebP, 6 s) und Dashboard-Screenshot, eingebunden in der README.
 
 - **XIAO ESP32-S3 Plus** als zweites passendes Modul dokumentiert (16 MB Flash, gleiche Pins D0-D10). Firmware und Verdrahtung unverändert.
 

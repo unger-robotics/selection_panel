@@ -10,10 +10,10 @@ Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.m
 
 Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und LED-Feedback. Ein ESP32-S3 (Seeed XIAO) liest die Taster über CD4021B-Schieberegister ein und steuert die LEDs über 74HC595. Ein Raspberry Pi 5 übernimmt die Anwendungslogik: Jeder Tastendruck startet im Web-Dashboard ein Bild mit Audio (aiohttp + WebSocket).
 
-| Panel in Aktion (Video, 24 s, ohne Ton) | Dashboard während der Wiedergabe |
+| Panel in Aktion | Dashboard während der Wiedergabe |
 |:--:|:--:|
-| [![Taster 10 gewählt: LED 10 leuchtet, der Bildschirm zeigt Bild 010](docs/images/panel-demo.jpg)](docs/images/panel-demo.mp4?raw=true) | ![Dashboard mit Bild 007 und Fortschrittsbalken](docs/images/dashboard-007.jpg) |
-| [Video herunterladen (MP4, 2,8 MB)](docs/images/panel-demo.mp4?raw=true) | Bild und Ton zu Taster 7 |
+| <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/panel-demo.jpg"><img src="docs/images/panel-demo.webp" width="380" alt="Animation: Nach einem Druck auf Taster 3 und dann auf Taster 7 leuchtet die passende LED, und der Bildschirm zeigt Bild 003 und Bild 007"></picture> | <img src="docs/images/dashboard-007.jpg" width="380" alt="Dashboard mit Bild 007 und Fortschrittsbalken"> |
+| Taster 3, dann 7 · [Video herunterladen (MP4, 2,8 MB)](docs/images/panel-demo.mp4?raw=true) | Bild und Ton zu Taster 7 |
 
 ```
 ┌───────────────────┐     USB-CDC      ┌───────────────────┐
