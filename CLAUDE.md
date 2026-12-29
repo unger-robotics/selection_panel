@@ -216,7 +216,7 @@ Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit 
 - **Gemeinsamer SPI-Bus**: CD4021B (MODE1, 500kHz) und 74HC595 (MODE0, 1MHz) teilen SCK. `SpiGuard` (RAII) stellt korrekten Modus-Wechsel sicher.
 - **First-Bit-Problem**: CD4021B gibt Q8 sofort nach Parallel-Load aus, vor dem ersten Takt. Lösung: `digitalRead()` erfasst es vor dem SPI-Transfer in `cd4021.cpp`.
 - **Queue-Entkopplung**: io_task blockiert nie; serial_task kann langsam sein. LogEvent-Queue liefert atomare Snapshots.
-- **Active-Low Taster**: Pull-up-Widerstände bedeuten 0 = gedrückt. Nutze `activeLow_pressed()` aus `bitops.h`.
+- **Active-Low Taster**: Pull-up-Widerstände bedeuten 0 = gedrückt. Nutze `is_button_pressed()` aus `bitops.h`.
 - **LED-Refresh**: Wegen geteiltem SPI-Bus wird LED-Zustand jeden Zyklus aufgefrischt, um Glitches zu verhindern.
 
 ### FreeRTOS-Timing
@@ -297,11 +297,12 @@ Andere Befehle beantwortet die Firmware mit `ERROR UNKNOWN_CMD`.
 | Element | Stil | Beispiel |
 |---------|------|----------|
 | Dateien | snake_case | `spi_bus.cpp` |
-| Typen (Struct) | snake_case + `_t` | `log_event_t` |
-| Typen (Enum) | snake_case + `_e` | `led_command_e` |
+| Typen (Struct, Enum, Alias) | PascalCase | `LogEvent`, `LedCommand` |
 | Funktionen | snake_case | `start_io_task` |
 | Klassen | PascalCase | `SpiBus` |
-| Private Member | `_` Präfix | `_mtx` |
+| Private Member | `_` Suffix | `mtx_`, `raw_prev_` |
+| Modul-lokale Variablen (`static`) | `s_` Präfix | `s_log_queue` |
+| Größen mit Einheit | Einheit am Ende | `now_ms`, `SPI_HZ_BTN` |
 | Konstanten | UPPER_SNAKE_CASE | `BTN_COUNT` |
 
 Für neuen Code gelten zusätzlich die Leitfäden in `docs/konventionen/` (Einheiten im Namen wie `sample_age_ms`, Schnittstellenkommentare mit Einheit und Grenzen). Bei Widersprüchen hat die Tabelle oben Vorrang, vorhandene Namen bleiben. Commit-Präfixe und Scopes: `docs/md/GIT.md`.

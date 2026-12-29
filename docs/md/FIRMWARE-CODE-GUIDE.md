@@ -132,11 +132,11 @@ static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
 // ============================================================================
 // Active-Low Hilfsfunktionen (Taster: 0 = gedrückt, Pull-up!)
 // ============================================================================
-static inline bool activeLow_pressed(const uint8_t* arr, uint8_t id) {
+static inline bool is_button_pressed(const uint8_t* arr, uint8_t id) {
     return !((arr[btn_byte(id)] >> btn_bit(id)) & 1);
 }
 
-static inline void activeLow_setPressed(uint8_t* arr, uint8_t id, bool pressed) {
+static inline void set_button_pressed(uint8_t* arr, uint8_t id, bool pressed) {
     uint8_t mask = 1 << btn_bit(id);
     if (pressed) arr[btn_byte(id)] &= ~mask;  // 0 = gedrückt
     else         arr[btn_byte(id)] |= mask;   // 1 = losgelassen
@@ -145,7 +145,7 @@ static inline void activeLow_setPressed(uint8_t* arr, uint8_t id, bool pressed) 
 // ============================================================================
 // LED-Hilfsfunktionen
 // ============================================================================
-static inline bool led_on(const uint8_t* arr, uint8_t id) {
+static inline bool is_led_on(const uint8_t* arr, uint8_t id) {
     return (arr[led_byte(id)] >> led_bit(id)) & 1;
 }
 
@@ -197,7 +197,7 @@ public:
 class Cd4021 {
 public:
     void init();
-    void readRaw(SpiBus& bus, uint8_t* out);  // Liest alle Taster
+    void read_raw(SpiBus& bus, uint8_t* out);  // Liest alle Taster
 private:
     SPISettings spi_{SPI_HZ_BTN, MSBFIRST, SPI_MODE_BTN};
 };
@@ -206,7 +206,7 @@ private:
 **First-Bit-Problem:** Nach Parallel-Load (P/S HIGH→LOW) liegt das erste Bit (PI-1) bereits an Q8 an – bevor der erste Clock kommt! Die Lösung:
 
 ```cpp
-void Cd4021::readRaw(SpiBus& bus, uint8_t* out) {
+void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
     delayMicroseconds(2);
@@ -231,10 +231,10 @@ void Cd4021::readRaw(SpiBus& bus, uint8_t* out) {
 class Hc595 {
 public:
     void init();
-    void setBrightness(uint8_t percent);  // PWM via OE
+    void set_brightness(uint8_t percent);  // PWM via OE
     void write(SpiBus& bus, uint8_t* state);
 private:
-    void maskUnused(uint8_t* state);  // Ghost-LEDs verhindern
+    void mask_unused(uint8_t* state);  // Ghost-LEDs verhindern
     void latch();  // Shift → Output Register
     SPISettings spi_{SPI_HZ_LED, MSBFIRST, SPI_MODE_LED};
 };
@@ -323,7 +323,7 @@ void io_loop() {
         uint32_t now = millis();
 
         // 1. Taster einlesen
-        cd4021.readRaw(bus, raw);
+        cd4021.read_raw(bus, raw);
         bool rawChg = memcmp(raw, rawPrev, BTN_BYTES) != 0;
 
         // 2. Entprellen

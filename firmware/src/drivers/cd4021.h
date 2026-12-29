@@ -2,12 +2,12 @@
  * @file cd4021.h
  * @brief CD4021B Treiber (Parallel-In/Serial-Out Schieberegister)
  *
- * Liest Taster ueber Hardware-SPI ein.
+ * Liest Taster über Hardware-SPI ein.
  *
  * Besonderheit "First-Bit-Problem":
  * Nach Parallel-Load liegt Q8 sofort an, BEVOR der erste Clock kommt.
  * SPI samplet aber erst NACH der ersten Flanke -> Bit 1 geht verloren.
- * Loesung: Erstes Bit vor SPI per digitalRead() sichern.
+ * Lösung: Erstes Bit vor SPI per digitalRead() sichern.
  */
 #ifndef CD4021_H
 #define CD4021_H
@@ -25,7 +25,7 @@
 // =============================================================================
 
 /**
- * @brief Treiber fuer CD4021B Schieberegister (Taster-Input)
+ * @brief Treiber für CD4021B Schieberegister (Taster-Input)
  */
 class Cd4021 {
 public:
@@ -37,12 +37,12 @@ public:
     /**
      * @brief Liest alle Taster (mit First-Bit-Korrektur)
      * @param bus SPI-Bus Instanz
-     * @param out Ausgabe-Array [BTN_BYTES]
+     * @param[out] out Rohzustand [BTN_BYTES], active-low (0 = gedrückt)
      */
-    void readRaw(SpiBus& bus, uint8_t* out);
+    void read_raw(SpiBus& bus, uint8_t* out);
 
 private:
-    SPISettings _spi{SPI_HZ_BTN, MSBFIRST, SPI_MODE_BTN};  /**< SPI-Einstellungen */
+    SPISettings spi_settings_{SPI_HZ_BTN, MSBFIRST, SPI_MODE_BTN};  /**< SPI-Einstellungen */
 };
 
 #endif // CD4021_H

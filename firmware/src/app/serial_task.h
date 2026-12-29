@@ -1,10 +1,10 @@
 /**
  * @file serial_task.h
- * @brief Serial Task fuer Pi-Kommunikation
+ * @brief Serial Task für Pi-Kommunikation
  *
  * Verantwortung:
- * - Empfaengt Log-Events aus Queue -> sendet PRESS/RELEASE an Pi
- * - Empfaengt Befehle vom Pi -> steuert LEDs ueber Callback
+ * - Empfängt Log-Events aus Queue -> sendet PRESS/RELEASE an Pi
+ * - Empfängt Befehle vom Pi -> steuert LEDs über Callback
  * - Einzige Stelle die Serial I/O macht
  *
  * Protokoll (1-basiert, 3-stellig):
@@ -30,33 +30,33 @@
 /**
  * @brief LED-Befehle vom Pi
  */
-typedef enum led_command {
+enum LedCommand {
     LED_CMD_SET,    /**< One-hot: nur diese LED an */
     LED_CMD_ON,     /**< Additiv: LED einschalten */
     LED_CMD_OFF,    /**< Additiv: LED ausschalten */
     LED_CMD_CLEAR,  /**< Alle LEDs aus */
     LED_CMD_ALL     /**< Alle LEDs an */
-} led_command_e;
+};
 
 /**
- * @brief Callback-Typ fuer LED-Steuerung (implementiert in io_task)
+ * @brief Callback-Typ für LED-Steuerung (implementiert in io_task)
  */
-typedef void (*led_control_callback_t)(led_command_e cmd, uint8_t id);
+using LedControlCallback = void (*)(LedCommand cmd, uint8_t id);
 
 // =============================================================================
-// OEFFENTLICHE FUNKTIONEN
+// ÖFFENTLICHE FUNKTIONEN
 // =============================================================================
 
 /**
  * @brief Startet den Serial-Task auf CORE_APP mit PRIO_SERIAL
- * @param log_queue Queue fuer Log-Events
+ * @param log_queue Queue für Log-Events
  */
 void start_serial_task(QueueHandle_t log_queue);
 
 /**
- * @brief Registriert Callback fuer LED-Befehle vom Pi
- * @param callback Callback-Funktion
+ * @brief Registriert Callback für LED-Befehle vom Pi
+ * @param[in] callback Wird im Serial-Task aufgerufen und darf nicht blockieren
  */
-void set_led_callback(led_control_callback_t callback);
+void set_led_callback(LedControlCallback callback);
 
 #endif // SERIAL_TASK_H

@@ -3,10 +3,10 @@
  * @brief Serial Task Implementation (v2.5.1 - Robuste USB-CDC Kommunikation)
  *
  * Problem: USB-CDC kann Nachrichten fragmentieren (z.B. "PRE" + "SS 001\n")
- * Loesung:
+ * Lösung:
  *   1. Komplette Zeile als ein write() senden (nicht printf)
  *   2. Kurzer Delay nach flush() damit USB-Paket abgeschlossen wird
- *   3. Server hat zusaetzlich Fragment-Timeout
+ *   3. Server hat zusätzlich Fragment-Timeout
  */
 
 // =============================================================================
@@ -28,25 +28,25 @@
 // MODUL-LOKALE VARIABLEN
 // =============================================================================
 
-static QueueHandle_t _log_queue = nullptr;
-static led_control_callback_t _led_callback = nullptr;
+static QueueHandle_t s_log_queue = nullptr;
+static LedControlCallback s_led_callback = nullptr;
 
-// Letzter aktiver Button (fuer RELEASE-Erkennung)
-static uint8_t _last_active_id = 0;
+// Letzter aktiver Button (für RELEASE-Erkennung)
+static uint8_t s_last_active_id = 0;
 
 // Serial-Eingabepuffer
-static char _rx_buffer[64];
-static size_t _rx_index = 0;
+static char s_rx_buffer[64];
+static size_t s_rx_index = 0;
 
-// TX-Puffer fuer atomische Sends
-static char _tx_buffer[64];
+// TX-Puffer für atomische Sends
+static char s_tx_buffer[64];
 
 // =============================================================================
 // PRIVATE DEBUG HILFSFUNKTIONEN
 // =============================================================================
 
 /**
- * @brief Gibt Byte als Binaerzahl aus
+ * @brief Gibt Byte als Binärzahl aus
  */
 static void print_binary(uint8_t value) {
     for (int8_t bit = 7; bit >= 0; --bit) {
@@ -57,8 +57,7 @@ static void print_binary(uint8_t value) {
 /**
  * @brief Gibt Byte-Array mit Label aus
  */
-static void print_byte_array(const char *label, const uint8_t *arr,
-                             size_t bytes) {
+static void print_byte_array(const char *label, const uint8_t *arr, size_t bytes) {
     Serial.print(label);
     for (size_t i = 0; i < bytes; ++i) {
         if (i) {
@@ -72,13 +71,13 @@ static void print_byte_array(const char *label, const uint8_t *arr,
 }
 
 /**
- * @brief Gibt Liste der gedrueckten Taster aus
+ * @brief Gibt Liste der gedrückten Taster aus
  */
 static void print_pressed_list(const uint8_t *deb) {
     Serial.print("Pressed: ");
     bool any = false;
     for (uint8_t id = 1; id <= BTN_COUNT; ++id) {
-        if (activeLow_pressed(deb, id)) {
+        if (is_button_pressed(deb, id)) {
             Serial.printf("%u ", id);
             any = true;
         }
@@ -95,10 +94,9 @@ static void print_pressed_list(const uint8_t *deb) {
 static void print_buttons_verbose(const uint8_t *raw, const uint8_t *deb) {
     Serial.println("Buttons per ID (RAW/DEB)  [pressed=1 | released=0]");
     for (uint8_t id = 1; id <= BTN_COUNT; ++id) {
-        Serial.printf("  T%02u  IC%u b%u   RAW=%u  DEB=%u\n", id,
-                      (unsigned)btn_byte(id), (unsigned)btn_bit(id),
-                      activeLow_pressed(raw, id) ? 1u : 0u,
-                      activeLow_pressed(deb, id) ? 1u : 0u);
+        Serial.printf("  T%02u  IC%u b%u   RAW=%u  DEB=%u\n", id, (unsigned)btn_byte(id),
+                      (unsigned)btn_bit(id), is_button_pressed(raw, id) ? 1u : 0u,
+                      is_button_pressed(deb, id) ? 1u : 0u);
     }
 }
 
@@ -108,9 +106,8 @@ static void print_buttons_verbose(const uint8_t *raw, const uint8_t *deb) {
 static void print_leds_verbose(const uint8_t *led) {
     Serial.println("LEDs per ID (STATE)  [on=1 | off=0]");
     for (uint8_t id = 1; id <= LED_COUNT; ++id) {
-        Serial.printf("  LED%02u  IC%u b%u   STATE=%u\n", id,
-                      (unsigned)led_byte(id), (unsigned)led_bit(id),
-                      led_on(led, id) ? 1u : 0u);
+        Serial.printf("  LED%02u  IC%u b%u   STATE=%u\n", id, (unsigned)led_byte(id),
+                      (unsigned)led_bit(id), is_led_on(led, id) ? 1u : 0u);
     }
 }
 
@@ -119,7 +116,7 @@ static void print_leds_verbose(const uint8_t *led) {
 // =============================================================================
 
 /**
- * @brief Sendet eine Zeile atomar ueber USB-CDC
+ * @brief Sendet eine Zeile atomar über USB-CDC
  * @note USB-CDC hat 64-Byte Pakete, printf kann fragmentieren
  */
 static void send_line(const char *line) {
@@ -135,22 +132,30 @@ static void send_line(const char *line) {
 static void send_linef(const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
-    vsnprintf(_tx_buffer, sizeof(_tx_buffer), fmt, args);
+    vsnprintf(s_tx_buffer, sizeof(s_tx_buffer), fmt, args);
     va_end(args);
-    send_line(_tx_buffer);
+    send_line(s_tx_buffer);
 }
 
 // =============================================================================
 // PRIVATE PROTOKOLL-FUNKTIONEN (ESP32 -> Pi)
 // =============================================================================
 
-static void send_pong() { send_line("PONG"); }
+static void send_pong() {
+    send_line("PONG");
+}
 
-static void send_ok() { send_line("OK"); }
+static void send_ok() {
+    send_line("OK");
+}
 
-static void send_error(const char *msg) { send_linef("ERROR %s", msg); }
+static void send_error(const char *msg) {
+    send_linef("ERROR %s", msg);
+}
 
-static void send_version() { send_line("FW selection-panel v2.5.1"); }
+static void send_version() {
+    send_line("FW selection-panel v2.5.1");
+}
 
 static void send_help() {
     send_line("Commands: PING, STATUS, VERSION, HELP");
@@ -158,7 +163,7 @@ static void send_help() {
 }
 
 static void send_status() {
-    send_linef("CURLED %u", _last_active_id);
+    send_linef("CURLED %u", s_last_active_id);
     send_linef("BTNS %u", BTN_COUNT);
     send_linef("LEDS %u", LED_COUNT);
     send_linef("HEAP %u", ESP.getFreeHeap());
@@ -166,9 +171,13 @@ static void send_status() {
     send_ok();
 }
 
-static void send_press(uint8_t id) { send_linef("PRESS %03u", id); }
+static void send_press(uint8_t id) {
+    send_linef("PRESS %03u", id);
+}
 
-static void send_release(uint8_t id) { send_linef("RELEASE %03u", id); }
+static void send_release(uint8_t id) {
+    send_linef("RELEASE %03u", id);
+}
 
 // =============================================================================
 // PRIVATE BEFEHLSVERARBEITUNG (Pi -> ESP32)
@@ -180,7 +189,7 @@ static void send_release(uint8_t id) { send_linef("RELEASE %03u", id); }
  */
 static int parse_id(const char *str) {
     while (*str == ' ') {
-        str++; // Leerzeichen ueberspringen
+        str++; // Leerzeichen überspringen
     }
     int id = atoi(str);
     if (id >= 1 && id <= LED_COUNT) {
@@ -220,17 +229,17 @@ static void process_command(const char *cmd) {
 
     // --- LED-Befehle ohne ID ---
     if (strcmp(cmd, "LEDCLR") == 0) {
-        if (_led_callback != nullptr) {
-            _led_callback(LED_CMD_CLEAR, 0);
-            _last_active_id = 0;
+        if (s_led_callback != nullptr) {
+            s_led_callback(LED_CMD_CLEAR, 0);
+            s_last_active_id = 0;
         }
         send_ok();
         return;
     }
 
     if (strcmp(cmd, "LEDALL") == 0) {
-        if (_led_callback != nullptr) {
-            _led_callback(LED_CMD_ALL, 0);
+        if (s_led_callback != nullptr) {
+            s_led_callback(LED_CMD_ALL, 0);
         }
         send_ok();
         return;
@@ -240,9 +249,9 @@ static void process_command(const char *cmd) {
     if (strncmp(cmd, "LEDSET ", 7) == 0) {
         int id = parse_id(cmd + 7);
         if (id > 0) {
-            if (_led_callback != nullptr) {
-                _led_callback(LED_CMD_SET, (uint8_t)id);
-                _last_active_id = (uint8_t)id;
+            if (s_led_callback != nullptr) {
+                s_led_callback(LED_CMD_SET, (uint8_t)id);
+                s_last_active_id = (uint8_t)id;
             }
             send_ok();
         } else {
@@ -254,8 +263,8 @@ static void process_command(const char *cmd) {
     if (strncmp(cmd, "LEDON ", 6) == 0) {
         int id = parse_id(cmd + 6);
         if (id > 0) {
-            if (_led_callback != nullptr) {
-                _led_callback(LED_CMD_ON, (uint8_t)id);
+            if (s_led_callback != nullptr) {
+                s_led_callback(LED_CMD_ON, (uint8_t)id);
             }
             send_ok();
         } else {
@@ -267,8 +276,8 @@ static void process_command(const char *cmd) {
     if (strncmp(cmd, "LEDOFF ", 7) == 0) {
         int id = parse_id(cmd + 7);
         if (id > 0) {
-            if (_led_callback != nullptr) {
-                _led_callback(LED_CMD_OFF, (uint8_t)id);
+            if (s_led_callback != nullptr) {
+                s_led_callback(LED_CMD_OFF, (uint8_t)id);
             }
             send_ok();
         } else {
@@ -290,19 +299,19 @@ static void read_serial_input() {
 
         // Zeilenende erkannt
         if (c == '\n' || c == '\r') {
-            if (_rx_index > 0) {
-                _rx_buffer[_rx_index] = '\0';
-                process_command(_rx_buffer);
-                _rx_index = 0;
+            if (s_rx_index > 0) {
+                s_rx_buffer[s_rx_index] = '\0';
+                process_command(s_rx_buffer);
+                s_rx_index = 0;
             }
         }
-        // Zeichen zum Puffer hinzufuegen
-        else if (_rx_index < sizeof(_rx_buffer) - 1) {
-            _rx_buffer[_rx_index++] = c;
+        // Zeichen zum Puffer hinzufügen
+        else if (s_rx_index < sizeof(s_rx_buffer) - 1) {
+            s_rx_buffer[s_rx_index++] = c;
         }
         // Puffer voll -> verwerfen und neu starten
         else {
-            _rx_index = 0;
+            s_rx_index = 0;
         }
     }
 }
@@ -327,7 +336,7 @@ static void serial_task_function(void *) {
             send_line("FW selection-panel v2.5.1");
         }
     } else {
-        // Debug-Modus: Ausfuehrlicher Header
+        // Debug-Modus: Ausführlicher Header
         Serial.println();
         Serial.println("========================================");
         Serial.println("Selection Panel v2.5.1");
@@ -336,20 +345,19 @@ static void serial_task_function(void *) {
         Serial.printf("LED_COUNT:       %u\n", LED_COUNT);
         Serial.printf("IO_PERIOD_MS:    %u\n", IO_PERIOD_MS);
         Serial.printf("DEBOUNCE_MS:     %u\n", DEBOUNCE_MS);
-        Serial.printf("LATCH_SELECTION: %s\n",
-                      LATCH_SELECTION ? "true" : "false");
+        Serial.printf("LATCH_SELECTION: %s\n", LATCH_SELECTION ? "true" : "false");
         Serial.println("========================================");
         send_line("READY");
     }
 
-    log_event_t event = {};
+    LogEvent event = {};
 
     for (;;) {
-        // 1) Serial-Eingabe pruefen (Befehle vom Pi)
+        // 1) Serial-Eingabe prüfen (Befehle vom Pi)
         read_serial_input();
 
         // 2) Queue mit Timeout lesen
-        if (xQueueReceive(_log_queue, &event, pdMS_TO_TICKS(10)) == pdTRUE) {
+        if (xQueueReceive(s_log_queue, &event, pdMS_TO_TICKS(10)) == pdTRUE) {
 
             if (SERIAL_PROTOCOL_ONLY) {
                 // --- Protokoll-Modus: Nur PRESS/RELEASE senden ---
@@ -357,24 +365,24 @@ static void serial_task_function(void *) {
                     if (event.active_id > 0 && event.active_id <= BTN_COUNT) {
                         // Neuer Button aktiv -> PRESS senden
                         send_press(event.active_id);
-                        _last_active_id = event.active_id;
-                    } else if (_last_active_id > 0) {
+                        s_last_active_id = event.active_id;
+                    } else if (s_last_active_id > 0) {
                         // Kein Button mehr aktiv -> RELEASE senden
-                        send_release(_last_active_id);
-                        _last_active_id = 0;
+                        send_release(s_last_active_id);
+                        s_last_active_id = 0;
                     }
                 }
                 continue;
             }
 
-            // --- Debug-Modus: Ausfuehrliche Ausgabe ---
+            // --- Debug-Modus: Ausführliche Ausgabe ---
             if (event.active_changed) {
                 if (event.active_id > 0) {
                     Serial.printf(">>> PRESS %03u\n", event.active_id);
-                    _last_active_id = event.active_id;
-                } else if (_last_active_id > 0) {
-                    Serial.printf(">>> RELEASE %03u\n", _last_active_id);
-                    _last_active_id = 0;
+                    s_last_active_id = event.active_id;
+                } else if (s_last_active_id > 0) {
+                    Serial.printf(">>> RELEASE %03u\n", s_last_active_id);
+                    s_last_active_id = 0;
                 }
             }
 
@@ -396,15 +404,15 @@ static void serial_task_function(void *) {
 }
 
 // =============================================================================
-// OEFFENTLICHE FUNKTIONEN
+// ÖFFENTLICHE FUNKTIONEN
 // =============================================================================
 
 void start_serial_task(QueueHandle_t log_queue) {
-    _log_queue = log_queue;
-    xTaskCreatePinnedToCore(serial_task_function, "Serial", 8192, nullptr,
-                            PRIO_SERIAL, nullptr, CORE_APP);
+    s_log_queue = log_queue;
+    xTaskCreatePinnedToCore(serial_task_function, "Serial", 8192, nullptr, PRIO_SERIAL, nullptr,
+                            CORE_APP);
 }
 
-void set_led_callback(led_control_callback_t callback) {
-    _led_callback = callback;
+void set_led_callback(LedControlCallback callback) {
+    s_led_callback = callback;
 }

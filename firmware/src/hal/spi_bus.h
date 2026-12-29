@@ -45,11 +45,11 @@ public:
     void unlock();
 
 private:
-    SemaphoreHandle_t _mtx = nullptr;  /**< FreeRTOS Mutex */
+    SemaphoreHandle_t mtx_ = nullptr;  /**< FreeRTOS Mutex */
 };
 
 /**
- * @brief RAII Guard fuer SPI-Transaktionen
+ * @brief RAII Guard für SPI-Transaktionen
  *
  * Verwendung:
  * @code
@@ -67,8 +67,8 @@ public:
      * @param settings SPI-Einstellungen
      */
     SpiGuard(SpiBus& bus, const SPISettings& settings)
-        : _bus(bus) {
-        _bus.lock();
+        : bus_(bus) {
+        bus_.lock();
         SPI.beginTransaction(settings);
     }
 
@@ -77,15 +77,15 @@ public:
      */
     ~SpiGuard() {
         SPI.endTransaction();
-        _bus.unlock();
+        bus_.unlock();
     }
 
-    // Nicht kopierbar (wuerde doppeltes unlock verursachen)
+    // Nicht kopierbar (würde doppeltes unlock verursachen)
     SpiGuard(const SpiGuard&) = delete;
     SpiGuard& operator=(const SpiGuard&) = delete;
 
 private:
-    SpiBus& _bus;  /**< Referenz auf den Bus */
+    SpiBus& bus_;  /**< Referenz auf den Bus */
 };
 
 #endif // SPI_BUS_H

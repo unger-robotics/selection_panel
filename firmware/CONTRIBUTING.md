@@ -24,11 +24,12 @@ pio device monitor         # Serial-Monitor
 | Element | Stil | Beispiel |
 |---------|------|----------|
 | Dateien | snake_case | `spi_bus.cpp` |
-| Typen (Struct) | snake_case + `_t` | `log_event_t` |
-| Typen (Enum) | snake_case + `_e` | `led_command_e` |
+| Typen (Struct, Enum, Alias) | PascalCase | `LogEvent`, `LedCommand` |
 | Funktionen | snake_case | `start_io_task` |
 | Klassen | PascalCase | `SpiBus` |
-| Private Member | `_` Praefix | `_mtx`, `_raw_prev` |
+| Private Member | `_` Suffix | `mtx_`, `raw_prev_` |
+| Modul-lokale Variablen (`static`) | `s_` Präfix | `s_log_queue` |
+| Größen mit Einheit | Einheit am Ende | `now_ms`, `SPI_HZ_BTN` |
 | Konstanten | UPPER_SNAKE_CASE | `BTN_COUNT` |
 
 ### Kommentare (BARR-C/Doxygen)

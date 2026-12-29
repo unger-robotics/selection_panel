@@ -81,7 +81,7 @@ Ein Tastendruck durchläuft folgende Stationen:
   Hardware           Driver            Logic              App             Serial
      │                  │                │                  │                │
      │   Parallel Load  │                │                  │                │
-  CD4021B ──────────▶ readRaw() ──────▶ raw[2] ────────────┐                │
+  CD4021B ──────────▶ read_raw() ─────▶ raw[2] ────────────┐                │
      │                  │                │                  │                │
      │                  │         Debouncer.update()       │                │
      │                  │                │                  │                │
@@ -191,7 +191,7 @@ static inline uint8_t led_bit(uint8_t id)  { return (id - 1) % 8; }
 Nach dem Parallel-Load liegt PI-1 (das MSB, also BTN 8) sofort am Q8-Ausgang, bevor der erste Clock kommt. SPI samplet aber erst nach der ersten Flanke. Die Lösung: Das erste Bit wird vor dem SPI-Transfer per `digitalRead()` gesichert:
 
 ```cpp
-void Cd4021::readRaw(SpiBus& bus, uint8_t* out) {
+void Cd4021::read_raw(SpiBus& bus, uint8_t* out) {
     // 1. Parallel Load
     digitalWrite(PIN_BTN_PS, HIGH);
     delayMicroseconds(2);

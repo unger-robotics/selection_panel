@@ -55,7 +55,7 @@ Schichtenmodell und Datenfluss der Selection Panel Firmware.
 │                        include/                                 │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │
 │  │  config.h    │  │   types.h    │  │  bitops.h    │           │
-│  │ Pins, Timing │  │ log_event_t  │  │ Bit-Zugriff  │           │
+│  │ Pins, Timing │  │ LogEvent     │  │ Bit-Zugriff  │           │
 │  └──────────────┘  └──────────────┘  └──────────────┘           │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -116,7 +116,7 @@ VERBOTEN:
 | Datei | Verantwortung |
 |-------|---------------|
 | `config.h` | Pins, Timing, Compile-Zeit-Konstanten |
-| `types.h` | log_event_t, gemeinsame Typen |
+| `types.h` | LogEvent, gemeinsame Typen |
 | `bitops.h` | Bit-Zugriff fuer Taster/LEDs |
 
 ## Datenfluss
@@ -124,19 +124,19 @@ VERBOTEN:
 ### Taster → LED (lokal)
 
 ```
-CD4021B ──► _btn_raw[] ──► Debouncer ──► _btn_debounced[]
+CD4021B ──► s_btn_raw[] ──► Debouncer ──► s_btn_debounced[]
                                               │
                                               ▼
                                          Selection
                                               │
                                               ▼
-                                         _active_id
+                                         s_active_id
                                               │
                                               ▼
-                              build_one_hot_led(_active_id)
+                              build_one_hot_led(s_active_id)
                                               │
                                               ▼
-                                         _led_state[]
+                                         s_led_state[]
                                               │
                                               ▼
                                            HC595
@@ -145,10 +145,10 @@ CD4021B ──► _btn_raw[] ──► Debouncer ──► _btn_debounced[]
 ### Taster → Pi (Protokoll)
 
 ```
-_btn_debounced[] ──► Selection ──► active_changed?
+s_btn_debounced[] ──► Selection ──► active_changed?
                                          │
                                          ▼
-                                   log_event_t
+                                   LogEvent
                                          │
                                          ▼ xQueueSend
                                    ┌───────────┐
@@ -183,7 +183,7 @@ Raspberry Pi
 Serial-Task ──► led_control_callback()
                         │
                         ▼
-                  led_cmd_event_t
+                  LedCommandEvent
                         │
                         ▼ xQueueSend
                   ┌───────────┐
@@ -197,7 +197,7 @@ Serial-Task ──► led_control_callback()
                process_led_commands()
                         │
                         ▼
-                   _led_state[]
+                   s_led_state[]
                         │
                         ▼
                       HC595
@@ -320,7 +320,7 @@ Serial-Task (Prio 2):
 ### Neues Protokoll hinzufuegen
 
 1. Neue Befehle in `serial_task.cpp` parsen
-2. Neue `led_command_e` Werte hinzufuegen
+2. Neue `LedCommand` Werte hinzufuegen
 3. Handler in `process_led_commands()` ergaenzen
 
 ### Neue Logik hinzufuegen
