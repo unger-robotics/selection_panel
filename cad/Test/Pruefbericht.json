@@ -1,0 +1,525 @@
+{
+ "testmass": "dicke",
+ "wert_mm": 2.0,
+ "stand_vor_aenderung": {
+  "FCStd: Ergebnis FEM_fest": "aktuell",
+  "FCStd: Ergebnis FEM_drehbar": "aktuell",
+  "FEM/Lochstreifen.json": "aktuell",
+  "FEM/Einflussfelder.json": "aktuell",
+  "FEM/Netzstudie.json": "aktuell",
+  "FEM/Ergebnis.json": "aktuell",
+  "Selection-Panel-Zeichnung-A3.pdf": "aktuell",
+  "Selection-Panel.step": "aktuell",
+  "Quellen/netze.json": "aktuell",
+  "Blender/Selection-Panel.blend": "aktuell",
+  "Blender/Selection-Panel-Film.mp4": "aktuell",
+  "Simulation/Selection-Panel-Simulation.html": "aktuell"
+ },
+ "zeichnung_vorher": {
+  "hoehe": 30.0,
+  "gesamt": 45.4,
+  "fussabstand_x": 149.86,
+  "fussabstand_y": 91.44,
+  "taster_y": 13.17,
+  "taster_x": 12.69,
+  "teilung": 12.7,
+  "led_y": 27.94,
+  "led_versatz": 2.54,
+  "laenge": 160.0,
+  "breite": 100.0,
+  "bohr_x": 149.86,
+  "bohr_y": 91.44,
+  "bohr_rand_x": 5.07,
+  "bohr_rand_y": 4.28,
+  "bohrung": 3.2,
+  "dicke": 1.6,
+  "raster_x": 2.54,
+  "raster_y": 2.54,
+  "raster_rand_x": 2.53,
+  "raster_rand_y": 1.74
+ },
+ "zeichnung_sofort": {
+  "hoehe": 30.0,
+  "gesamt": 45.4,
+  "fussabstand_x": 149.86,
+  "fussabstand_y": 91.44,
+  "taster_y": 13.17,
+  "taster_x": 12.69,
+  "teilung": 12.7,
+  "led_y": 27.94,
+  "led_versatz": 2.54,
+  "laenge": 160.0,
+  "breite": 100.0,
+  "bohr_x": 149.86,
+  "bohr_y": 91.44,
+  "bohr_rand_x": 5.07,
+  "bohr_rand_y": 4.28,
+  "bohrung": 3.2,
+  "dicke": 2.0,
+  "raster_x": 2.54,
+  "raster_y": 2.54,
+  "raster_rand_x": 2.53,
+  "raster_rand_y": 1.74
+ },
+ "stand_nach_aenderung": {
+  "FCStd: Ergebnis FEM_fest": "veraltet",
+  "FCStd: Ergebnis FEM_drehbar": "veraltet",
+  "FEM/Lochstreifen.json": "veraltet",
+  "FEM/Einflussfelder.json": "veraltet",
+  "FEM/Netzstudie.json": "veraltet",
+  "FEM/Ergebnis.json": "veraltet",
+  "Selection-Panel-Zeichnung-A3.pdf": "veraltet",
+  "Selection-Panel.step": "veraltet",
+  "Quellen/netze.json": "veraltet",
+  "Blender/Selection-Panel.blend": "veraltet",
+  "Blender/Selection-Panel-Film.mp4": "veraltet",
+  "Simulation/Selection-Panel-Simulation.html": "veraltet"
+ },
+ "einzelaenderungen": [
+  {
+   "mass": "laenge",
+   "neu": "170 mm",
+   "koerper": 52,
+   "lagen": 144,
+   "rasterloecher": 2570,
+   "zeichnung": {
+    "fussabstand_x": [
+     149.86,
+     160.02
+    ],
+    "taster_x": [
+     12.69,
+     12.61
+    ],
+    "laenge": [
+     160.0,
+     170.0
+    ],
+    "bohr_x": [
+     149.86,
+     160.02
+    ],
+    "bohr_rand_x": [
+     5.07,
+     4.99
+    ],
+    "raster_rand_x": [
+     2.53,
+     2.45
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "breite",
+   "neu": "110 mm",
+   "koerper": 51,
+   "lagen": 144,
+   "rasterloecher": 2600,
+   "zeichnung": {
+    "fussabstand_y": [
+     91.44,
+     99.06
+    ],
+    "taster_y": [
+     13.17,
+     14.36
+    ],
+    "breite": [
+     100.0,
+     110.0
+    ],
+    "bohr_y": [
+     91.44,
+     99.06
+    ],
+    "bohr_rand_y": [
+     4.28,
+     5.47
+    ],
+    "raster_rand_y": [
+     1.74,
+     2.93
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "dicke",
+   "neu": "2 mm",
+   "koerper": 47,
+   "lagen": 4,
+   "rasterloecher": 2414,
+   "zeichnung": {
+    "dicke": [
+     1.6,
+     2.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "lochstreifen",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "hoehe",
+   "neu": "40 mm",
+   "koerper": 56,
+   "lagen": 139,
+   "rasterloecher": 2414,
+   "zeichnung": {
+    "hoehe": [
+     30.0,
+     40.0
+    ],
+    "gesamt": [
+     45.4,
+     55.4
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "raster",
+   "neu": "2.5 mm",
+   "koerper": 74,
+   "lagen": 143,
+   "rasterloecher": 2453,
+   "zeichnung": {
+    "fussabstand_x": [
+     149.86,
+     150.0
+    ],
+    "fussabstand_y": [
+     91.44,
+     90.0
+    ],
+    "taster_y": [
+     13.17,
+     13.75
+    ],
+    "taster_x": [
+     12.69,
+     12.5
+    ],
+    "teilung": [
+     12.7,
+     12.5
+    ],
+    "led_y": [
+     27.94,
+     27.5
+    ],
+    "led_versatz": [
+     2.54,
+     2.5
+    ],
+    "bohr_x": [
+     149.86,
+     150.0
+    ],
+    "bohr_y": [
+     91.44,
+     90.0
+    ],
+    "bohr_rand_x": [
+     5.07,
+     5.0
+    ],
+    "bohr_rand_y": [
+     4.28,
+     5.0
+    ],
+    "raster_x": [
+     2.54,
+     2.5
+    ],
+    "raster_y": [
+     2.54,
+     2.5
+    ],
+    "raster_rand_x": [
+     2.53,
+     2.5
+    ],
+    "raster_rand_y": [
+     1.74,
+     2.5
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "lochstreifen",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "loch",
+   "neu": "1.3 mm",
+   "koerper": 12,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "geometrie",
+    "lochstreifen",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "bohrung",
+   "neu": "3.4 mm",
+   "koerper": 9,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {
+    "bohrung": [
+     3.2,
+     3.4
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "teilung",
+   "neu": "6",
+   "koerper": 7,
+   "lagen": 102,
+   "rasterloecher": 2414,
+   "zeichnung": {
+    "taster_x": [
+     12.69,
+     15.23
+    ],
+    "teilung": [
+     12.7,
+     15.24
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "led_h",
+   "neu": "10 mm",
+   "koerper": 3,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "geometrie",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "taster_hub",
+   "neu": "0.4 mm",
+   "koerper": 0,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "geometrie",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "kraft",
+   "neu": "3 N",
+   "koerper": 1,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "last_taster",
+   "neu": "3",
+   "koerper": 4,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "fem",
+    "ergebnisnetz"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "pfeil_je_n",
+   "neu": "15 mm",
+   "koerper": 1,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "e_modul",
+   "neu": "6000",
+   "koerper": 0,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "lochstreifen",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "netz",
+   "neu": "4 mm",
+   "koerper": 0,
+   "lagen": 0,
+   "rasterloecher": 2414,
+   "zeichnung": {},
+   "veraltet": [
+    "fem",
+    "ergebnisnetz"
+   ],
+   "fem_koerper_gueltig": true
+  },
+  {
+   "mass": "T01_ze",
+   "neu": "6.5",
+   "koerper": 6,
+   "lagen": 6,
+   "rasterloecher": 2414,
+   "zeichnung": {
+    "taster_y": [
+     13.17,
+     15.71
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "einfluss",
+    "fem",
+    "ergebnisnetz",
+    "anzeige"
+   ],
+   "fem_koerper_gueltig": true
+  }
+ ],
+ "nach_zuruecksetzen_abweichend": [],
+ "rundlauf": {
+  "gleich": true,
+  "abweichend": []
+ },
+ "stand_nach_ableitung": {
+  "FCStd: Ergebnis FEM_fest": "aktuell",
+  "FCStd: Ergebnis FEM_drehbar": "aktuell",
+  "FEM/Lochstreifen.json": "aktuell",
+  "FEM/Einflussfelder.json": "aktuell",
+  "FEM/Netzstudie.json": "aktuell",
+  "FEM/Ergebnis.json": "aktuell",
+  "Selection-Panel-Zeichnung-A3.pdf": "aktuell",
+  "Selection-Panel.step": "aktuell",
+  "Quellen/netze.json": "aktuell",
+  "Blender/Selection-Panel.blend": "aktuell",
+  "Blender/Selection-Panel-Film.mp4": "aktuell",
+  "Simulation/Selection-Panel-Simulation.html": "aktuell"
+ },
+ "zeichnung_nachher": {
+  "hoehe": 30.0,
+  "gesamt": 45.4,
+  "fussabstand_x": 149.86,
+  "fussabstand_y": 91.44,
+  "taster_y": 13.17,
+  "taster_x": 12.69,
+  "teilung": 12.7,
+  "led_y": 27.94,
+  "led_versatz": 2.54,
+  "laenge": 160.0,
+  "breite": 100.0,
+  "bohr_x": 149.86,
+  "bohr_y": 91.44,
+  "bohr_rand_x": 5.07,
+  "bohr_rand_y": 4.28,
+  "bohrung": 3.2,
+  "dicke": 2.0,
+  "raster_x": 2.54,
+  "raster_y": 2.54,
+  "raster_rand_x": 2.53,
+  "raster_rand_y": 1.74
+ },
+ "fem": {
+  "fest": {
+   "vorher_mm": 0.4542,
+   "nachher_mm": 0.23673,
+   "verhaeltnis": 0.5212,
+   "lagersumme_N": 2.1
+  },
+  "drehbar": {
+   "vorher_mm": 1.09743,
+   "nachher_mm": 0.56586,
+   "verhaeltnis": 0.5156,
+   "lagersumme_N": 2.1
+  }
+ },
+ "e_faktor": [
+  0.7422,
+  0.7386
+ ],
+ "original_unveraendert": true,
+ "dauer_s": 230
+}

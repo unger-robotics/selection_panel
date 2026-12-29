@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Three.js r188
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<title>Selection Panel: Kraftsimulation</title>
+<style>
+:root { color-scheme: light; --grund:#e9ecee; --flaeche:#fff; --text:#191919; --text2:#5f6468; --linie:#dcdfe2; --reihe:#257de0; --reihe-ruhig:#9dc8f7; --szene:#dfe4e8; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --grund:#111314; --flaeche:#191919; --text:#efefef; --text2:#a4a8ab; --linie:#33373a; --reihe:#338ced; --reihe-ruhig:#1b4a80; --szene:#23282c; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) 372px; background: var(--grund); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+#szene { position: relative; min-height: 0; overflow: hidden; background: var(--szene); }
+#szene canvas { display: block; position: absolute; inset: 0; touch-action: none; }
+#hinweis { position: absolute; left: 16px; bottom: 12px; margin: 0; color: var(--text2); font-size: 13px; pointer-events: none; background: color-mix(in srgb, var(--flaeche) 86%, transparent); padding: 4px 10px; border-radius: 6px; }
+#ueberhoeht { position: absolute; left: 16px; top: 14px; margin: 0; font-weight: 600; font-size: 14px; background: var(--flaeche); padding: 4px 10px; border-radius: 6px; }
+#ueberhoeht[hidden] { display: none; }
+aside { background: var(--flaeche); border-left: 1px solid var(--linie); padding: 20px 20px 24px; overflow-y: auto; }
+h1 { font-size: 19px; line-height: 1.25; margin: 0 0 16px; font-weight: 650; }
+h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+section { padding: 14px 0; border-top: 1px solid var(--linie); }
+.zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.zeile output, td, .wert { font-variant-numeric: tabular-nums; }
+label { font-weight: 600; font-size: 14px; }
+input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--reihe); height: 24px; }
+.saeulen { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.saeulen > div { height: 74px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--linie); }
+.saeulen i { display: block; width: 18px; min-height: 1px; background: var(--reihe-ruhig); border-radius: 4px 4px 0 0; }
+.saeulen > .an i { background: var(--reihe); }
+.saeulen span { font-size: 11px; color: var(--text2); visibility: hidden; font-variant-numeric: tabular-nums; }
+.saeulen > .an span, .saeulen > .groesster span, .saeulen > div:hover span { visibility: visible; }
+.saeulen > div:hover ~ .groesster:not(.an) span { visibility: visible; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--linie); border-radius: 6px; min-height: 34px; cursor: pointer; }
+button:hover { border-color: var(--text2); }
+button[aria-pressed=true] { background: var(--reihe); border-color: var(--reihe); color: #fff; }
+:focus-visible { outline: 2px solid var(--reihe); outline-offset: 2px; }
+.tasten button { margin-top: 6px; padding: 0; }
+.reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
+dt { color: var(--text2); } dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lager { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; align-items: center; font-size: 14px; }
+.lager div { display: flex; align-items: center; gap: 6px; border-left: 1px solid var(--linie); }
+.lager i { height: 14px; background: var(--reihe); border-radius: 0 4px 4px 0; }
+details { font-size: 14px; color: var(--text2); } summary { cursor: pointer; color: var(--text); font-weight: 600; }
+details p { margin: 8px 0; } table { border-collapse: collapse; width: 100%; margin-top: 8px; } td, th { text-align: right; padding: 2px 4px; border-bottom: 1px solid var(--linie); font-weight: 400; }
+@media (max-width: 860px) { body { grid-template-columns: 1fr; grid-template-rows: 46vh auto; } aside { border-left: 0; border-top: 1px solid var(--linie); overflow: visible; } }
+</style>
+</head>
+<body>
+<main id="szene"><p id="hinweis">Taster anklicken · ziehen dreht · Mausrad zoomt</p><p id="ueberhoeht" hidden></p></main>
+<aside>
+  <h1>Selection Panel: Wie weit gibt die Platine nach?</h1>
+  <section>
+    <div class="zeile"><label for="kraft">Druckkraft</label><output id="kraft_wert" for="kraft"></output></div>
+    <input id="kraft" type="range" min="0.5" max="5" step="0.1">
+  </section>
+  <section>
+    <h2 id="titel_saeulen"></h2>
+    <div class="saeulen" id="saeulen" aria-hidden="true"></div>
+    <div class="saeulen tasten" id="tasten" role="group" aria-label="Taster drücken"></div>
+    <div class="reihe"><button id="los">Loslassen</button><button id="ledaus">LED löschen</button></div>
+  </section>
+  <section>
+    <dl aria-live="off">
+      <dt>Kraft am Taster</dt><dd id="a_kraft"></dd>
+      <dt>Platine gibt nach um</dt><dd id="a_weg"></dd>
+      <dt>Stößel eingedrückt um</dt><dd id="a_hub"></dd>
+      <dt>Kontakt</dt><dd id="a_kontakt"></dd>
+      <dt>Meldung der Firmware</dt><dd id="a_meldung" aria-live="polite"></dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Zusätzliche Kraft je Schraube</h2>
+    <div class="lager" id="lager"></div>
+  </section>
+  <section>
+    <h2>Lagerung</h2>
+    <div class="reihe" style="margin-top:0" role="group" aria-label="Lagerung"><button data-lagerung="drehbar">Füße lose</button><button data-lagerung="fest">eingespannt</button></div>
+    <div class="zeile" style="margin-top:14px"><label for="faktor">Überhöhung im Bild</label><output id="faktor_wert" for="faktor"></output></div>
+    <input id="faktor" type="range" min="1" max="30" step="1" value="1">
+  </section>
+  <section>
+    <details><summary>Annahmen und Zahlentafel</summary>
+      <p>Durchbiegung und Schraubenkräfte stammen aus der FEM des FreeCAD-Modells. Sie wachsen linear mit der Kraft. Eigengewicht und Schwingungen fehlen.</p>
+      <p>Die Schrauben stehen lose auf dem Tisch. „Füße lose“ passt deshalb besser zum Aufbau, „eingespannt“ ist die untere Grenze.</p>
+      <p>Der Taster schaltet bei 1,6 N (Datenblatt: 1,6 ± 0,5 N). Die Firmware wartet 30 ms, dann leuchtet genau eine LED und bleibt an.</p>
+      <p>Der Pfeil zeigt die Druckkraft: Je länger er ist, desto größer ist sie.</p>
+      <table><thead><tr><th>Taster</th><th>lose, mm/N</th><th>fest, mm/N</th></tr></thead><tbody id="tafel"></tbody></table>
+    </details>
+  </section>
+</aside>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+const D = /*NETZE*/, E = /*EINFLUSS*/, M = D.masse;
+const SCHALTPUNKT = 1.6, ENTPRELLUNG = 0.030, RAMPE = 8, TEMPO = 90, ABSTAND = 15;   // N, s, N/s, mm/s, mm
+const zahl = (x, n) => x.toFixed(n).replace(".", ","), $ = id => document.getElementById(id);
+const z = { t: 0, aktiv: 0, ziel: 0, naechster: 0, kraft: 0, abstand: ABSTAND, seit: null, gewaehlt: 0, meldung: "keine", lagerung: "drehbar", soll: M.kraft, faktor: 1 };
+
+/* ---------- Einflussfeld der FEM ---------- */
+const [NX, NY] = E.gitter;
+function feldwert(feld, x, y) {
+  const u = Math.min(Math.max(x / M.laenge, 0), 1) * (NX - 1), v = Math.min(Math.max(y / M.breite, 0), 1) * (NY - 1);
+  const i = Math.min(Math.floor(u), NX - 2), j = Math.min(Math.floor(v), NY - 2), a = u - i, b = v - j;
+  return (1 - b) * ((1 - a) * feld[j][i] + a * feld[j][i + 1]) + b * ((1 - a) * feld[j + 1][i] + a * feld[j + 1][i + 1]);
+}
+const neigung = (f, x, y, h = 3) => [(feldwert(f, x + h, y) - feldwert(f, x - h, y)) / (2 * h), (feldwert(f, x, y + h) - feldwert(f, x, y - h)) / (2 * h)];
+const einfluss = () => E.faelle[z.lagerung][(z.aktiv || 1) - 1];
+
+/* ---------- Szene ---------- */
+const kasten = $("szene"), zeichner = new THREE.WebGLRenderer({ antialias: true });
+zeichner.setPixelRatio(Math.min(devicePixelRatio, 2));
+zeichner.shadowMap.enabled = true; zeichner.shadowMap.type = THREE.PCFShadowMap;
+kasten.prepend(zeichner.domElement);
+const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(34, 1, 20, 2500), mitte = new THREE.Vector3(M.laenge / 2, M.breite / 2, M.hoehe - 4);
+kamera.up.set(0, 0, 1); kamera.position.set(-60, -235, 190);
+const steuerung = new THREE.OrbitControls(kamera, zeichner.domElement);
+steuerung.target.copy(mitte); steuerung.maxPolarAngle = Math.PI / 2 - 0.02; steuerung.minDistance = 90; steuerung.maxDistance = 700; steuerung.update(); steuerung.addEventListener("change", () => { neu = true; });
+szene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.7));
+const sonne = new THREE.DirectionalLight(0xffffff, 2.2);
+sonne.position.set(-90, 210, 330); sonne.target.position.copy(mitte); sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.bias = -0.0006; sonne.shadow.normalBias = 0.4;
+Object.assign(sonne.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 50, far: 700 });
+szene.add(sonne, sonne.target);
+const GLATT = { stahl: [.75, .35], metall: [.7, .4], schirm: [.7, .35], gold: [.8, .35], schwarz: [0, .5], hartpapier: [0, .55], tisch: [0, .75] };
+const stoff = (farbe, mehr = {}) => { const [metalness, roughness] = GLATT[farbe] || [0, .5]; return new THREE.MeshStandardMaterial({ color: D.farben[farbe], metalness, roughness, ...mehr }); };
+const stoffe = {}, formen = {}, teile = [], led = {};
+function rohform(q) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(q.p), 3)); g.setIndex(q.i);
+  return g;
+}
+const form = name => formen[name] ||= THREE.toCreasedNormals(rohform(D.netze[name]), 35 * Math.PI / 180);
+const pfeil = {};
+for (const t of D.teile) {
+  if (t.name === "Platine") continue;
+  const istLed = t.farbe.startsWith("led_");
+  const m = new THREE.Mesh(form(t.netz), istLed ? stoff(t.farbe, { transparent: true, opacity: .88, roughness: .2 }) : stoffe[t.farbe] ||= stoff(t.farbe));
+  m.position.set(...t.ort); m.rotation.order = "ZYX"; m.castShadow = t.name !== "Tisch"; m.receiveShadow = true;
+  szene.add(m);
+  if (t.name.startsWith("Pfeil_")) { pfeil[t.name.slice(6).toLowerCase()] = m; pfeil.hoch = t.ort[2] - (pfeil.unten ??= t.ort[2]); continue; }
+  if (t.name === "Tisch") continue;
+  teile.push({ m, ort: t.ort, stoessel: /^T\d\d_Stoessel$/.test(t.name) ? +t.name.slice(1, 3) : 0 });
+  if (istLed) led[+t.name.slice(3, 5)] = m;
+}
+const schein = new THREE.PointLight(0xffffff, 0, 34, 1.4); szene.add(schein);
+
+/* Platte: Dreiecke des Modells fein teilen, damit sie sich biegen kann. Geteilt wird nur nach Kantenlänge, dadurch passen Nachbarn zusammen. */
+const platte = (() => {
+  const q = D.netze.Platine, aus = [], punkt = i => [q.p[3 * i], q.p[3 * i + 1], q.p[3 * i + 2]], GRENZE = 5;
+  const laenge = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mittig = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const offen = []; for (let i = 0; i < q.i.length; i += 3) offen.push([punkt(q.i[i]), punkt(q.i[i + 1]), punkt(q.i[i + 2])]);
+  while (offen.length) {
+    const [a, b, c] = offen.pop(), l = [laenge(a, b), laenge(b, c), laenge(c, a)], g = Math.max(...l);
+    if (g <= GRENZE) { aus.push(...a, ...b, ...c); continue; }
+    if (l[0] === g) { const m = mittig(a, b); offen.push([a, m, c], [m, b, c]); } else if (l[1] === g) { const m = mittig(b, c); offen.push([a, b, m], [a, m, c]); } else { const m = mittig(c, a); offen.push([a, b, m], [m, b, c]); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(aus), 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, stoff("hartpapier")); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; szene.add(m);
+  return { m, ruhe: Float32Array.from(aus), normalen: Float32Array.from(g.attributes.normal.array), w: new Float32Array(aus.length / 3), nx: new Float32Array(aus.length / 3), ny: new Float32Array(aus.length / 3) };
+})();
+const loecher = new THREE.InstancedMesh(form("Rasterloch"), stoff("loch"), D.raster.orte.length); loecher.frustumCulled = false; szene.add(loecher);
+let lochweg = new Float32Array(D.raster.orte.length);
+
+function feldLaden() {
+  const f = einfluss().feld_mm;
+  for (let i = 0; i < platte.w.length; i++) { const x = platte.ruhe[3 * i], y = platte.ruhe[3 * i + 1]; platte.w[i] = feldwert(f, x, y); [platte.nx[i], platte.ny[i]] = neigung(f, x, y); }
+  D.raster.orte.forEach(([x, y], i) => { lochweg[i] = feldwert(f, x, y); });
+  for (const t of teile) { t.w = feldwert(f, t.ort[0], t.ort[1]); t.n = neigung(f, t.ort[0], t.ort[1]); }
+}
+
+const hub = () => M.taster_hub * Math.min(z.kraft / SCHALTPUNKT, 1), matrix = new THREE.Matrix4(), v = new THREE.Vector3(), e = new THREE.Euler();
+function stelle() {
+  const s = z.kraft * z.faktor, p = platte.m.geometry.attributes.position, n = platte.m.geometry.attributes.normal;
+  for (let i = 0; i < platte.w.length; i++) {
+    p.array[3 * i + 2] = platte.ruhe[3 * i + 2] - s * platte.w[i];
+    const nz = platte.normalen[3 * i + 2];
+    if (Math.abs(nz) > .5) { n.array[3 * i] = nz * s * platte.nx[i]; n.array[3 * i + 1] = nz * s * platte.ny[i]; }
+  }
+  p.needsUpdate = n.needsUpdate = true;
+  D.raster.orte.forEach(([x, y], i) => loecher.setMatrixAt(i, matrix.makeTranslation(x, y, D.raster.z - s * lochweg[i])));
+  loecher.instanceMatrix.needsUpdate = true;
+  for (const t of teile) {
+    e.set(-Math.atan(t.n[1] * s), Math.atan(t.n[0] * s), 0, "ZYX");
+    v.set(0, 0, t.ort[2] - M.hoehe).applyEuler(e);
+    t.m.position.set(t.ort[0] + v.x, t.ort[1] + v.y, M.hoehe + v.z - s * t.w - (t.stoessel && t.stoessel === z.aktiv ? hub() : 0)); t.m.rotation.copy(e);
+  }
+  const ta = D.taster[(z.aktiv || 1) - 1];
+  pfeil.spitze.visible = pfeil.schaft.visible = z.aktiv > 0;
+  pfeil.spitze.position.set(ta.x, ta.y, ta.stoessel_z + z.abstand - hub() - s * feldwert(einfluss().feld_mm, ta.x, ta.y));
+  pfeil.schaft.position.copy(pfeil.spitze.position).z += pfeil.hoch;
+  pfeil.schaft.scale.z = Math.max((M.pfeil_je_n * z.kraft - pfeil.hoch) / (M.pfeil_je_n * M.kraft - pfeil.hoch), .15);     // Pfeillänge = Kraft
+  for (const [nr, m] of Object.entries(led)) { const an = +nr === z.gewaehlt; m.material.emissive.set(an ? (m.material.color.getHSL({}).s < .3 ? "#dfe9ff" : m.material.color) : "#000"); m.material.emissiveIntensity = an ? 2.2 : 0; }
+  schein.intensity = z.gewaehlt ? 60 : 0;
+  if (z.gewaehlt) { schein.position.copy(led[z.gewaehlt].position).z += 11; schein.color.copy(led[z.gewaehlt].material.color); }
+}
+
+/* ---------- Ablauf: Pfeil senkt sich, Kraft steigt, Kontakt schließt, Firmware entprellt ---------- */
+function schritt(dt) {
+  z.t += dt;
+  if (z.naechster !== z.aktiv && z.kraft === 0 && z.abstand >= ABSTAND) { z.aktiv = z.naechster; feldLaden(); }
+  const ziel = z.naechster === z.aktiv && z.aktiv ? z.soll : 0;
+  if (ziel > 0 && z.abstand > 0) z.abstand = Math.max(0, z.abstand - TEMPO * dt);
+  else if (z.kraft < ziel) z.kraft = Math.min(ziel, z.kraft + RAMPE * dt);
+  else if (z.kraft > ziel) z.kraft = Math.max(ziel, z.kraft - RAMPE * dt);
+  else if (ziel === 0 && z.aktiv) z.abstand = Math.min(ABSTAND, z.abstand + TEMPO * dt);
+  if (z.aktiv && z.kraft >= SCHALTPUNKT - 1e-9) {
+    z.seit ??= z.t;
+    if (z.t - z.seit >= ENTPRELLUNG && z.gewaehlt !== z.aktiv) { z.gewaehlt = z.aktiv; z.meldung = "PRESS " + String(z.aktiv).padStart(3, "0"); }
+  } else z.seit = null;
+}
+const ruhig = () => z.naechster === z.aktiv && (z.aktiv ? z.kraft === z.soll && z.abstand === 0 : true);
+function druecke(nr) { z.naechster = z.naechster === nr ? 0 : nr; anzeige(); wecke(); }
+
+/* ---------- Bedienfeld ---------- */
+const ECKEN = { VL: "vorn links", VR: "vorn rechts", HL: "hinten links", HR: "hinten rechts" }, lagerMax = 5 * Math.max(...Object.values(E.faelle).flat().flatMap(f => Object.values(f.je_N.lager)));
+for (let n = 1; n <= 10; n++) {
+  $("saeulen").insertAdjacentHTML("beforeend", `<div><span></span><i></i></div>`);
+  const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-label", "Taster " + n); b.onclick = () => druecke(n); $("tasten").append(b);
+  $("tafel").insertAdjacentHTML("beforeend", `<tr><td>${n}</td>` + ["drehbar", "fest"].map(l => `<td>${zahl(E.faelle[l][n - 1].je_N.taster_mm, 3)}</td>`).join("") + "</tr>");
+}
+for (const k in ECKEN) $("lager").insertAdjacentHTML("beforeend", `<span>${ECKEN[k]}</span><div><i id="b_${k}"></i><span class="wert" id="w_${k}"></span></div>`);
+function anzeige() {
+  const werte = E.faelle[z.lagerung].map(f => f.je_N.taster_mm * z.soll), groesster = Math.max(...werte), k = z.aktiv ? einfluss().je_N : null, hoch = 5 * Math.max(...E.faelle.drehbar.map(f => f.je_N.taster_mm));
+  $("titel_saeulen").textContent = `Nachgeben je Taster bei ${zahl(z.soll, 1)} N, in mm`;
+  [...$("saeulen").children].forEach((s, i) => { s.className = (i + 1 === z.naechster ? "an " : "") + (werte[i] === groesster ? "groesster" : ""); s.children[0].textContent = zahl(werte[i], 2); s.children[1].style.height = 56 * werte[i] / hoch + "px"; });
+  [...$("tasten").children].forEach((b, i) => b.setAttribute("aria-pressed", i + 1 === z.naechster));
+  document.querySelectorAll("[data-lagerung]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lagerung === z.lagerung));
+  $("kraft_wert").textContent = zahl(z.soll, 1) + " N"; $("faktor_wert").textContent = z.faktor === 1 ? "wahre Größe" : z.faktor + "-fach"; $("ueberhoeht").hidden = z.faktor === 1; $("ueberhoeht").textContent = `Durchbiegung ${z.faktor}-fach überhöht`;
+  $("a_kraft").textContent = zahl(z.kraft, 2) + " N"; $("a_weg").textContent = zahl(k ? k.taster_mm * z.kraft : 0, 2) + " mm"; $("a_hub").textContent = zahl(hub(), 2) + " mm";
+  $("a_kontakt").textContent = z.seit !== null ? "geschlossen" : "offen"; $("a_meldung").textContent !== z.meldung && ($("a_meldung").textContent = z.meldung);
+  for (const c in ECKEN) { const f = k ? k.lager[c] * z.kraft : 0; $("b_" + c).style.width = 72 * f / lagerMax + "%"; $("w_" + c).textContent = zahl(f, 2) + " N"; }
+  $("los").disabled = !z.naechster; $("ledaus").disabled = !z.gewaehlt;
+}
+$("kraft").value = M.kraft;
+$("kraft").oninput = ev => { z.soll = +ev.target.value; anzeige(); wecke(); };
+$("faktor").oninput = ev => { z.faktor = +ev.target.value; anzeige(); wecke(); };
+$("los").onclick = () => { z.naechster = 0; anzeige(); wecke(); };
+$("ledaus").onclick = () => { z.gewaehlt = 0; z.meldung = "OK"; z.seit = null; anzeige(); wecke(); };
+document.querySelectorAll("[data-lagerung]").forEach(b => b.onclick = () => { z.lagerung = b.dataset.lagerung; feldLaden(); anzeige(); wecke(); });
+
+/* Klick in der Szene: getroffen ist der Taster, dessen Mitte höchstens 8 mm neben dem Blickstrahl auf Stößelhöhe liegt. */
+const strahl = new THREE.Raycaster(), zeiger = new THREE.Vector2(); let unten = null;
+function treffer(ev) {
+  const r = zeichner.domElement.getBoundingClientRect(); zeiger.set((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2); strahl.setFromCamera(zeiger, kamera);
+  let nr = 0, beste = 8;
+  for (const t of D.taster) { const d = strahl.ray.distanceToPoint(v.set(t.x, t.y, M.hoehe + 3)); if (d < beste) { beste = d; nr = t.nr; } }
+  return nr;
+}
+zeichner.domElement.addEventListener("pointerdown", ev => { unten = [ev.clientX, ev.clientY]; });
+zeichner.domElement.addEventListener("pointerup", ev => { if (unten && Math.hypot(ev.clientX - unten[0], ev.clientY - unten[1]) < 5) { const n = treffer(ev); if (n) druecke(n); } unten = null; });
+zeichner.domElement.addEventListener("pointermove", ev => { if (!ev.buttons) zeichner.domElement.style.cursor = treffer(ev) ? "pointer" : "grab"; });
+
+/* ---------- Bildschleife: zeichnet nur, wenn sich etwas ändert ---------- */
+let neu = true, laeuft = true, letzte = performance.now();
+function wecke() { laeuft = neu = true; }
+function bild(jetzt) {
+  let dt = Math.min((jetzt - letzte) / 1000, .1); letzte = jetzt;
+  if (laeuft) {
+    for (; dt > 1e-9; dt -= .001) schritt(Math.min(dt, .001));
+    stelle(); anzeige(); neu = true;
+    if (ruhig() && (z.seit === null || z.t - z.seit > ENTPRELLUNG)) laeuft = false;
+  }
+  if (neu) { neu = false; zeichner.render(szene, kamera); }
+  requestAnimationFrame(bild);
+}
+function groesse() { const { clientWidth: b, clientHeight: h } = kasten; zeichner.setSize(b, h); kamera.aspect = b / h; kamera.fov = b / h > 1.25 ? 34 : 2 * Math.atan(Math.tan(17 * Math.PI / 180) * 1.25 / (b / h)) * 180 / Math.PI; kamera.updateProjectionMatrix(); neu = true; }
+const dunkel = matchMedia("(prefers-color-scheme: dark)"), hintergrund = () => { szene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--szene").trim()); neu = true; };
+dunkel.addEventListener("change", hintergrund); new ResizeObserver(groesse).observe(kasten);
+hintergrund(); groesse(); feldLaden(); stelle(); anzeige(); requestAnimationFrame(bild);
+window.panel = { z, D, E, platte, teile, pfeil, ruhig };            // für Prüfungen in der Konsole
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 Version 2.6.0 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
 
+[FreeCAD und FEM](#konstruktion-und-fem) · [Kraftsimulation starten](https://www.messlabor.cloud/selection-panel-simulation.html) · [Blender-Film ansehen (13 s)](https://www.messlabor.cloud/assets/selection-panel-film.mp4)
+
 ![Prototyp mit XIAO ESP32-S3 Plus, 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B; LED 7 leuchtet](docs/images/panel-xiao-plus.jpg)
 
 ## Überblick
@@ -53,6 +55,7 @@ selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
+├── cad/            # FreeCAD, Zeichnung, FEM, Kraftsimulation und Blender-Film für 10 Taster
 ├── docs/           # Dokumentation (handbuch/, images/, md/, latex/, html/, konventionen/)
 ├── scripts/        # Hilfsskripte (Testmedien, Bild-/Audio-Konvertierung)
 ├── hardwaretest/   # Hardware-Testphasen 1–7
@@ -87,6 +90,29 @@ Statt des XIAO ESP32-S3 passt auch der **XIAO ESP32-S3 Plus** (auf dem Foto oben
 | D10 | GPIO9 | LED_MOSI                | 74HC595 |
 
 Schaltung, Vorwiderstände und Kaskadierung: [firmware/docs/HARDWARE.md](firmware/docs/HARDWARE.md)
+
+## Konstruktion und FEM
+
+Wie weit gibt die Platine beim Tastendruck nach? Das FreeCAD-Modell bildet den
+[Lochraster-Prototyp mit zehn Tastern](stromlaufplan-leiterplatine/Prototyp10/) ab.
+Die 160 × 100 × 1,6 mm große Platine steht auf vier M3-Schrauben.
+
+Öffne die **[Kraftsimulation im Browser](https://www.messlabor.cloud/selection-panel-simulation.html)**
+und drücke bei **2,1 N** auf **Taster 6**. Wechsle unter „Lagerung“ von „Füße lose“
+zu „eingespannt“. Die berechnete Durchbiegung am Taster sinkt von **1,10 mm**
+auf **0,45 mm**. Am realen Panel steht die Messung noch aus.
+
+[![Kraftsimulation bei 2,1 N auf Taster 6 mit losen Füßen. Die Anzeige zeigt 1,10 mm Durchbiegung, PRESS 006 und die Kräfte an allen vier Schrauben.](docs/images/panel-kraftsimulation.png)](https://www.messlabor.cloud/selection-panel-simulation.html)
+
+| Was möchtest du tun? | Dateien und Anleitung |
+|---|---|
+| Konstruktion ansehen oder ändern | [FreeCAD-Modell](cad/Selection-Panel.FCStd?raw=true) · [STEP](cad/Selection-Panel.step) · [Zusammenbau und Bohrbild (PDF, 2 × A3)](cad/Selection-Panel-Zeichnung-A3.pdf) |
+| FEM-Ergebnisse nachvollziehen | [Lastfälle und Annahmen](cad/README.md#was-gerechnet-ist) · [Ergebnisse](cad/FEM/Ergebnis.json) · [Netzstudie](cad/FEM/Netzstudie.json) |
+| Alle zehn Taster offline ausprobieren | [HTML-Datei](cad/Simulation/Selection-Panel-Simulation.html) herunterladen und im Browser öffnen. Die Simulation läuft ohne Server und ohne angeschlossenes Panel. |
+| Animation ansehen oder bearbeiten | [Film abspielen (13 s)](https://www.messlabor.cloud/assets/selection-panel-film.mp4) · [MP4 herunterladen](cad/Blender/Selection-Panel-Film.mp4?raw=true) · [Blender-Szene](cad/Blender/Selection-Panel.blend?raw=true) |
+
+Die [CAD-Anleitung](cad/README.md) zeigt, wie du Maße änderst, die Dateien neu
+erzeugst und mit dem [Prüfbericht](cad/Test/Pruefbericht.json) vergleichst.
 
 ## Schnellstart
 
@@ -323,6 +349,9 @@ PDFs baut `make`, die Schriften liegen bei: die Handbücher in [`docs/handbuch/`
 ## Lizenz
 
 [MIT License](LICENSE) – © 2026 Unger Robotics
+
+Die Kraftsimulation enthält [Three.js unter der MIT-Lizenz](cad/Quellen/Vorlagen/three-LICENSE.txt).
+Die [A3-Zeichnungsvorlage](cad/Quellen/Vorlagen/A3_Landscape_ISO7200_DE.svg) stammt aus FreeCAD TechDraw.
 
 Ausnahmen: Die Schriften in `docs/latex/fonts/` und `docs/handbuch/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben. Logo und QR-Code in `docs/handbuch/latex/` stehen nicht unter der MIT-Lizenz ([Details](docs/handbuch/latex/LICENSE)).
 

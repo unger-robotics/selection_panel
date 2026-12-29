@@ -1,0 +1,158 @@
+[
+  {
+    "lagerung": "eingespannt",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 2.0,
+    "knoten": 72753,
+    "elemente": 36424,
+    "durchbiegung_taster_mm": 0.45491,
+    "durchbiegung_max_mm": 0.53199,
+    "vonMises_ungestoert_MPa": 3.626,
+    "vonMises_spitze_MPa": 6.094,
+    "spitze_ort_mm": [
+      7.5,
+      5.7,
+      30.1
+    ],
+    "lagerkraft_N": {
+      "VL": 1.0326,
+      "VR": 0.8993,
+      "HL": 0.09,
+      "HR": 0.0781
+    },
+    "lagersumme_N": 2.1
+  },
+  {
+    "lagerung": "eingespannt",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 3.0,
+    "knoten": 37988,
+    "elemente": 18902,
+    "durchbiegung_taster_mm": 0.45414,
+    "durchbiegung_max_mm": 0.53102,
+    "vonMises_ungestoert_MPa": 3.493,
+    "vonMises_spitze_MPa": 6.05,
+    "spitze_ort_mm": [
+      7.8,
+      4.3,
+      28.2
+    ],
+    "lagerkraft_N": {
+      "VL": 1.0325,
+      "VR": 0.899,
+      "HL": 0.0903,
+      "HR": 0.0783
+    },
+    "lagersumme_N": 2.1
+  },
+  {
+    "lagerung": "eingespannt",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 4.5,
+    "knoten": 19777,
+    "elemente": 9755,
+    "durchbiegung_taster_mm": 0.45184,
+    "durchbiegung_max_mm": 0.52826,
+    "vonMises_ungestoert_MPa": 3.509,
+    "vonMises_spitze_MPa": 6.351,
+    "spitze_ort_mm": [
+      7.5,
+      5.7,
+      30.1
+    ],
+    "lagerkraft_N": {
+      "VL": 1.0327,
+      "VR": 0.899,
+      "HL": 0.0901,
+      "HR": 0.0782
+    },
+    "lagersumme_N": 2.1
+  },
+  {
+    "lagerung": "Füße lose",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 2.0,
+    "knoten": 72634,
+    "elemente": 36359,
+    "durchbiegung_taster_mm": 1.09801,
+    "durchbiegung_max_mm": 1.23474,
+    "vonMises_ungestoert_MPa": 3.0,
+    "vonMises_spitze_MPa": 3.165,
+    "spitze_ort_mm": [
+      75.3,
+      9.6,
+      28.4
+    ],
+    "lagerkraft_N": {
+      "VL": 0.997,
+      "VR": 0.8988,
+      "HL": 0.1064,
+      "HR": 0.0978
+    },
+    "lagersumme_N": 2.1
+  },
+  {
+    "lagerung": "Füße lose",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 3.0,
+    "knoten": 37961,
+    "elemente": 18881,
+    "durchbiegung_taster_mm": 1.09744,
+    "durchbiegung_max_mm": 1.234,
+    "vonMises_ungestoert_MPa": 2.996,
+    "vonMises_spitze_MPa": 3.143,
+    "spitze_ort_mm": [
+      75.3,
+      9.9,
+      28.4
+    ],
+    "lagerkraft_N": {
+      "VL": 0.997,
+      "VR": 0.8988,
+      "HL": 0.1064,
+      "HR": 0.0978
+    },
+    "lagersumme_N": 2.1
+  },
+  {
+    "lagerung": "Füße lose",
+    "taster": 6,
+    "kraft_N": 2.1,
+    "dicke_mm": 1.6,
+    "e_ersatz_MPa": 5195.4,
+    "netz_mm": 4.5,
+    "knoten": 19776,
+    "elemente": 9760,
+    "durchbiegung_taster_mm": 1.09609,
+    "durchbiegung_max_mm": 1.2321,
+    "vonMises_ungestoert_MPa": 2.984,
+    "vonMises_spitze_MPa": 3.103,
+    "spitze_ort_mm": [
+      75.4,
+      9.8,
+      28.4
+    ],
+    "lagerkraft_N": {
+      "VL": 0.9971,
+      "VR": 0.8988,
+      "HL": 0.1063,
+      "HR": 0.0978
+    },
+    "lagersumme_N": 2.1
+  }
+]

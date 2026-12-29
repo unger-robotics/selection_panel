@@ -32,6 +32,11 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- [Mechanik des Zehn-Taster-Prototyps](cad/README.md) mit parametrischem FreeCAD-Modell, STEP-Export, zwei A3-Zeichnungsblättern und FEM für zwei Lagerungen.
+- Interaktive [Kraftsimulation](cad/Simulation/Selection-Panel-Simulation.html) für alle zehn Taster und [Blender-Film mit bearbeitbarer Szene](cad/Blender/). Skripte und Prüfbericht liegen unter `cad/`.
+
 ## [2.6.0] - 2026-12-29
 
 ### Hinzugefügt

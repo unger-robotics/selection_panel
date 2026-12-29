@@ -1,0 +1,79 @@
+{
+  "faelle": {
+    "fest": {
+      "lagerung": "eingespannt",
+      "taster": 6,
+      "kraft_N": 2.1,
+      "dicke_mm": 1.6,
+      "e_ersatz_MPa": 5195.4,
+      "netz_mm": 3.0,
+      "knoten": 37977,
+      "elemente": 18892,
+      "durchbiegung_taster_mm": 0.4542,
+      "durchbiegung_max_mm": 0.53109,
+      "vonMises_ungestoert_MPa": 3.52,
+      "vonMises_spitze_MPa": 6.087,
+      "spitze_ort_mm": [
+        7.8,
+        4.3,
+        30.1
+      ],
+      "lagerkraft_N": {
+        "VL": 1.0326,
+        "VR": 0.8989,
+        "HL": 0.0903,
+        "HR": 0.0782
+      },
+      "lagersumme_N": 2.1
+    },
+    "drehbar": {
+      "lagerung": "Füße lose",
+      "taster": 6,
+      "kraft_N": 2.1,
+      "dicke_mm": 1.6,
+      "e_ersatz_MPa": 5195.4,
+      "netz_mm": 3.0,
+      "knoten": 38014,
+      "elemente": 18923,
+      "durchbiegung_taster_mm": 1.09743,
+      "durchbiegung_max_mm": 1.23398,
+      "vonMises_ungestoert_MPa": 2.996,
+      "vonMises_spitze_MPa": 3.143,
+      "spitze_ort_mm": [
+        75.3,
+        9.9,
+        28.4
+      ],
+      "lagerkraft_N": {
+        "VL": 0.997,
+        "VR": 0.8988,
+        "HL": 0.1064,
+        "HR": 0.0978
+      },
+      "lagersumme_N": 2.1
+    }
+  },
+  "masse_zeichnung_mm": {
+    "hoehe": 30.0,
+    "gesamt": 45.4,
+    "fussabstand_x": 149.86,
+    "fussabstand_y": 91.44,
+    "taster_y": 13.17,
+    "taster_x": 12.69,
+    "teilung": 12.7,
+    "led_y": 27.94,
+    "led_versatz": 2.54,
+    "laenge": 160.0,
+    "breite": 100.0,
+    "bohr_x": 149.86,
+    "bohr_y": 91.44,
+    "bohr_rand_x": 5.07,
+    "bohr_rand_y": 4.28,
+    "bohrung": 3.2,
+    "dicke": 1.6,
+    "raster_x": 2.54,
+    "raster_y": 2.54,
+    "raster_rand_x": 2.53,
+    "raster_rand_y": 1.74
+  }
+}

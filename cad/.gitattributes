@@ -1,0 +1,15 @@
+# Die Prüfsummen in stand.json beziehen sich auf die gespeicherten Bytes.
+*.json text eol=lf
+*.html text eol=lf
+*.step text eol=lf -diff linguist-generated
+*.FCStd binary
+*.blend binary
+*.pdf binary
+*.mp4 binary
+
+# Rohdaten und gebündelte Ausgaben bleiben bytegetreu. Änderungen an der
+# Simulation werden in der Vorlage und den Python-Skripten geprüft.
+Quellen/netze.json -diff linguist-generated
+FEM/Einflussfelder.json -diff linguist-generated
+Quellen/Vorlagen/three-buendel.min.js -diff linguist-vendored
+Simulation/Selection-Panel-Simulation.html -diff linguist-generated

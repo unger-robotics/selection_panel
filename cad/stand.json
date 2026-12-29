@@ -1,0 +1,52 @@
+{
+  "Blender/Selection-Panel-Film.mp4": {
+    "haengt_an": "anzeige",
+    "kennung": "327198ea745f",
+    "sha256": "a09d25d8ef5790f4"
+  },
+  "Blender/Selection-Panel.blend": {
+    "haengt_an": "anzeige",
+    "kennung": "327198ea745f",
+    "sha256": "c26c95319df2a29a"
+  },
+  "FEM/Einflussfelder.json": {
+    "haengt_an": "einfluss",
+    "kennung": "13ef5d5f3e51",
+    "sha256": "e450379ae2c54c53"
+  },
+  "FEM/Ergebnis.json": {
+    "haengt_an": "fem",
+    "kennung": "73077edb2a86",
+    "sha256": "332a92242381553a"
+  },
+  "FEM/Lochstreifen.json": {
+    "haengt_an": "lochstreifen",
+    "kennung": "025c71101030",
+    "sha256": "a6fb3ccd02c457ac"
+  },
+  "FEM/Netzstudie.json": {
+    "haengt_an": "fem",
+    "kennung": "73077edb2a86",
+    "sha256": "81ad700a9c075a6f"
+  },
+  "Quellen/netze.json": {
+    "haengt_an": "anzeige",
+    "kennung": "327198ea745f",
+    "sha256": "48d320dd0f7cfdb0"
+  },
+  "Selection-Panel-Zeichnung-A3.pdf": {
+    "haengt_an": "geometrie",
+    "kennung": "b81ce6d67767",
+    "sha256": "e780be615aa28e2f"
+  },
+  "Selection-Panel.step": {
+    "haengt_an": "geometrie",
+    "kennung": "b81ce6d67767",
+    "sha256": "b7352f7e758102cd"
+  },
+  "Simulation/Selection-Panel-Simulation.html": {
+    "haengt_an": "anzeige",
+    "kennung": "327198ea745f",
+    "sha256": "ff48d2c5b3b2ceea"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kennung": "025c71101030",
+  "e_faktor": 0.7422,
+  "spannungsfaktor_lochrand": 2.602,
+  "abweichung_voll_zu_balkentheorie": -0.0164,
+  "masse": {
+    "raster": 2.54,
+    "loch": 1.0,
+    "dicke": 1.6
+  },
+  "voll": {
+    "art": "voll",
+    "laenge_mm": 35.56,
+    "breite_mm": 7.62,
+    "knoten": 9783,
+    "elemente": 5208,
+    "durchbiegung_mm": 0.8097117364341085,
+    "balkentheorie_voll_mm": 0.8232510416666666,
+    "spannung_zu_nennwert": 1.0113845284480298,
+    "lochanteil": 0.12173695880052209,
+    "masse": {
+      "raster": 2.54,
+      "loch": 1.0,
+      "dicke": 1.6
+    },
+    "kennung": {
+      "lochstreifen": "025c71101030",
+      "einfluss": "13ef5d5f3e51",
+      "fem": "73077edb2a86"
+    }
+  },
+  "gelocht": {
+    "art": "gelocht",
+    "laenge_mm": 35.56,
+    "breite_mm": 7.62,
+    "knoten": 117317,
+    "elemente": 71826,
+    "durchbiegung_mm": 1.0909207751937984,
+    "balkentheorie_voll_mm": 0.8232510416666666,
+    "spannung_zu_nennwert": 2.6020567374619663,
+    "lochanteil": 0.12173695880052209,
+    "masse": {
+      "raster": 2.54,
+      "loch": 1.0,
+      "dicke": 1.6
+    },
+    "kennung": {
+      "lochstreifen": "025c71101030",
+      "einfluss": "13ef5d5f3e51",
+      "fem": "73077edb2a86"
+    }
+  }
+}
