@@ -437,7 +437,7 @@ async def serial_reader_task() -> None:
 
                         for fd, event in events:
                             # Kabel gezogen: poll meldet das sofort und dauerhaft
-                            if IS_MACOS and event & (select.POLLHUP | select.POLLERR | select.POLLNVAL):
+                            if event & (select.POLLHUP | select.POLLERR | select.POLLNVAL):
                                 raise OSError("Verbindung getrennt")
 
                             if event & select.POLLIN:

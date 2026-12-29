@@ -34,7 +34,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Hinzugefügt
 
-- **Server unter macOS**: `server.py` findet das Panel unter `/dev/cu.usbmodem*`, stellt den Port selbst ein und verbindet sich nach gezogenem Kabel neu. Taster, LEDs und Dashboard lassen sich damit ohne Raspberry Pi nutzen. Der Ablauf unter Linux ist unverändert.
+- **Server unter macOS**: `server.py` findet das Panel unter `/dev/cu.usbmodem*` und stellt den Port selbst ein. Taster, LEDs und Dashboard lassen sich damit ohne Raspberry Pi nutzen.
 
 - Leitfäden für Namen, Kommentare, lokale Tests und Git in `docs/konventionen/`.
 
@@ -52,6 +52,10 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 - **Konventionen**: Bezeichner und Schnittstellenkommentare in `firmware/`, Docstrings in `server/` und `scripts/` folgen `docs/konventionen/`. Das Verhalten ist unverändert, der Maschinencode bitgleich. Neu sind `firmware/tools/naming.sh`, `firmware/.clang-tidy` und `pyproject.toml` für die Prüfung.
 - **Projektstruktur**: `doc/` heißt jetzt `docs/`. Verweise, `.gitignore`, HTML-Konverter und LaTeX-Anleitung sind angepasst. Ältere Einträge nennen noch den alten Pfad.
 - **Dokumentation**: README und CLAUDE.md überarbeitet und mit Firmware und Server abgeglichen. systemd-Vorlage in PI-INTEGRATION mit `Environment=SERIAL_PORT=…`.
+
+### Behoben
+
+- **Server**: Nach gezogenem USB-Kabel verbindet sich der Server neu. Bisher blieb er scheinbar verbunden, lastete einen Prozessorkern aus und reagierte auf keinen Taster mehr, bis ein LED-Befehl fehlschlug (etwa am Ende eines Tons) oder er neu gestartet wurde.
 
 ### Entfernt
 

@@ -231,7 +231,7 @@ Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit 
 ### Server-Architektur
 
 - **aiohttp + asyncio**: Non-blocking I/O für WebSocket und Serial
-- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect nach 5 s. Ein gezogenes Kabel erkennt er nur unter macOS. Unter Linux bleibt er scheinbar verbunden und lastet einen Kern aus, bis er neu startet (nachgestellt mit Pseudoterminal im Container)
+- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect nach 5 s. Ein gezogenes Kabel meldet `poll()` mit `POLLHUP`, `read()` liefert dann nur leere Daten und keinen Fehler
 - **Preempt-Policy**: Neuer Tastendruck stoppt sofort die aktuelle Wiedergabe (`stop` + `play` parallel per `asyncio.gather`)
 - **Wiedergabe-Ende**: `ended` vom Browser schaltet per `LEDCLR` ab, aber nur wenn die ID noch aktuell ist (Race-Schutz)
 
