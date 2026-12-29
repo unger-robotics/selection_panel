@@ -415,10 +415,12 @@ async def serial_reader_task() -> None:
                         capture_output=True,
                     )
 
-                fd_read = os.open(port, os.O_RDONLY | os.O_NONBLOCK)
+                # O_NOCTTY: sonst kann der Port zum Steuerterminal werden, und das
+                # System beendet den Server beim Kabelziehen mit SIGHUP
+                fd_read = os.open(port, os.O_RDONLY | os.O_NONBLOCK | os.O_NOCTTY)
                 if IS_MACOS:
                     configure_macos_port(fd_read)
-                fd_write = os.open(port, os.O_WRONLY)
+                fd_write = os.open(port, os.O_WRONLY | os.O_NOCTTY)
 
                 state.serial_fd = fd_write
                 state.serial_connected = True
