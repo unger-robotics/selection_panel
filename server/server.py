@@ -42,8 +42,11 @@ import glob
 import json
 import logging
 import os
+import sys
+import termios
 import threading
 import time
+import tty
 from pathlib import Path
 from typing import Optional
 
@@ -64,9 +67,12 @@ NUM_MEDIA = 10 if PROTOTYPE_MODE else 100
 #    SERIAL_PORT=/dev/serial/by-id/usb-Espressif_..._XX:XX:XX:XX:XX:XX-if00
 # 2. sonst automatische Suche nach SERIAL_PORT_PATTERN (stabiler by-id Pfad)
 # 3. sonst SERIAL_PORT_FALLBACK (ttyACM-Nummer kann nach Reboot wechseln)
+# macOS kennt keinen by-id Pfad. Die Nummer in cu.usbmodem hängt von der
+# USB-Buchse ab, deshalb gibt es dort keinen festen Ersatznamen.
+IS_MACOS = sys.platform == "darwin"
 SERIAL_PORT: Optional[str] = os.environ.get("SERIAL_PORT", "").strip() or None
-SERIAL_PORT_PATTERN = "/dev/serial/by-id/usb-Espressif*"
-SERIAL_PORT_FALLBACK = "/dev/ttyACM0"
+SERIAL_PORT_PATTERN = "/dev/cu.usbmodem*" if IS_MACOS else "/dev/serial/by-id/usb-Espressif*"
+SERIAL_PORT_FALLBACK = SERIAL_PORT_PATTERN if IS_MACOS else "/dev/ttyACM0"
 SERIAL_BAUD = 115200
 
 # HTTP-Server
@@ -368,6 +374,21 @@ def resolve_serial_port() -> str:
     return SERIAL_PORT_FALLBACK
 
 
+def configure_macos_port(fd: int) -> None:
+    """Stelle einen geöffneten Port unter macOS auf Rohdaten und SERIAL_BAUD.
+
+    macOS verwirft die Einstellungen, sobald der letzte Deskriptor schließt.
+    Ein stty-Aufruf vor dem Öffnen wie unter Linux bliebe daher wirkungslos.
+
+    Args:
+        fd: Offener Deskriptor des Ports, muss danach offen bleiben.
+    """
+    tty.setraw(fd, termios.TCSANOW)
+    attrs = termios.tcgetattr(fd)
+    attrs[4] = attrs[5] = getattr(termios, f"B{SERIAL_BAUD}")  # Ein- und Ausgabe
+    termios.tcsetattr(fd, termios.TCSANOW, attrs)
+
+
 async def serial_reader_task() -> None:
     """Lies den Serial-Port in einem Thread und verbinde nach 5 s neu."""
     import select
@@ -387,13 +408,16 @@ async def serial_reader_task() -> None:
                 if not os.path.exists(port):
                     raise FileNotFoundError(port)
 
-                subprocess.run(
-                    ["stty", "-F", port, str(SERIAL_BAUD), "raw", "-echo"],
-                    check=True,
-                    capture_output=True,
-                )
+                if not IS_MACOS:
+                    subprocess.run(
+                        ["stty", "-F", port, str(SERIAL_BAUD), "raw", "-echo"],
+                        check=True,
+                        capture_output=True,
+                    )
 
                 fd_read = os.open(port, os.O_RDONLY | os.O_NONBLOCK)
+                if IS_MACOS:
+                    configure_macos_port(fd_read)
                 fd_write = os.open(port, os.O_WRONLY)
 
                 state.serial_fd = fd_write
@@ -412,6 +436,10 @@ async def serial_reader_task() -> None:
                         now_ms = time.time() * 1000
 
                         for fd, event in events:
+                            # Kabel gezogen: poll meldet das sofort und dauerhaft
+                            if IS_MACOS and event & (select.POLLHUP | select.POLLERR | select.POLLNVAL):
+                                raise OSError("Verbindung getrennt")
+
                             if event & select.POLLIN:
                                 try:
                                     data = os.read(fd_read, 1024)
@@ -689,7 +717,8 @@ def main() -> None:
     if SERIAL_PORT:
         logging.info(f"Serial: {SERIAL_PORT} (Umgebungsvariable SERIAL_PORT)")
     else:
-        logging.info(f"Serial: automatisch ({SERIAL_PORT_PATTERN}, Fallback {SERIAL_PORT_FALLBACK})")
+        fallback = "" if IS_MACOS else f", Fallback {SERIAL_PORT_FALLBACK}"
+        logging.info(f"Serial: automatisch ({SERIAL_PORT_PATTERN}{fallback})")
     logging.info(f"HTTP:   http://{HTTP_HOST}:{HTTP_PORT}/")
     logging.info(f"ESP32 lokale LED: {'JA' if ESP32_SETS_LED_LOCALLY else 'NEIN'}")
     logging.info("=" * 50)

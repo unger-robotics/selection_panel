@@ -34,6 +34,8 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Hinzugefügt
 
+- **Server unter macOS**: `server.py` findet das Panel unter `/dev/cu.usbmodem*`, stellt den Port selbst ein und verbindet sich nach gezogenem Kabel neu. Taster, LEDs und Dashboard lassen sich damit ohne Raspberry Pi nutzen. Der Ablauf unter Linux ist unverändert.
+
 - Leitfäden für Namen, Kommentare, lokale Tests und Git in `docs/konventionen/`.
 
 - España 100 E3 – [Fertigungsarchiv und Prüfprotokoll](stromlaufplan-leiterplatine/Espana100-E3/06-Fertigung/README.md) für fünf unbestückte Platinen zur Selbstbestückung. Kostenlose technische Vorprüfung am 25.12.2026 angefragt. Keine Fertigungsfreigabe.

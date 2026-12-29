@@ -101,17 +101,17 @@ pip install -r ~/selection_panel/server/requirements.txt
 sudo usermod -aG dialout $USER   # Serial-Zugriff, danach neu einloggen
 ```
 
-Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial über `stty` + `os.open()`.
+Der Server braucht nur `aiohttp`. Serial läuft ohne pyserial: unter Linux über `stty` + `os.open()`, unter macOS über `termios` am bereits geöffneten Port (`configure_macos_port()`). macOS verwirft die Einstellungen, sobald der letzte Deskriptor schließt, `stty` vor dem Öffnen wirkt dort nicht.
 
-Ohne Pi und ESP32 (z. B. auf dem Mac) lassen sich Server und Dashboard trotzdem testen:
+Auf dem Mac läuft alles ohne Pi, mit Panel am USB oder ganz ohne Gerät:
 
 ```bash
 python3 -m venv venv && venv/bin/pip install -r server/requirements.txt
 venv/bin/python server/server.py          # http://localhost:8080/
-curl http://localhost:8080/test/play/5    # Tastendruck simulieren
+curl http://localhost:8080/test/play/5    # Tastendruck simulieren (Ton und Bild, keine LED)
 ```
 
-Serial verbindet sich nur unter Linux (`stty -F`). Auf dem Mac sind `/health` = 503 und die Fehlermeldung alle 5 s normal.
+Im Dashboard zuerst „Sound aktivieren“ anklicken, vorher zeigt es kein Bild. Ohne Panel sind `/health` = 503 und die Fehlermeldung alle 5 s normal. Der Port ist exklusiv zu nutzen: `pio device monitor` vorher beenden.
 
 ### Tests ohne Hardware
 
@@ -231,7 +231,7 @@ Die Unit startet den Server über `flock -n /var/lock/esp32-serial.lock`, damit 
 ### Server-Architektur
 
 - **aiohttp + asyncio**: Non-blocking I/O für WebSocket und Serial
-- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect bei Verbindungsverlust
+- **Thread-basierter Serial-Reader**: Behandelt USB-CDC-Fragmentierung mit 50ms Timeout (`FRAGMENT_TIMEOUT_MS`), Reconnect nach 5 s. Ein gezogenes Kabel erkennt er nur unter macOS. Unter Linux bleibt er scheinbar verbunden und lastet einen Kern aus, bis er neu startet (nachgestellt mit Pseudoterminal im Container)
 - **Preempt-Policy**: Neuer Tastendruck stoppt sofort die aktuelle Wiedergabe (`stop` + `play` parallel per `asyncio.gather`)
 - **Wiedergabe-Ende**: `ended` vom Browser schaltet per `LEDCLR` ab, aber nur wenn die ID noch aktuell ist (Race-Schutz)
 
@@ -253,7 +253,7 @@ constexpr bool SERIAL_PROTOCOL_ONLY = true; // Debug-Logs für Pi deaktivieren
 - `PROTOTYPE_MODE = True` für 10 Medien, `False` für 100
 - `ESP32_SETS_LED_LOCALLY = True` - ESP32 setzt LED bei Tastendruck selbst
 - `HTTP_PORT = 8080`
-- Serial-Port über Umgebungsvariable `SERIAL_PORT` (by-id Pfad). Ohne Angabe sucht `resolve_serial_port()` bei jedem Verbindungsversuch nach `SERIAL_PORT_PATTERN` (`/dev/serial/by-id/usb-Espressif*`), sonst `SERIAL_PORT_FALLBACK` (`/dev/ttyACM0`). Bei mehreren ESP32 nimmt sie den ersten Treffer und warnt; dann `SERIAL_PORT` setzen. `/status` liefert den genutzten Port.
+- Serial-Port über Umgebungsvariable `SERIAL_PORT` (by-id Pfad). Ohne Angabe sucht `resolve_serial_port()` bei jedem Verbindungsversuch nach `SERIAL_PORT_PATTERN` (`/dev/serial/by-id/usb-Espressif*`), sonst `SERIAL_PORT_FALLBACK` (`/dev/ttyACM0`). Unter macOS sucht sie nach `/dev/cu.usbmodem*`, die Nummer hängt von der USB-Buchse ab. Bei mehreren ESP32 nimmt sie den ersten Treffer und warnt; dann `SERIAL_PORT` setzen. `/status` liefert den genutzten Port.
 
 ### Versionen
 

@@ -119,6 +119,8 @@ ls /dev/serial/by-id/
 export SERIAL_PORT=/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_XX:XX:XX:XX:XX:XX-if00
 ```
 
+**Ohne Raspberry Pi auf dem Mac:** Panel per USB anstecken und den Server im geklonten Ordner genauso einrichten, nur ohne `usermod`. Er findet das Panel unter `/dev/cu.usbmodem*`. Danach `python server/server.py` starten und <http://localhost:8080/> öffnen.
+
 ### 3. Medien bereitstellen
 
 Pro Taster ein Bild und eine Audiodatei in `server/media/`, 1-basiert und dreistellig benannt: `001.jpg` + `001.mp3`, `002.jpg` + `002.mp3`, …
@@ -240,7 +242,7 @@ HTTP_PORT = 8080
 
 | Umgebungsvariable | Beschreibung                                                                                   |
 |-------------------|------------------------------------------------------------------------------------------------|
-| `SERIAL_PORT`     | Serial-Port zum ESP32. Ohne Angabe: erster Treffer für `/dev/serial/by-id/usb-Espressif*`, sonst `/dev/ttyACM0` |
+| `SERIAL_PORT`     | Serial-Port zum ESP32. Ohne Angabe: erster Treffer für `/dev/serial/by-id/usb-Espressif*`, sonst `/dev/ttyACM0`; unter macOS `/dev/cu.usbmodem*` |
 
 ### Skalierung auf 100 Taster
 
