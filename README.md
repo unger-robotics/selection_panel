@@ -4,11 +4,16 @@
 
 Version 2.5.3 | Phase 7 (Pi-Integration abgeschlossen) | [Changelog](CHANGELOG.md)
 
-![Prototyp mit 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B](docs/latex/images/prototyp-v2-front.png)
+![Prototyp mit XIAO ESP32-S3 Plus, 10 Tastern, 10 LEDs, 2× 74HC595 und 2× CD4021B; LED 7 leuchtet](docs/images/panel-xiao-plus.jpg)
 
 ## Überblick
 
 Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und LED-Feedback. Ein ESP32-S3 (Seeed XIAO) liest die Taster über CD4021B-Schieberegister ein und steuert die LEDs über 74HC595. Ein Raspberry Pi 5 übernimmt die Anwendungslogik: Jeder Tastendruck startet im Web-Dashboard ein Bild mit Audio (aiohttp + WebSocket).
+
+| Panel in Aktion | Dashboard während der Wiedergabe |
+|:--:|:--:|
+| <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/panel-demo.jpg"><img src="docs/images/panel-demo.webp" width="380" alt="Animation: Nach einem Druck auf Taster 3 und dann auf Taster 7 leuchtet die passende LED, und der Bildschirm zeigt Bild 003 und Bild 007"></picture> | <img src="docs/images/dashboard-007.jpg" width="380" alt="Dashboard mit Bild 007 und Fortschrittsbalken"> |
+| Taster 3, dann 7 · [Video herunterladen (MP4, 2,8 MB)](docs/images/panel-demo.mp4?raw=true) | Bild und Ton zu Taster 7 |
 
 ```
 ┌───────────────────┐     USB-CDC      ┌───────────────────┐
@@ -48,7 +53,7 @@ selection_panel/
 ├── firmware/       # ESP32-S3 Firmware (PlatformIO, FreeRTOS)
 ├── server/         # Python-Backend (aiohttp) + media/ (001.jpg, 001.mp3, …)
 ├── dashboard/      # Web-Frontend (index.html, static/)
-├── docs/           # Dokumentation (handbuch/, md/, latex/, html/, konventionen/)
+├── docs/           # Dokumentation (handbuch/, images/, md/, latex/, html/, konventionen/)
 ├── scripts/        # Hilfsskripte (Testmedien, Bild-/Audio-Konvertierung)
 ├── hardwaretest/   # Hardware-Testphasen 1–7
 └── stromlaufplan-leiterplatine/  # Schaltpläne und Platinen (KiCad 10)
@@ -67,6 +72,8 @@ selection_panel/
 | Widerstand    | 220–330 Ω (LED, je Farbe)  | 10                |
 | Widerstand    | 10 kΩ (Pull-up)            | 10                |
 | Kondensator   | 100 nF (je IC)             | 4                 |
+
+Statt des XIAO ESP32-S3 passt auch der **XIAO ESP32-S3 Plus** (auf dem Foto oben). Er hat 16 MB statt 8 MB Flash, D0 bis D10 liegen auf denselben GPIOs. Verdrahtung und Firmware bleiben gleich.
 
 ### Pin-Belegung (XIAO ESP32-S3)
 

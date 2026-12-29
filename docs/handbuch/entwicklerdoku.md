@@ -44,6 +44,8 @@ pio run -t upload -t monitor   # flashen und Ausgabe mitlesen
 
 Nach dem Start meldet sich das Panel mit `READY` und `FW selection-panel v2.5.1`.
 
+Das Panel läuft mit dem XIAO ESP32-S3 und dem XIAO ESP32-S3 Plus. Beide nutzen dieselbe Umgebung und dieselben Pins; der Plus hat 16 MB statt 8 MB Flash.
+
 > [!warning] Plattformversion nicht anheben
 >
 > `platformio.ini` legt `espressif32@6.13.0` fest. `hc595.cpp` nutzt die LEDC-Funktionen von Arduino-ESP32 2.x (`ledcSetup`, `ledcAttachPin`), mit neueren Plattformen bricht der Build ab.
