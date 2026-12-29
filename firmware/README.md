@@ -42,7 +42,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 ### Voraussetzungen
 
 - [PlatformIO](https://platformio.org/) (CLI oder IDE)
-- Seeed XIAO ESP32-S3
+- Seeed XIAO ESP32-S3 oder XIAO ESP32-S3 Plus
 
 ### Build & Flash
 
@@ -192,7 +192,7 @@ Nach dem Loslassen bleibt der Taster ausgewählt (`LATCH_SELECTION = true`). Der
 
 | Komponente | Typ | Anzahl |
 |------------|-----|--------|
-| XIAO ESP32-S3 | Mikrocontroller | 1 |
+| XIAO ESP32-S3 (oder Plus) | Mikrocontroller | 1 |
 | CD4021B | Schieberegister (Input) | 2 |
 | 74HC595 | Schieberegister (Output) | 2 |
 | Taster | 6×6 mm Tactile | 10 |

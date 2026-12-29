@@ -41,6 +41,7 @@ selection_panel/
 │   └── static/         # app.js, styles.css, favicon.ico
 ├── docs/
 │   ├── handbuch/       # Kurzübersicht (1 Seite), Anwender- und Entwicklerdoku (Markdown → PDF)
+│   ├── images/         # Foto, Demo-Video und Screenshot für die README
 │   ├── md/             # Markdown-Doku zum Nachschlagen (Hauptquelle)
 │   ├── latex/          # LaTeX-Quellen der PDFs → siehe docs/latex/CLAUDE.md
 │   ├── konventionen/   # Leitfäden für Namen, Kommentare, Tests und Git
@@ -374,5 +375,7 @@ Das gilt für eine lückenlose Kette aus 13 Registern je Richtung, nicht für ve
 | D8 | GPIO7 | SCK (gemeinsamer Takt) | Beide |
 | D9 | GPIO8 | BTN_MISO | CD4021B |
 | D10 | GPIO9 | LED_MOSI | 74HC595 |
+
+Gilt auch für den XIAO ESP32-S3 Plus (16 statt 8 MB Flash, D0-D10 identisch). `platformio.ini` nutzt für beide `board = seeed_xiao_esp32s3`.
 
 Reserviert: GPIO0 (Boot), GPIO43/44 (USB Serial), GPIO19/20 (USB D+/D-)

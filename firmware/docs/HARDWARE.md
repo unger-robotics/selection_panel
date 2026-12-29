@@ -6,16 +6,27 @@ Hardwarespezifikation fuer das Selection Panel mit Seeed Studio XIAO ESP32-S3.
 
 ### Seeed Studio XIAO ESP32-S3
 
-| Eigenschaft     | Wert                                     |
-|-----------------|------------------------------------------|
-| **MCU**         | ESP32-S3 (Xtensa LX7 Dual-Core, 240 MHz) |
-| **Flash**       | 8 MB                                     |
-| **PSRAM**       | 8 MB (optional)                          |
-| **SRAM**        | 512 KB                                   |
-| **WiFi**        | 802.11 b/g/n (2.4 GHz)                   |
-| **Bluetooth**   | BLE 5.0                                  |
-| **USB**         | USB-C (Native USB-CDC)                   |
-| **Abmessungen** | 21 x 17.5 mm                             |
+| Eigenschaft     | XIAO ESP32-S3                            | XIAO ESP32-S3 Plus   |
+|-----------------|------------------------------------------|----------------------|
+| **MCU**         | ESP32-S3 (Xtensa LX7 Dual-Core, 240 MHz) | gleich               |
+| **Flash**       | 8 MB                                     | 16 MB                |
+| **PSRAM**       | 8 MB                                     | 8 MB                 |
+| **SRAM**        | 512 KB                                   | gleich               |
+| **WiFi**        | 802.11 b/g/n (2.4 GHz)                   | gleich               |
+| **Bluetooth**   | BLE 5.0                                  | gleich               |
+| **USB**         | USB-C (Native USB-CDC)                   | gleich               |
+| **Abmessungen** | 21 x 17.8 mm                             | 21 x 17.8 mm         |
+| **Pins**        | D0-D10                                   | D0-D10 gleich        |
+
+Das Panel laeuft mit beiden Modulen, Verdrahtung und Firmware sind gleich.
+Der aktuelle Prototyp hat den Plus. `platformio.ini` nutzt fuer beide
+`board = seeed_xiao_esp32s3` mit der Partitionstabelle fuer 8 MB. Beim Plus
+bleiben dadurch 8 MB Flash ungenutzt.
+
+Nach einem Modultausch aendert sich die Kennung unter `/dev/serial/by-id/`.
+Auf dem Pi muss `SERIAL_PORT` dann den neuen Pfad enthalten.
+
+Quelle: [Seeed Studio Wiki](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)
 
 ## Pinbelegung
 

@@ -66,7 +66,7 @@ sudo apt update && sudo apt install python3 python3-pip python3-venv git vim
 | Hardware | Version |
 |----------|---------|
 | Board | Raspberry Pi 5 Model B Rev 1.1 |
-| Microcontroller | Seeed XIAO ESP32-S3 |
+| Microcontroller | Seeed XIAO ESP32-S3 Plus (XIAO ESP32-S3 geht ebenso) |
 
 | Software | Version |
 |----------|---------|
