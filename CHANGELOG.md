@@ -37,6 +37,10 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 - [Mechanik des Zehn-Taster-Prototyps](cad/README.md) mit parametrischem FreeCAD-Modell, STEP-Export, zwei A3-Zeichnungsblättern und FEM für zwei Lagerungen.
 - Interaktive [Kraftsimulation](cad/Simulation/Selection-Panel-Simulation.html) für alle zehn Taster und [Blender-Film mit bearbeitbarer Szene](cad/Blender/). Skripte und Prüfbericht liegen unter `cad/`.
 
+### Geändert
+
+- Zehn selbst erzeugte Töne ersetzen die Pixabay-Musik. Da die Bereinigung die Pixabay-Dateien auch aus dem Git-Verlauf entfernt, enthält der bereinigte Tag `v2.6.0` keine MP3-Dateien. Über `MEDIA_DIR` kann der Server Bilder und Töne aus einem eigenen Ordner laden.
+
 ## [2.6.0] - 2026-12-29
 
 ### Hinzugefügt

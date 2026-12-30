@@ -350,6 +350,8 @@ PDFs baut `make`, die Schriften liegen bei: die Handbücher in [`docs/handbuch/`
 
 [MIT License](LICENSE) – © 2026 Unger Robotics
 
+Die [zehn Urlaubsfotos von Jan Unger](server/media/QUELLEN.md) sind von der MIT-Lizenz ausgenommen und nur zur Ansicht im Projekt bestimmt.
+
 Die Kraftsimulation enthält [Three.js unter der MIT-Lizenz](cad/Quellen/Vorlagen/three-LICENSE.txt).
 Die [A3-Zeichnungsvorlage](cad/Quellen/Vorlagen/A3_Landscape_ISO7200_DE.svg) stammt aus FreeCAD TechDraw.
 

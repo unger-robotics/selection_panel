@@ -367,6 +367,8 @@ journalctl -u selection-panel.service -f
 
 ## Medien-Struktur
 
+Der Server stellt den in `MEDIA_DIR` angegebenen Ordner mit Bildern und Tönen unter `/media/` bereit. Fehlt die Variable oder ist sie leer, verwendet er `server/media/`.
+
 ```
 server/media/
 ├── 001.jpg    # Bild für Taster 1

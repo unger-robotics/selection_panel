@@ -3,6 +3,8 @@
 # rename_sounds.sh - Benennt Pixabay-Downloads für Selection Panel
 # ==============================================================================
 #
+# Heruntergeladene Musik nur lokal außerhalb des Repositorys verwenden und nie einchecken.
+#
 # Verwendung:
 #   ./rename_sounds.sh [VERZEICHNIS] [--auto]
 # Script ausführen

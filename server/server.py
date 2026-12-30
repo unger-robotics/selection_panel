@@ -90,7 +90,7 @@ BASE_DIR = Path(__file__).parent           # server/
 REPO_ROOT = BASE_DIR.parent                # selection-panel/
 DASHBOARD_DIR = REPO_ROOT / "dashboard"    # dashboard/
 STATIC_DIR = DASHBOARD_DIR / "static"      # dashboard/static/
-MEDIA_DIR = BASE_DIR / "media"             # server/media/
+MEDIA_DIR = Path(os.environ.get("MEDIA_DIR", "").strip() or BASE_DIR / "media")
 INDEX_FILE = DASHBOARD_DIR / "index.html"  # dashboard/index.html
 
 # Logging
