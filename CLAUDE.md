@@ -62,7 +62,7 @@ selection_panel/
 - Einstieg und Prüfstatus stehen in der `README.md` des jeweiligen Projekts. Die CSV-Verzeichnisse und Prüfberichte sind Momentaufnahmen, kein Skript überschreibt sie. `python3 export_f04.py` (F04) prüft und exportiert in einen neuen Ordner mit Zeitstempel, `sh Test/pruefen.sh` (España 100) gibt das Prüfergebnis nur aus. Beides braucht KiCad 10 mit `kicad-cli`. `pruefen.sh` legt dabei `Espana100.kicad_prl` an (nicht ignoriert, nicht committen).
 - CSV-Dateien: UTF-8, Semikolon als Trennzeichen; IDs und Kennzeichen als Text behandeln (führende Nullen, `-J11:1`).
 - **Eigene Software je Platine**, `firmware/` und `server/` im Hauptordner gelten für den Prototyp mit lückenloser Registerkette:
-  - `Selection-Panel-F04/Software/` ist eine abgewandelte Kopie von `firmware/`, `server/` und `dashboard/` (Basis: Commit be37d53). Jedes Zehnermodul hat je Richtung zwei Register mit sechs freien Bits, deshalb passt das Bit-Mapping der Haupt-Firmware nicht. Modulzahl mit `python3 module.py <1-10>` setzen (ändert Firmware und Server). Korrekturen am Hauptcode bei Bedarf dort nachziehen.
+  - `Selection-Panel-F04/Software/` ist eine abgewandelte Kopie von `firmware/`, `server/` und `dashboard/` (Basis: Commit 10c23c2). Jedes Zehnermodul hat je Richtung zwei Register mit sechs freien Bits, deshalb passt das Bit-Mapping der Haupt-Firmware nicht. Modulzahl mit `python3 module.py <1-10>` setzen (ändert Firmware und Server). Korrekturen am Hauptcode bei Bedarf dort nachziehen.
   - `Espana100-E3/Software/EspanaPWM/` ist ein eigenständiger Arduino-Sketch mit eigenen Befehlen (`STADT 17`, `REGION 1`, Antwort `OK`/`FEHLER`) und spricht nicht mit `server.py`. `Gruppen.h` wird mit `python3 Software/gruppen.py` aus `Staedte.csv` erzeugt.
 
 ## Build-Befehle
