@@ -43,7 +43,7 @@ Die Seite lädt alle Bilder und Töne. Sobald „Warte auf Tastendruck...“ ers
 
 Während der Wiedergabe zeigt das Dashboard das Bild, die Nummer des Tasters und den Fortschritt des Tons:
 
-![Wiedergabe zu Taster 5](images/dashboard-wiedergabe.jpg){width=75%}
+![Beispielansicht mit neutralem Testbild zu Taster 5](images/dashboard-wiedergabe.jpg){width=75%}
 
 So reagiert das Panel:
 

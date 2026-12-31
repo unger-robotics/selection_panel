@@ -56,7 +56,7 @@ Auf M1 die Positionen J3 und R23 frei lassen. Auf M2 bleiben der XIAO, J1, J2, J
 
 Die blaue LED L-7104MBDK wird über 330 Ω angesteuert. Für eine Strommessung die mittlere Spannung direkt über dem betreffenden Vorwiderstand bestimmen. Bei 330 mV ergibt sich rechnerisch ein mittlerer Strom von 1,00 mA. Dies ist ein Rechenbeispiel. Die Helligkeit bei 3,3 V und 50 % Pulsweitenmodulation sowie das Zeitverhalten der Kette sind noch am Muster zu prüfen. Es liegt keine Fertigungsfreigabe vor.
 
-Die [Steckerprüfung](02-Modul-Steckerpruefung-F04.pdf) und das [Prüfblatt am Tisch](Pruefblatt-20-Kanaele-F04.pdf) berücksichtigen 330 Ω. Die [Datenblätter](Listen/Datenblaetter.md) verlinken auf die Bezugsquellen. Das [Modell des Steckereinbauraums](Zeichnungen/02-Modul-Stecker-Einbauraum-F02.step) aus F02 gilt bei identischer Steckerposition weiterhin. Die [Software](Software/README.md) behält die bisherigen Einstellungen. Die Unterlagen zum älteren Prototyp `Referenz-Lochraster-1.4` gehören nicht zu dieser Veröffentlichung.
+Die [Steckerprüfung](02-Modul-Steckerpruefung-F04.pdf) und das [Prüfblatt am Tisch](Pruefblatt-20-Kanaele-F04.pdf) berücksichtigen 330 Ω. Die [Datenblätter](Listen/Datenblaetter.md) verlinken auf die Bezugsquellen. Das [Modell des Steckereinbauraums](Zeichnungen/02-Modul-Stecker-Einbauraum-F02.step) wurde mit den F04-Positionen für J1 bis J4 und [eigenen vereinfachten Körpern](02-Modul/SP_3D/erzeugen.py) neu erzeugt. F02 im Dateinamen bleibt als Verweis erhalten. Die [Software](Software/README.md) behält die bisherigen Einstellungen. Die Unterlagen zum älteren Prototyp `Referenz-Lochraster-1.4` gehören nicht zu dieser Veröffentlichung.
 
 ## Bestellung für 20 Kanäle
 
@@ -75,3 +75,14 @@ Der Befehl erzeugt einen neuen Ordner mit Zeitstempel. Er prüft elektrische Reg
 ## Herkunft und Lizenzhinweise
 
 Ausgangsmaterial ist Selection Panel F03 auf Basis der Hardware 1.5-M aus F02. Die Rahmen nutzen die deutschen KiCad-Vorlagen A3 und A4 für ISO 5457 und ISO 7200 mit projektspezifischem Schriftfeld. Die lokalen Symbole wurden für die Darstellung angepasst. Für übernommene und angepasste KiCad-Bibliothekselemente gelten die [KiCad-Lizenzhinweise](https://www.kicad.org/libraries/license/) einschließlich [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) mit KiCad-Ausnahme. Die Rechte der jeweiligen Urheber bleiben unberührt.
+
+## Herkunft der Einbauräume
+
+Die 3D-Körper für MPE, HARTING und Murata entstehen ohne STEP-Import aus den Padlagen und Fab-Konturen von `02-Modul/SP_THT.pretty` sowie den [Maßquellen](Listen/Datenblaetter.md). Pinquerschnitte, Taschen und Innenkonturen sind vereinfachte Annahmen. Die Baugruppe enthält die Leiterplatte 182 × 85 mm und J1–J4. Sie prüft keine Kontaktgeometrie oder Fertigungstoleranzen. Das Lochrastermodell in `cad/` wird getrennt erzeugt.
+
+Mit FreeCAD-Python (Module FreeCAD und Part) und KiCad 10 im F04-Ordner ausführen.
+
+```sh
+python3 02-Modul/SP_3D/erzeugen.py
+kicad-cli pcb export step --force --user-origin 55x52mm --component-filter J1,J2,J3,J4 -o Zeichnungen/02-Modul-Stecker-Einbauraum-F02.step 02-Modul/SP10-Modul.kicad_pcb
+```

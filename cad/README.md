@@ -214,8 +214,7 @@ Wiederholbarkeit. Die Messung am Prototyp bleibt offen.
 
 ## Vorlagen und Herkunft
 
-Die [A3-Vorlage](Quellen/Vorlagen/A3_Landscape_ISO7200_DE.svg) stammt unverändert
-aus FreeCAD 26.3, TechDraw, `Templates/ISO/localized/de`.
+Der [eigene A3-Rahmen](Quellen/Vorlagen/Panel-A3.svg) adaptiert den [Rover-Rahmen von Jan Unger](https://github.com/unger-robotics/mars_rover/blob/main/cad/Quellen/Vorlagen/Rover-A3.svg) unter [MIT](../LICENSES/MIT.txt). Schriftfeld und Farben sind angepasst. Das Modell des Lochraster-Prototyps ist unabhängig von der F04-Platine und importiert deren STEP-Modelle nicht.
 Die Offline-Simulation enthält Three.js r188 mit [MIT-Lizenz](Quellen/Vorlagen/three-LICENSE.txt).
 Das Modell und die erste Dokumentation entstanden mit Unterstützung von
 Claude Opus 5.6. Modellstand vom 29.12.2026.

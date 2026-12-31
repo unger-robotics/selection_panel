@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:freecad="http://www.freecad.org/wiki/index.php?title=Svg_Namespace"
+     width="420mm" height="297mm" viewBox="0 0 420 297" version="1.1" id="template">
+ <!-- Aus Rover-A3.svg, Jan Unger 2026, MIT. Siehe LICENSES/MIT.txt im Projekt. -->
+ <g fill="none" stroke="#1b3444" stroke-width="0.35">
+  <rect x="14" y="9" width="397" height="279" stroke-width="0.6"/>
+  <path d="M230 288 V249 H411 M230 261 H411 M230 275 H411 M293 249 V261 M353 249 V261 M382 249 V261 M343 261 V275 M282 275 V288 M330 275 V288 M366 275 V288 M389 275 V288"/>
+  <path stroke-width="1" stroke="#006f78" d="M230 249 H293"/>
+ </g>
+ <text id="hint0" x="233" y="252.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">KONSTRUKTION</text>
+ <text id="v0" x="233" y="259" style="font-family:osifont;font-size:3.5px;fill:#152632" freecad:editable="owner_1"><tspan id="t0" x="233" y="259">unger-robotics</tspan></text>
+ <text id="hint1" x="296" y="252.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">PROJEKT</text>
+ <text id="v1" x="296" y="259" style="font-family:osifont;font-size:2.85px;fill:#152632" freecad:editable="projekt"><tspan id="t1" x="296" y="259">Selection Panel</tspan></text>
+ <text id="hint2" x="356" y="252.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">AUSFÜHRUNG</text>
+ <text id="v2" x="356" y="259" style="font-family:osifont;font-size:2.6px;fill:#152632" freecad:editable="author_name"><tspan id="t2" x="356" y="259">KI-gestützt</tspan></text>
+ <text id="hint3" x="385" y="252.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">AM FAHRZEUG</text>
+ <text id="v3" x="385" y="259" style="font-family:osifont;font-size:3.1px;fill:#152632" freecad:editable="Genehmiger"><tspan id="t3" x="385" y="259">ungeprüft</tspan></text>
+ <text id="hint4" x="233" y="264.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">BAUGRUPPE</text>
+ <text id="v4" x="233" y="271" style="font-family:osifont;font-size:3.9px;fill:#152632" freecad:editable="drawing_title"><tspan id="t4" x="233" y="271">Selection Panel</tspan></text>
+ <text id="hint5" x="346" y="264.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">ZEICHNUNGSNUMMER</text>
+ <text id="v5" x="346" y="271" style="font-family:osifont;font-size:3.7px;fill:#152632" freecad:editable="Sachnummer"><tspan id="t5" x="346" y="271">SP-LAB</tspan></text>
+ <text id="hint6" x="233" y="278.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">DOKUMENT</text>
+ <text id="v6" x="233" y="285" style="font-family:osifont;font-size:4.2px;fill:#152632" freecad:editable="document_type"><tspan id="t6" x="233" y="285">Studie</tspan></text>
+ <text id="hint7" x="285" y="278.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">STAND</text>
+ <text id="v7" x="285" y="285" style="font-family:osifont;font-size:4.2px;fill:#152632" freecad:editable="fc-date"><tspan id="t7" x="285" y="285">2026-12-30</tspan></text>
+ <text id="hint8" x="333" y="278.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">MASSSTAB</text>
+ <text id="v8" x="333" y="285" style="font-family:osifont;font-size:4.2px;fill:#152632" freecad:editable="fc-sc"><tspan id="t8" x="333" y="285">1 : 1</tspan></text>
+ <text id="hint9" x="369" y="278.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">FORMAT</text>
+ <text id="v9" x="369" y="285" style="font-family:osifont;font-size:4.2px;fill:#152632"><tspan id="t9" x="369" y="285">A3</tspan></text>
+ <text id="hint10" x="392" y="278.6" style="font-family:osifont;font-size:2.5px;fill:#3d5667">BLATT</text>
+ <text id="v10" x="392" y="285" style="font-family:osifont;font-size:4.2px;fill:#152632" freecad:editable="page_number"><tspan id="t10" x="392" y="285">1 / 2</tspan></text>
+ <text x="18" y="285" style="font-family:osifont;font-size:3px;fill:#74351f">LERNMODELL   /   Maße in mm   /   Projektion nach Methode 1   /   Keine Fertigungsfreigabe</text>
+</svg>

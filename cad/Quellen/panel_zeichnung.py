@@ -28,7 +28,7 @@ import panel_netze as pn  # noqa: E402
 
 V = App.Vector
 NUMMER, STAND = "SP-10-ME", "2026-12-29"
-VORLAGE = os.path.join(HIER, "Vorlagen", "A3_Landscape_ISO7200_DE.svg")
+VORLAGE = os.path.join(HIER, "Vorlagen", "Panel-A3.svg")
 SCHRIFT = "osifont"
 
 
@@ -337,6 +337,14 @@ def ableiten(ziel, melde):
     """Öffnet die FCStd und leitet FEM-Ergebnis, PDF, STEP und Netze daraus ab."""
     t0 = time.time()
     doc = pm.oeffne(ziel)
+    # Auch beim Ableiten einer vorhandenen FCStd die eingebetteten Rahmen erneuern.
+    for obj in doc.Objects:
+        if obj.TypeId == "TechDraw::DrawSVGTemplate":
+            texte = obj.EditableTexts
+            texte["author_name"] = "Claude + Codex"
+            obj.Template = VORLAGE
+            obj.EditableTexts = {k: texte[k] for k in obj.EditableTexts if k in texte}
+    doc.recompute()
     pm.e_faktor_eintragen(doc, os.path.join(ziel, "FEM"))
     with tempfile.TemporaryDirectory() as t:
         erg = {f: k for f, (k, _) in pf.alles(doc, t).items()}

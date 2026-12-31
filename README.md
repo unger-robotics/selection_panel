@@ -15,7 +15,7 @@ Das Selection Panel ist ein modulares Eingabesystem mit physischen Tastern und L
 | Panel in Aktion | Dashboard während der Wiedergabe |
 |:--:|:--:|
 | <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/panel-demo.jpg"><img src="docs/images/panel-demo.webp" width="380" alt="Animation: Nach einem Druck auf Taster 3 und dann auf Taster 7 leuchtet die passende LED, und der Bildschirm zeigt Bild 003 und Bild 007"></picture> | <img src="docs/images/dashboard-007.jpg" width="380" alt="Dashboard mit Bild 007 und Fortschrittsbalken"> |
-| Taster 3, dann 7 · [Video herunterladen (MP4, 2,8 MB)](docs/images/panel-demo.mp4?raw=true) | Bild und Ton zu Taster 7 |
+| Reales Panel mit eingeblendeten neutralen Testbildern · [Video herunterladen (MP4)](docs/images/panel-demo.mp4?raw=true) | Beispielansicht zu Taster 7 |
 
 ```
 ┌───────────────────┐     USB-CDC      ┌───────────────────┐
@@ -348,12 +348,12 @@ PDFs baut `make`, die Schriften liegen bei: die Handbücher in [`docs/handbuch/`
 
 ## Lizenz
 
-[MIT License](LICENSE) – © 2026 Jan Unger
+Eigener Code steht unter [MIT](LICENSE). Eigene Texte, Grafiken, 3D-Modelle und Filme sind nach CC BY 4.0 nutzbar. Frühere MIT-Rechte bleiben bestehen.
 
-Die [zehn Urlaubsfotos von Jan Unger](server/media/QUELLEN.md) sind von der MIT-Lizenz ausgenommen und nur zur Ansicht im Projekt bestimmt.
+Die [zehn Urlaubsfotos von Jan Unger](server/media/QUELLEN.md) sind von MIT und CC BY 4.0 ausgenommen und nur zur Ansicht im Projekt bestimmt. Die zehn synthetischen Testtöne bleiben unter MIT.
 
 Die Kraftsimulation enthält [Three.js unter der MIT-Lizenz](cad/Quellen/Vorlagen/three-LICENSE.txt).
-Die [A3-Zeichnungsvorlage](cad/Quellen/Vorlagen/A3_Landscape_ISO7200_DE.svg) stammt aus FreeCAD TechDraw.
+Die [A3-Zeichnungsvorlage](cad/Quellen/Vorlagen/Panel-A3.svg) ist ein angepasster eigener Rover-Rahmen (MIT).
 
 Ausnahmen: Die Schriften in `docs/latex/fonts/` und `docs/handbuch/latex/fonts/` haben eigene Lizenzen, die Texte liegen daneben. Logo und QR-Code in `docs/handbuch/latex/` stehen nicht unter der MIT-Lizenz ([Details](docs/handbuch/latex/LICENSE)).
 
@@ -364,3 +364,5 @@ Jan Unger
 ## Credits
 
 Unterstützt durch KI-Tools (Claude Code, ChatGPT).
+
+[Lizenz](LICENSE) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)
