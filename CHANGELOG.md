@@ -39,6 +39,7 @@ PATCH - Bugfixes (rueckwaertskompatibel)
 
 ### Geändert
 
+- Die MIT-Lizenz nennt Jan Unger als Urheber. Die Hardwaredokumentation verweist auf das Seeed Studio Wiki. Das separate Bild des XIAO ESP32-S3 entfällt.
 - Zehn selbst erzeugte Töne ersetzen die Pixabay-Musik. Da die Bereinigung die Pixabay-Dateien auch aus dem Git-Verlauf entfernt, enthält der bereinigte Tag `v2.6.0` keine MP3-Dateien. Über `MEDIA_DIR` kann der Server Bilder und Töne aus einem eigenen Ordner laden.
 
 ## [2.6.0] - 2026-12-29

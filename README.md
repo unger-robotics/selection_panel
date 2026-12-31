@@ -348,7 +348,7 @@ PDFs baut `make`, die Schriften liegen bei: die Handbücher in [`docs/handbuch/`
 
 ## Lizenz
 
-[MIT License](LICENSE) – © 2026 Unger Robotics
+[MIT License](LICENSE) – © 2026 Jan Unger
 
 Die [zehn Urlaubsfotos von Jan Unger](server/media/QUELLEN.md) sind von der MIT-Lizenz ausgenommen und nur zur Ansicht im Projekt bestimmt.
 
